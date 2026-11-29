@@ -467,6 +467,12 @@
   .vs-bar { display:flex; height:6px; margin-top:5px; border-radius:3px; overflow:hidden; background:rgba(255,255,255,.06); }
   .vs-bar .h { background:#2ed573; }
   .vs-bar .r { background:var(--rv,#64748b); }
+  /* v353 · partido fuera: el rival (local) a la izquierda */
+  .fuera352 .vs-head, .fuera352 .vs-vals, .fuera352 .vs-bar, .fuera352 .ep352 > div, .fuera352 .ep352h { flex-direction:row-reverse; }
+  .fuera352 .vs-head .r, .fuera352 .vs-num.r { text-align:left; }
+  .fuera352 .vs-num.h { text-align:right; }
+  .fuera352 .ep352 > div > span:first-child { text-align:right; }
+  .fuera352 .ep352 > div > span:last-child { text-align:left !important; }
   /* resumen del último partido: Hergar en su rojo */
   .vs-rojo .vs-num.h { color:#ff5c7a; }
   .vs-rojo .vs-bar .h { background:rgb(180,20,56); }
@@ -2413,6 +2419,7 @@
   // v267 (visor) · Racha de titularidad: se corta si el niño no sale de titular (banquillo o no convocado); se calcula con los titulares de cada partido.
   // v266 (visor) · Tiempo: viento desde 30 km/h, calor desde 25 °C, frío desde 6 °C y el frío manda sobre la niebla.
   // v335 (solo visor) · Ranking: grupo «Sus acciones» (pases clave, pases al área, regates, acciones defensivas, defensivas clave, paradas y tarjetas; total y media por partido); fuera «Nota IA» y el Top 5 de Comparativa.
+  // v353 (visor, sin cambios en la app) · El equipo de casa primero: si el Hergar jugó fuera, el rival sale a la izquierda en Último partido (escudos, marcador y barras), en Temporada → Partidos (marcador y estadísticas), en la alineación, en la ficha de un niño en un partido, en «Así fue la ida», en el MVP guardado y en Mi hijo. El Hergar sigue siempre en rojo.
   // v352 (visor, sin cambios en la app) · Cartel de descanso: las «z z z» ocupaban sitio y bajaban todo hasta debajo de la luna, que tapaba «LIGA»; luna más pequeña junto al título y estrellas solo en los lados.
   // v351 (visor, sin cambios en la app) · Pronóstico → «Cómo han ido cambiando las opciones»: la leyenda del rival, naranja y discontinua como su línea (antes salía roja continua).
   // v350 (visor, sin cambios en la app) · Semana sin liga: el último partido jugado se toma de la Liga (y de la temporada si ya ha llegado), no solo de la temporada: si la temporada llegaba después que la Liga, no salía el cartel de descanso.
@@ -3555,13 +3562,20 @@
     out.mvp = p.mvpId != null && p.mvpId !== '' ? String(p.mvpId) : null; // v291: aro dorado
     return true;
   }
+  // ── v353 · El equipo de casa, primero (como se escribe un resultado en el fútbol) ──
+  // fuera352(p): true si el Hergar jugó fuera (lo sabe la Liga o el contexto del partido); si no se sabe, el Hergar va primero
+  function fuera352(p) { try { return mdCasa(p, ultimaLiga) === false; } catch (e) { return false; } }
+  // marcador en el orden del partido: "0-11" si fuimos a Villamayor
+  function marc352(p, sep) { const a = Number(p && p.golesLocal) || 0, b = Number(p && p.golesRival) || 0; sep = sep || '-'; return fuera352(p) ? `${b}${sep}${a}` : `${a}${sep}${b}`; }
+  // texto «Villamayor 0-11 Hergar» / «Hergar 11-0 Villamayor»
+  function vs352(p, sep, hergar) { hergar = hergar || 'Hergar'; const r = String((p && p.rival) || 'Rival'); return fuera352(p) ? `${r} ${marc352(p, sep)} ${hergar}` : `${hergar} ${marc352(p, sep)} ${r}`; }
   function alinTieneDatos(p) { return !!(p && !p.manual && Array.isArray(p.titulares) && p.titulares.length === 11); }
   window.abrirAlineacionPartido = (pi) => {
     const t = ultimaTemporada, p = t && Array.isArray(t.partidos) ? t.partidos[pi] : null;
     if (!p) return;
     const out = { ini: null, fin: null, formIni: p.formacion || '4-3-3', formFin: p.formacion || '4-3-3', cambios: [], goles: {}, jug: {} };
     try { if (!alinDesdeTemporada(t, p, out)) return; } catch (e) { console.error('Alineación del partido:', e); return; }
-    out.marcador = `${Number(p.golesLocal) || 0}–${Number(p.golesRival) || 0} ${String(p.rival || '')}`; out.rival = p.rival || ''; // v272
+    out.marcador = vs352(p, '–'); out.rival = p.rival || ''; // v272 · v353: en el orden del partido
     alinDatos = out; alinAbrirHoja();
   };
   function pintarAlineacionFinal(m, previa) {
@@ -3608,7 +3622,7 @@
     const ley291 = D.mvp ? ` · <span style="display:inline-block; width:10px; height:10px; border-radius:50%; border:2px solid #ffd700; box-shadow:0 0 4px rgba(255,215,0,.7); vertical-align:-2px;"></span> MVP: ${nom(D.mvp)}${mvpEn ? '' : (modo === 'ini' ? ' (entró después)' : ' (no acabó en el campo)')}` : ''; // v291
     const camb = D.cambios.length ? `<div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:11px; color:#cbd5e1; letter-spacing:.6px; margin:14px 0 4px;">CAMBIOS</div>` + D.cambios.map(c => `<div style="display:flex; gap:10px; font-size:12.5px; color:#e2e8f0; padding:6px 0; border-top:1px solid rgba(255,255,255,.1);"><span style="color:#94a3b8; min-width:28px;">${Math.round(c.min)}'</span><span>🔁 Entra <b>${nom(c.entra)}</b>${c.sale ? ` por ${nom(c.sale)}` : ''}</span></div>`).join('') : '';
     caja.innerHTML = `<div style="width:40px; height:4px; border-radius:2px; background:rgba(255,255,255,.18); margin:0 auto 12px;"></div>
-      <div style="display:flex; align-items:center; gap:10px;"><div style="flex:1; min-width:0; font-family:'Montserrat',sans-serif; font-weight:800; font-size:15px; color:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">👕 Alineación · Hergar ${escHtml(D.marcador || `${Number(m.golesLocal) || 0}–${Number(m.golesRival) || 0}`)}</div>
+      <div style="display:flex; align-items:center; gap:10px;"><div style="flex:1; min-width:0; font-family:'Montserrat',sans-serif; font-weight:800; font-size:15px; color:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">👕 Alineación · ${escHtml(D.marcador || `Hergar ${Number(m.golesLocal) || 0}–${Number(m.golesRival) || 0}`)}</div>
         <button type="button" onclick="cerrarAlineacionFinal()" aria-label="Cerrar" style="background:rgba(255,255,255,.08); border:none; color:#e2e8f0; width:34px; height:34px; border-radius:50%; font-size:16px; cursor:pointer;">✕</button></div>
       ${sel}${alinCampoHTML(D, modo === 'ini' ? D.ini : D.fin, modo === 'ini' ? D.formIni : D.formFin, modo)}
       <div style="font-size:10.5px; color:#94a3b8; margin-top:6px;">${ley}${ley291}</div>${D.ini ? `<button type="button" onclick="al272VerHoja()" style="margin-top:10px; width:100%; min-height:42px; border-radius:10px; background:rgba(180,20,56,.15); border:1px solid rgba(224,64,94,.5); color:#fff; font-weight:800; font-size:13px; cursor:pointer;">🎬 Ver presentación del once</button>` : ''}${camb}`;
@@ -5355,7 +5369,7 @@
     function epFila(label, h, r, sufijo) {
         sufijo = sufijo || '';
         const tot = h + r;
-        return `<div style="margin-bottom:9px;">
+        return `<div class="ep352" style="margin-bottom:9px;">
             <div style="display:flex; align-items:center; justify-content:space-between; font-size:12px; margin-bottom:3px;">
                 <span style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; color:#ff5c7a; min-width:36px;">${h}${sufijo}</span>
                 <span style="color:#cbd5e1; font-weight:600; text-align:center;">${label}</span>
@@ -5440,8 +5454,8 @@
                 sinApuntar(p, 'fj') ? null : ['Fueras de juego', n(p.fuerasJuegoNuestros), n(p.fuerasJuegoRival)]
             ].filter(Boolean).concat((() => { const C = trCuenta(p), Nn = C ? trNuestras(t, p) : null; return C && Nn ? [['Amarillas', Nn.am, C.am], ['Rojas', Nn.ro, C.ro]] : []; })()) // v220
             .filter(([, a, b]) => a + b > 0);
-            h += `<div style="${typeof rvVars === 'function' ? rvVars(p.rival) : ''}">`; // v231 · color del rival
-            h += `<div style="display:flex; justify-content:space-between; font-size:10.5px; font-weight:800; letter-spacing:.6px; margin-bottom:8px;"><span style="color:#ff5c7a;">HERGAR</span><span style="color:var(--rvt,#94a3b8);">${momEsc(String(p.rival || 'RIVAL').toUpperCase())}</span></div>`;
+            h += `<div class="${fuera352(p) ? 'fuera352' : ''}" style="${typeof rvVars === 'function' ? rvVars(p.rival) : ''}">`; // v231 · color del rival · v353: fuera, el rival a la izquierda
+            h += `<div class="ep352h" style="display:flex; justify-content:space-between; font-size:10.5px; font-weight:800; letter-spacing:.6px; margin-bottom:8px;"><span style="color:#ff5c7a;">HERGAR</span><span style="color:var(--rvt,#94a3b8);">${momEsc(String(p.rival || 'RIVAL').toUpperCase())}</span></div>`;
             try { h += posVisorHTML(p); } catch (e) { console.error('Posesión:', e); } // v243
             h += filas.map(([l, a, b]) => epFila(l, a, b)).join('');
             const acH = tn ? Math.round(gl / tn * 100) : null, acR = tr ? Math.round(gr / tr * 100) : null;
@@ -7490,7 +7504,7 @@
         <div style="font-size:11px; color:#f5c542; margin-bottom:14px;">⭐ MVP vs ${escHtml(p.rival)} · ${escHtml(p.fecha||'')}</div>
       </div>
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        ${[['MINUTOS',s.minutos||0],['GOLES',s.goles||0],['ASISTENCIAS',s.asistencias||0],['RESULTADO',`${p.golesLocal}-${p.golesRival}`]].map(([label,val]) => `
+        ${[['MINUTOS',s.minutos||0],['GOLES',s.goles||0],['ASISTENCIAS',s.asistencias||0],['RESULTADO',marc352(p)]].map(([label,val]) => `
           <div style="background:rgba(255,255,255,.07); border-radius:8px; padding:8px; display:flex; justify-content:space-between; align-items:center;">
             <span style="font-size:10px; color:#94a3b8; font-weight:700;">${label}</span>
             <span style="font-size:16px; font-weight:900; color:${CROMO_COLOR}; font-family:'Montserrat',sans-serif;">${val}</span>
@@ -12972,22 +12986,27 @@
     const fecha = fin ? new Date(fin) : null;
     const fechaTxt = fecha ? fecha.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
     card.classList.add('ult341'); // v341 · la parte de arriba, como destacada en rojo del club (igual que Mi hijo y Temporada)
-    card.innerHTML = `<div class="ult341-hero"><div class="ult341-fondo" aria-hidden="true">${gl}–${gr}</div>
+    // v353 · si fuimos visitantes, el rival (local) primero: escudo, marcador y barras
+    let f353 = false; try { f353 = rsP ? fuera352(rsP) : !!(m.contexto && m.contexto.casa === false); } catch (e) {}
+    const eqH353 = `<div style="display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0;"><img src="${ESCUDO_HERGAR_SRC}" alt="" style="width:52px; height:52px; border-radius:50%; object-fit:cover; background:#fff; box-shadow:0 0 0 2px rgba(255,85,119,.45);"><span style="font-size:12px; font-weight:800; color:#ff5c7a; letter-spacing:.5px;">HERGAR</span></div>`;
+    const eqR353 = `<div style="display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0;">${(() => { try { return escudoEquipoVisorHTML(equipoLigaPorNombre(m.rival), 52, m.rival); } catch (e) { return ''; } })()}<span style="font-size:12px; font-weight:800; color:#94a3b8; letter-spacing:.5px; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${rival}</span></div>`;
+    const [g1, g2] = f353 ? [gr, gl] : [gl, gr];
+    card.innerHTML = `<div class="ult341-hero"><div class="ult341-fondo" aria-hidden="true">${g1}–${g2}</div>
       <div style="position:relative; display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
         <span style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:10.5px; letter-spacing:2px; color:rgba(255,255,255,.75);">ÚLTIMO PARTIDO</span>
         <span style="font-size:11.5px; color:rgba(255,255,255,.75);">${escHtml(fechaTxt)}</span>
       </div>
       <div style="display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px; margin:2px 0 6px;">
-        <div style="display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0;"><img src="${ESCUDO_HERGAR_SRC}" alt="" style="width:52px; height:52px; border-radius:50%; object-fit:cover; background:#fff; box-shadow:0 0 0 2px rgba(255,85,119,.45);"><span style="font-size:12px; font-weight:800; color:#ff5c7a; letter-spacing:.5px;">HERGAR</span></div>
-        <span class="t269" style="font-size:46px; font-weight:800; line-height:1; color:#fff; white-space:nowrap;">${gl}<span style="color:rgba(255,255,255,.35); margin:0 4px;">–</span>${gr}</span>
-        <div style="display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0;">${(() => { try { return escudoEquipoVisorHTML(equipoLigaPorNombre(m.rival), 52, m.rival); } catch (e) { return ''; } })()}<span style="font-size:12px; font-weight:800; color:#94a3b8; letter-spacing:.5px; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${rival}</span></div>
+        ${f353 ? eqR353 : eqH353}
+        <span class="t269" style="font-size:46px; font-weight:800; line-height:1; color:#fff; white-space:nowrap;">${g1}<span style="color:rgba(255,255,255,.35); margin:0 4px;">–</span>${g2}</span>
+        ${f353 ? eqH353 : eqR353}
       </div>
       <div class="rot264" id="rot264Ult" aria-label="${res[0]}"></div></div>
       ${gH ? `<div style="font-size:12px; color:#cbd5e1; line-height:1.5; margin-bottom:4px;">⚽ ${gH}</div>` : ''}
       ${gR ? `<div style="font-size:12px; color:#94a3b8; line-height:1.5; margin-bottom:4px;">🥅 ${rival}: ${gR}</div>` : ''}
       ${rsPi >= 0 ? (() => { try { return hitosHoyHTML(ultimaTemporada, rsPi); } catch (e) { console.error('Hitos de hoy:', e); return ''; } })() : ''}
       ${rsPi >= 0 ? resumenBotonHTML(rsPi) : ''}
-      ${filas.length ? `<div class="vs-rojo" style="margin-top:12px; ${rvVars(m.rival)}">
+      ${filas.length ? `<div class="vs-rojo${f353 ? ' fuera352' : ''}" style="margin-top:12px; ${rvVars(m.rival)}">
         <div class="vs-head"><span class="h" style="color:#ff5c7a;">HERGAR</span><span class="r">${rival}</span></div>
         ${filas.map(([label, h, r]) => `
           <div class="vs-row">
@@ -13377,7 +13396,7 @@
               <div class="hp-sub">${[jn ? 'J' + jn : '', escHtml(p.fecha || ''), casa === true ? '🏠 En casa' : casa === false ? '🚌 Fuera' : ''].filter(Boolean).join(' · ')}</div>
               ${chips ? `<div class="hp-chips">${chips}</div>` : ''}
             </div>
-            <div class="hp-r"><span class="hp-marc">${p.golesLocal}-${p.golesRival}</span><small>${r === 'V' ? 'VICTORIA' : r === 'D' ? 'DERROTA' : 'EMPATE'}</small></div>
+            <div class="hp-r"><span class="hp-marc">${marc352(p)}</span><small>${r === 'V' ? 'VICTORIA' : r === 'D' ? 'DERROTA' : 'EMPATE'}</small></div>
             <div class="hp-extra">${ivBotonHTML(temporada, p)}</div>
             <div class="hp-pie"><span>${dentro}</span><b><span class="cerr">Ver más</span><span class="abie">Cerrar</span><i>▾</i></b></div>
           </div>
@@ -13937,7 +13956,7 @@
     const pi = t.partidos.indexOf(p);
     return `<div class="iv-prox">
       <div style="font-size:10px; font-weight:800; letter-spacing:1px; color:#94a3b8;">↩️ ${titulo} · ${escHtml(ivFechaCorta(p.fecha))}</div>
-      <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:17px; margin-top:4px; color:#e2e8f0;">Hergar <span style="color:${res}">${p.golesLocal}-${p.golesRival}</span> ${escHtml(rival.nombre)}</div>
+      <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:17px; margin-top:4px; color:#e2e8f0;">${fuera352(p) ? `${escHtml(rival.nombre)} <span style="color:${res}">${marc352(p)}</span> Hergar` : `Hergar <span style="color:${res}">${marc352(p)}</span> ${escHtml(rival.nombre)}`}</div>
       ${chips.length ? `<div class="iv-chips">${chips.map(c => `<span>${escHtml(c)}</span>`).join('')}</div>` : ''}
       ${L.length >= 2 ? `<button type="button" class="iv-btn" style="width:100%; margin-top:4px;" onclick="abrirIdaVuelta(${pi})">🔁 Comparar ${L.length === 2 ? 'ida y vuelta' : 'los ' + L.length + ' partidos'}</button>` : ''}
     </div>`;
@@ -14156,7 +14175,7 @@
         ${avatar}
         <div style="flex:1; min-width:0;">
           <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:16px; color:#fff;">${nom}${j.dorsal != null ? ` <span style="color:#94a3b8; font-size:13px;">#${fpEsc(j.dorsal)}</span>` : ''}${mvp ? ' <span style="font-size:12px; color:#f5c542;">⭐ MVP</span>' : ''}</div>
-          <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">J${pi + 1} · vs ${fpEsc(p.rival)} · <b style="color:${resCol};">${gl}-${gr}</b> · ${fpEsc(String(p.fecha || '').replace(/\/\d{4}$/, ''))}</div>
+          <div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">J${pi + 1} · ${fuera352(p) ? 'en' : 'vs'} ${fpEsc(p.rival)} · <b style="color:${resCol};">${marc352(p)}</b> · ${fpEsc(String(p.fecha || '').replace(/\/\d{4}$/, ''))}</div>
         </div>
         <button type="button" onclick="cerrarFichaPartido()" aria-label="Cerrar" style="flex:0 0 38px; width:38px; height:38px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); color:#e2e8f0; font-size:15px; cursor:pointer;">✕</button>
       </div>
@@ -15266,7 +15285,7 @@
         if (hh && ((hh.mins || 0) > 0 || hh.goles || hh.asistencias)) {
           const p = ps0[i], mvp = p.mvpId != null && String(p.mvpId) === String(j.id);
           const det = [`${hh.mins || 0}'`, hh.goles ? `${hh.goles} ${hh.goles === 1 ? 'gol' : 'goles'}` : '', hh.asistencias ? `${hh.asistencias} ${hh.asistencias === 1 ? 'asistencia' : 'asistencias'}` : ''].filter(Boolean).join(' · ');
-          ultTxt = `<div class="mh-ult"><div><b>Último partido</b> · vs ${escHtml(p.rival || '')} ${p.golesLocal ?? 0}–${p.golesRival ?? 0}<small>${det}</small></div>${mvp ? '<span class="mh-mvp">⭐ MVP</span>' : ''}</div>`;
+          ultTxt = `<div class="mh-ult"><div><b>Último partido</b> · ${fuera352(p) ? 'en' : 'vs'} ${escHtml(p.rival || '')} ${marc352(p, '–')}<small>${det}</small></div>${mvp ? '<span class="mh-mvp">⭐ MVP</span>' : ''}</div>`;
           break;
         }
       }
@@ -15326,7 +15345,7 @@
       const mvp = p.mvpId != null && String(p.mvpId) === String(j.id);
       const noEsElUltimo = i !== ps.length - 1;
       const chips = mhChips(hh);
-      h += `<div class="card"><div class="card-title">⚽ Su último partido · vs ${escHtml(p.rival || '')} (${p.golesLocal ?? 0}-${p.golesRival ?? 0})</div>
+      h += `<div class="card"><div class="card-title">⚽ Su último partido · ${fuera352(p) ? 'en' : 'vs'} ${escHtml(p.rival || '')} (${marc352(p)})</div>
         ${noEsElUltimo ? `<div style="font-size:11px; color:#94a3b8; margin:-4px 0 8px;">No jugó el último partido del equipo (vs ${escHtml(ps[ps.length - 1].rival || '')}).</div>` : ''}
         ${mvp ? `<div style="display:inline-block; font-family:'Montserrat',sans-serif; font-weight:800; font-size:10.5px; color:#0a0e14; background:#f5c542; border-radius:8px; padding:3px 9px; margin-bottom:8px;">⭐ MVP DEL PARTIDO</div>` : ''}
         ${mhKpis([[mins + "'", 'MINUTOS'], [mhNum(ref), p70 !== null ? "IMPACTO /70'" : 'IMPACTO', ref >= 0 ? '#2ed573' : '#ff5c7a'], [hh.goles || 0, 'GOLES'], [hh.asistencias || 0, 'ASIST.']])}
@@ -18303,7 +18322,7 @@
     window.addEventListener('scroll', prog, { passive: true });
     prog();
   })();
-  const VIS_VERSION = 352;
+  const VIS_VERSION = 353;
   function visSO() { try { const u = navigator.userAgent || ''; if (/iPhone|iPad|iPod/i.test(u) || (/Macintosh/i.test(u) && navigator.maxTouchPoints > 1)) return 'i'; if (/Android/i.test(u)) return 'a'; } catch (e) {} return 'o'; }
   function visMhCambio(v) { // v268: al cambiar «Mi hijo», se apunta el niño nuevo (o se quita)
     if (!visActivo() || !visDia) return;

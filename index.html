@@ -1923,6 +1923,30 @@
   .cartel .ca-nom { font-family:'Montserrat',sans-serif; font-weight:900; font-size:13px; color:#fff; text-align:center; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-shadow:0 2px 6px rgba(0,0,0,.6); }
   .cartel .ca-pos { font-size:10.5px; color:rgba(255,255,255,.8); }
   .cartel .ca-vs { text-align:center; font-family:'Montserrat',sans-serif; font-weight:900; font-style:italic; font-size:40px; color:#fff; text-shadow:0 4px 18px rgba(0,0,0,.7); }
+  /* v349 · ☕ semana sin liga: cartel de descanso con el tiempo de ahora en Salamanca */
+  .cartel.ds349 { height:auto; min-height:262px; padding:14px 14px 14px; box-sizing:border-box; display:flex; flex-direction:column; gap:10px; background:radial-gradient(circle at 82% 12%, rgba(255,214,102,.28), transparent 42%), linear-gradient(160deg,#1e3a5f,#0f1c33 60%,#0b1222); }
+  .cartel.ds349.dia { background:radial-gradient(circle at 82% 10%, rgba(255,236,170,.45), transparent 38%), linear-gradient(170deg,#3b82c4,#1f5f9e 55%,#173f6b); }
+  .cartel.ds349 > *:not(.c264):not(.ds-cielo) { position:relative; z-index:1; }
+  .cartel.ds349 .ds-cielo { position:absolute; inset:0; z-index:-2; pointer-events:none; }
+  .ds349 .ds-luna { position:absolute; right:24px; top:20px; width:52px; height:52px; border-radius:50%; box-shadow:-12px 6px 0 0 #fde68a; transform:rotate(-15deg); }
+  .ds349.dia .ds-luna, .ds349.dia .ds-st { display:none; }
+  .ds349 .ds-st { position:absolute; width:3px; height:3px; border-radius:50%; background:#fff; opacity:.7; animation:ds349Tw 3s ease-in-out infinite; }
+  @keyframes ds349Tw { 50% { opacity:.15; } }
+  .ds349 .ds-zz { position:absolute; left:22px; top:52px; font-family:'Montserrat',sans-serif; font-weight:900; font-size:17px; color:rgba(255,255,255,.45); animation:ds349Zz 4s ease-in-out infinite; z-index:1; }
+  @keyframes ds349Zz { 0% { transform:translateY(8px); opacity:0; } 30% { opacity:1; } 100% { transform:translateY(-26px); opacity:0; } }
+  .ds349 .ds-k { font-family:'Montserrat',sans-serif; font-weight:800; font-size:10.5px; letter-spacing:2px; color:rgba(255,255,255,.88); text-align:center; }
+  .ds349 .ds-big { font-family:'Montserrat',sans-serif; font-weight:900; font-size:32px; color:#fff; text-align:center; line-height:1; letter-spacing:-.5px; margin-top:6px; text-shadow:0 4px 18px rgba(0,0,0,.45); }
+  .ds349 .ds-sub { font-size:13px; color:rgba(255,255,255,.85); text-align:center; }
+  .ds349 .ds-fila { display:flex; gap:8px; }
+  .ds349 .ds-fila div { flex:1; background:rgba(0,0,0,.28); border-radius:12px; padding:8px 4px; text-align:center; }
+  .ds349 .ds-fila b { display:block; font-family:'Barlow Condensed','Montserrat',sans-serif; font-weight:800; font-size:23px; color:#fff; }
+  .ds349 .ds-fila span { font-size:9.5px; color:rgba(255,255,255,.78); text-transform:uppercase; letter-spacing:.4px; }
+  .ds349 .ds-prox { background:rgba(0,0,0,.3); border-radius:14px; padding:9px 12px; display:flex; align-items:center; gap:10px; }
+  .ds349 .ds-prox img, .ds349 .ds-prox .ds-ini { width:36px; height:36px; border-radius:50%; object-fit:cover; background:#fff; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-family:'Montserrat',sans-serif; font-weight:900; font-size:11px; color:#fff; }
+  .ds349 .ds-prox b { font-family:'Montserrat',sans-serif; font-weight:800; font-size:13px; color:#fff; }
+  .ds349 .ds-prox small { display:block; font-size:11.5px; color:rgba(255,255,255,.78); margin-top:2px; }
+  .ds349 .c264-chip { position:relative !important; left:auto !important; right:auto !important; bottom:auto !important; top:auto !important; transform:none !important; align-self:center; }
+  @media (prefers-reduced-motion: reduce) { .ds349 .ds-st, .ds349 .ds-zz { animation:none; } .ds349 .ds-zz { opacity:.45; } }
   /* v281 · 🏟️ Día de partido */
   .cartel.dp { height:auto; min-height:calc(100svh - 190px); display:flex; flex-direction:column; align-items:center; gap:14px; padding:46px 14px 16px; box-sizing:border-box; }
   .cartel.dp > * { position:relative; z-index:1; }
@@ -2389,6 +2413,7 @@
   // v267 (visor) · Racha de titularidad: se corta si el niño no sale de titular (banquillo o no convocado); se calcula con los titulares de cada partido.
   // v266 (visor) · Tiempo: viento desde 30 km/h, calor desde 25 °C, frío desde 6 °C y el frío manda sobre la niebla.
   // v335 (solo visor) · Ranking: grupo «Sus acciones» (pases clave, pases al área, regates, acciones defensivas, defensivas clave, paradas y tarjetas; total y media por partido); fuera «Nota IA» y el Top 5 de Comparativa.
+  // v349 (visor, sin cambios en la app) · ☕ Semana sin liga: si entre el último partido y el próximo publicado hay un fin de semana entero sin partido, hasta el domingo de ese fin de semana el cartel es «Jornada de descanso» (puesto, puntos, goles y el partido de la vuelta) con el efecto del tiempo de AHORA en Salamanca (de día cielo azul, de noche luna y estrellas). El lunes de la semana del partido vuelve el cartel normal.
   // v348 (visor, sin cambios en la app) · manifest.json vuelve a los iconos de antes de la v301 (icon-192/512 sin «maskable» ni icon-splash): el cambio hacía que Android pidiera una y otra vez «Revisa la actualización del icono» a las familias con el visor instalado. La pantalla de arranque vuelve a llevar el icono de siempre.
   // v347 (visor, sin cambios en la app) · 🔍 Toca un número y mira de dónde sale: las cifras con subrayado punteado abren una hoja con su desglose partido a partido. La temporada en números: goles, porterías a cero, asistencias, tiros (con % a puerta) y paradas (cada partido abre ese partido en Temporada → Partidos, y abajo un botón a la sección de antes). Ficha del niño: goles, asistencias, minutos y partidos (con titular/suplente), impacto, peso, pases clave, pases al área, regates, acciones defensivas y paradas (cada partido abre su ficha de ese partido). Ranking: la cifra de Impacto, goles, asistencias, minutos, partidos, acciones, paradas y peso abre el mismo desglose (el Ranking MVP ya lo tenía al tocar la fila).
   // v346 (visor, sin cambios en la app) · Niebla que se nota: fondo más espeso y bancos de niebla que pasan por encima de escudos y VS (escudos apagados); el chip y el título quedan por encima.
@@ -9810,7 +9835,7 @@
   }
   // Cartel del próximo partido (se llama cuando llega la previsión) y cabecera del directo
   function c264Cartel(d, campo, fechaISO, hora) {
-    const ca = document.querySelector('#proximoPartidoCard .cartel'); if (!ca) return;
+    const ca = document.querySelector('#proximoPartidoCard .cartel'); if (!ca || ca.classList.contains('ds349')) return; // v349: el de descanso lleva el tiempo de ahora
     const T = c264Tipo(d, campo, fechaISO, hora);
     c264Poner(ca, T, false);
     ca.classList.toggle('frio264', !!(T && T.k === 'frio')); // v328: escudos congelados
@@ -12570,6 +12595,67 @@
   }
   setInterval(tmpoRefrescar, 60000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tmpoRefrescar(); });
+  // ══ v349 · ☕ SEMANA SIN LIGA ══════════════════════════════════════════════════════════════════
+  // Si entre el último partido jugado y el próximo publicado hay un fin de semana entero sin partido, hasta el domingo de ese
+  // fin de semana el cartel del próximo partido es el de «Jornada de descanso», con el tiempo de AHORA en Salamanca.
+  // El lunes de la semana del partido vuelve el cartel normal (con el tiempo del partido).
+  const DS349_LUGAR = { lat: 40.9701, lon: -5.6635 }; // Salamanca
+  function ds349Info(p) {
+    const prox = v260Fecha(p && (p.fechaPartido || '')); if (!prox) return null;
+    const ps = (ultimaTemporada && ultimaTemporada.partidos) || [];
+    const ult = ps.length ? v260Fecha(ps[ps.length - 1].fecha) : null; if (!ult || ult >= prox) return null;
+    const sab = new Date(ult); sab.setDate(sab.getDate() + 1);
+    while (sab.getDay() !== 6) sab.setDate(sab.getDate() + 1); // primer sábado DESPUÉS del último partido
+    const dom = new Date(sab); dom.setDate(dom.getDate() + 1);
+    if (!(dom < prox)) return null; // ese fin de semana ya es el del próximo partido
+    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    if (hoy > dom) return null; // ya pasó el fin de semana de descanso
+    return { dias: Math.round((prox - hoy) / 864e5), f: prox };
+  }
+  function ds349CartelHTML(liga, p, hergar, rival, esCasa, info) {
+    const f = ligaClasifViewer(liga).find(x => x.id === hergar.id);
+    const dif = f ? (Number(f.gf) || 0) - (Number(f.gc) || 0) : null;
+    const src = escudoSrcVisor(rival);
+    const esc = src ? `<img src="${src}" alt="">` : `<div class="ds-ini" style="background:${colorEquipoV(rival) || '#334155'};">${escHtml(inicialesEquipoViewer(rival.nombre))}</div>`;
+    const L = esCasa ? hergar : rival, V = esCasa ? rival : hergar;
+    let est = ''; for (let i = 0; i < 18; i++) est += `<i class="ds-st" style="left:${(i * 53 % 100)}%; top:${(i * 37 % 55)}%; animation-delay:${-(i % 7) * .43}s;"></i>`;
+    const d = info.dias;
+    return `<div class="cartel ds349" id="ds349Cartel">
+      <div class="ds-cielo" aria-hidden="true"><div class="ds-luna"></div>${est}</div>
+      <div class="ds-zz" aria-hidden="true">z z z</div>
+      <div class="ds-k">☕ FIN DE SEMANA SIN LIGA</div>
+      <div class="ds-big">Jornada de<br>descanso</div>
+      <div class="ds-sub">Toca recargar pilas. La liga vuelve ${d === 1 ? '<b>mañana</b>' : `el <b>${['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][info.f.getDay()]} ${info.f.getDate()}</b>`}.</div>
+      ${f && f.pj ? `<div class="ds-fila"><div><b>${f.pos}.º</b><span>en la liga</span></div><div><b>${f.pts}</b><span>puntos</span></div><div><b>${dif > 0 ? '+' : ''}${dif}</b><span>goles</span></div></div>` : ''}
+      <div class="ds-prox">${esc}<div style="min-width:0;"><b>Vuelve: ${escHtml(nombreCortoCabecera(L.nombre))} – ${escHtml(nombreCortoCabecera(V.nombre))}</b><small>📅 ${escHtml(fechaHoraProximoViewer(p))} · ${esCasa ? '🏠 en casa' : '🚌 fuera'}</small></div></div>
+    </div>`;
+  }
+  // El tiempo de ahora (Open-Meteo), guardado 20 minutos para no repetir consultas
+  async function ds349Tiempo() {
+    const ca = document.getElementById('ds349Cartel'); if (!ca) return;
+    let d = null;
+    try { const c = JSON.parse(localStorage.getItem('ds349Tiempo') || 'null'); if (c && Date.now() - c.ts < 20 * 60e3) d = c.d; } catch (e) {}
+    if (!d) {
+      try {
+        const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 6000);
+        const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${DS349_LUGAR.lat}&longitude=${DS349_LUGAR.lon}&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,is_day&timezone=Europe%2FMadrid`, { signal: ctl.signal });
+        clearTimeout(to);
+        const j = await r.json(), c = j && j.current;
+        if (c) { d = { code: c.weather_code, t: Math.round(c.temperature_2m), viento: Math.round(c.wind_speed_10m || 0), racha: Math.round(c.wind_gusts_10m || 0), dia: !!c.is_day }; try { localStorage.setItem('ds349Tiempo', JSON.stringify({ ts: Date.now(), d })); } catch (e) {} }
+      } catch (e) { console.warn('Tiempo de ahora (descanso):', e); }
+    }
+    const ca2 = document.getElementById('ds349Cartel'); if (!ca2 || !d) return;
+    ca2.classList.toggle('dia', !!d.dia);
+    const n = new Date(), iso = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`, hh = `${n.getHours()}:${String(n.getMinutes()).padStart(2, '0')}`;
+    const T = c264Tipo(d, DS349_LUGAR, iso, hh);
+    if (T) T.luz = false; // sin focos: no hay partido
+    c264Poner(ca2, T, false);
+    ca2.classList.toggle('niebla346', !!(T && T.k === 'niebla'));
+    const old = ca2.querySelector('.c264-chip'); if (old) old.remove();
+    const [ico, txt] = T && T.k ? C264_TXT[T.k] : (d.dia ? ['🌤️', 'despejado'] : ['🌙', 'noche despejada']);
+    const sub = ca2.querySelector('.ds-sub');
+    (sub || ca2).insertAdjacentHTML('afterend', `<div class="c264-chip">${ico} ${d.t} °C · ${txt} · ahora en Salamanca</div>`);
+  }
   function pintarProximoPartido() {
     const card = document.getElementById('proximoPartidoCard');
     if (!card) return;
@@ -12662,7 +12748,8 @@
     let srProx = ''; // v174 · cómo marcamos contra equipos de su nivel
     try { srProx = srProximoHTML(ultimaTemporada, liga, liga.equipos.findIndex(e => e.id === rival.id)); } catch (e) { console.error('Según el rival:', e); }
     try { const iR = liga.equipos.findIndex(e => e.id === rival.id); const x = ccGolesHTML(ultimaTemporada, liga, iR, false); if (x) ccProx = `<div style="background:rgba(255,255,255,.05); border:1px solid rgba(168,85,247,.3); border-radius:12px; padding:11px; margin:4px 0 10px;"><div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:11.5px; color:#c084fc; margin-bottom:8px;">⚽ Los goles entre los dos</div>${x}</div>`; } catch (e) { console.error('Cara a cara goles:', e); }
-    let v260Cab = ''; try { v260Cab = v260CartelHTML(liga, p, hergar, rival, esCasa); } catch (e) { console.error('Cartel:', e); } // v260
+    let v260Cab = '', ds349 = null; try { ds349 = ds349Info(p); } catch (e) { ds349 = null; } // v349 · semana sin liga
+    try { v260Cab = ds349 ? ds349CartelHTML(liga, p, hergar, rival, esCasa, ds349) : v260CartelHTML(liga, p, hergar, rival, esCasa); } catch (e) { console.error('Cartel:', e); } // v260
     card.innerHTML = `
       ${v260Cab || `      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <span style="font-size:11px; background:rgba(46,213,115,0.14); color:#2ed573; border-radius:6px; padding:3px 9px; font-weight:700;">📣 Próximo partido</span>
@@ -12686,6 +12773,7 @@
       ${convocatoriaHTML ? `<div data-px="📋 Convocados">${convocatoriaHTML}</div>` : ''}`;
     card.style.display = 'block';
     tmpoUlt = { liga, p }; tmpoTs = Date.now(); // v289: para refrescarlo solo
+    if (ds349) { try { ds349Tiempo(); } catch (e) { console.error('Tiempo de descanso:', e); } } // v349
     try { ctxPintarTiempoProximo(document.getElementById('proxTiempoVisor'), (window.campoPartidoLiga || ((l, x) => ctxCampoDe(l, x.local)))(liga, p), ctxDMYaISO(p.fechaPartido || ''), p.hora || ''); } catch (e) { console.error('Tiempo:', e); } // v97
     const informe = document.getElementById('informeIACard');
     if (informe) informe.style.display = 'none'; // la tarjeta sustituye al informe IA
@@ -18207,7 +18295,7 @@
     window.addEventListener('scroll', prog, { passive: true });
     prog();
   })();
-  const VIS_VERSION = 348;
+  const VIS_VERSION = 349;
   function visSO() { try { const u = navigator.userAgent || ''; if (/iPhone|iPad|iPod/i.test(u) || (/Macintosh/i.test(u) && navigator.maxTouchPoints > 1)) return 'i'; if (/Android/i.test(u)) return 'a'; } catch (e) {} return 'o'; }
   function visMhCambio(v) { // v268: al cambiar «Mi hijo», se apunta el niño nuevo (o se quita)
     if (!visActivo() || !visDia) return;

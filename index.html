@@ -1819,6 +1819,10 @@
   .match-header.v335 { overflow:hidden; }
   .match-header > .v335-inv { position:absolute; inset:0; z-index:0; pointer-events:none; background:linear-gradient(118deg,#b41438,#e11d48); animation:v335Inv 1.5s cubic-bezier(.2,.9,.3,1) forwards; }
   @keyframes v335Inv { 0% { clip-path:polygon(0 0,46% 0,54% 100%,0 100%); opacity:.95; } 25% { clip-path:polygon(0 0,110% 0,118% 100%,0 100%); opacity:.95; } 65% { clip-path:polygon(0 0,110% 0,118% 100%,0 100%); opacity:.9; } 100% { clip-path:polygon(0 0,46% 0,54% 100%,0 100%); opacity:0; } }
+  /* v354 · jugando fuera, el rojo entra desde la derecha (donde está el Hergar) */
+  .match-header.fuera354 > .v335-inv { animation-name:v354InvR; }
+  @keyframes v354InvR { 0% { clip-path:polygon(54% 0,100% 0,100% 100%,46% 100%); opacity:.95; } 25% { clip-path:polygon(-18% 0,100% 0,100% 100%,-10% 100%); opacity:.95; } 65% { clip-path:polygon(-18% 0,100% 0,100% 100%,-10% 100%); opacity:.9; } 100% { clip-path:polygon(54% 0,100% 0,100% 100%,46% 100%); opacity:0; } }
+  .match-header.fuera354 .v335-fx .raf { transform:scaleX(-1); animation:none; opacity:0; }
   .match-header > .v335-fx { position:absolute; inset:0; z-index:6; pointer-events:none; }
   .v335-fx .bal { position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px; line-height:0; filter:drop-shadow(0 5px 7px rgba(0,0,0,.6)); animation:v335Tiro .9s cubic-bezier(.3,.4,.5,1) forwards; }
   .v335-fx .bal.f1 { animation-delay:.06s; opacity:.45; filter:blur(1px); } .v335-fx .bal.f2 { animation-delay:.12s; opacity:.28; filter:blur(2px); } .v335-fx .bal.f3 { animation-delay:.18s; opacity:.14; filter:blur(3px); }
@@ -2228,6 +2232,13 @@
   .dc269 .velo { position:absolute; inset:0; background:linear-gradient(180deg,rgba(10,14,20,.35),rgba(10,14,20,.8)); }
   .match-header.dc269on .scoreboard-team, .match-header.dc269on .match-meta { color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.7); }
   .match-header.dc269on .sb-marc { background:rgba(10,14,20,.7); }
+  /* v354 · directo fuera: el rival (local) a la izquierda en la cabecera, en sus colores y en el Modo TV */
+  .match-header.fuera354 .sb-eq.r { order:1; } .match-header.fuera354 .sb-marc { order:2; flex-direction:row-reverse; } .match-header.fuera354 .sb-eq.h { order:3; }
+  .match-header.fuera354 .dc269 .fh { clip-path:polygon(58% 0,100% 0,100% 100%,42% 100%); }
+  .match-header.fuera354 .dc269 .fr { clip-path:polygon(0 0,58% 0,42% 100%,0 100%); }
+  .tv354f .tv3-heads { flex-direction:row-reverse; }
+  .tv354f .tv3-st .row > b:first-child { order:3; text-align:right; } .tv354f .tv3-st .row > span { order:2; } .tv354f .tv3-st .row > b.r { order:1; text-align:left; }
+  .tv354f .tv-barra { flex-direction:row-reverse; }
   /* 8 · coherencia: todos los títulos de tarjeta con la misma regla */
   .card-title { display:flex; align-items:center; gap:7px; font-family:'Montserrat',sans-serif; font-weight:800; font-size:12px !important; letter-spacing:1.1px; text-transform:uppercase; color:#e2e8f0 !important; margin-bottom:10px; }
   .card-title::before { content:''; flex:none; width:3px; height:13px; border-radius:2px; background:#e11d48; }
@@ -2419,6 +2430,7 @@
   // v267 (visor) · Racha de titularidad: se corta si el niño no sale de titular (banquillo o no convocado); se calcula con los titulares de cada partido.
   // v266 (visor) · Tiempo: viento desde 30 km/h, calor desde 25 °C, frío desde 6 °C y el frío manda sobre la niebla.
   // v335 (solo visor) · Ranking: grupo «Sus acciones» (pases clave, pases al área, regates, acciones defensivas, defensivas clave, paradas y tarjetas; total y media por partido); fuera «Nota IA» y el Top 5 de Comparativa.
+  // v354 (visor, sin cambios en la app) · También en el directo: si el Hergar juega fuera (lo dice la Liga: el partido publicado o el más cercano contra ese rival), el rival sale a la izquierda en la cabecera (escudos, marcador y colores), en la cabecera fina y en el Modo TV (marcador y estadísticas).
   // v353 (visor, sin cambios en la app) · El equipo de casa primero: si el Hergar jugó fuera, el rival sale a la izquierda en Último partido (escudos, marcador y barras), en Temporada → Partidos (marcador y estadísticas), en la alineación, en la ficha de un niño en un partido, en «Así fue la ida», en el MVP guardado y en Mi hijo. El Hergar sigue siempre en rojo.
   // v352 (visor, sin cambios en la app) · Cartel de descanso: las «z z z» ocupaban sitio y bajaban todo hasta debajo de la luna, que tapaba «LIGA»; luna más pequeña junto al título y estrellas solo en los lados.
   // v351 (visor, sin cambios en la app) · Pronóstico → «Cómo han ido cambiando las opciones»: la leyenda del rival, naranja y discontinua como su línea (antes salía roja continua).
@@ -3569,6 +3581,22 @@
   function marc352(p, sep) { const a = Number(p && p.golesLocal) || 0, b = Number(p && p.golesRival) || 0; sep = sep || '-'; return fuera352(p) ? `${b}${sep}${a}` : `${a}${sep}${b}`; }
   // texto «Villamayor 0-11 Hergar» / «Hergar 11-0 Villamayor»
   function vs352(p, sep, hergar) { hergar = hergar || 'Hergar'; const r = String((p && p.rival) || 'Rival'); return fuera352(p) ? `${r} ${marc352(p, sep)} ${hergar}` : `${hergar} ${marc352(p, sep)} ${r}`; }
+  // v354 · ¿el partido en directo es fuera? Se busca en la Liga el partido contra ese rival más cercano a hoy (o el contexto, si lo trae)
+  function fueraLive354(m) {
+    try {
+      if (!m) return false;
+      if (m.contexto && typeof m.contexto.casa === 'boolean') return m.contexto.casa === false;
+      const liga = ultimaLiga; if (!liga || !liga.equipos || !liga.partidos) return false;
+      const H = liga.equipos.find(e => e.esHergar), R = equipoLigaPorNombre(m.rival); if (!H || !R) return false;
+      const pub = liga.proximoPublicado && liga.partidos.find(x => x.id === liga.proximoPublicado.id);
+      if (pub && (pub.local === R.id || pub.visitante === R.id) && (pub.local === H.id || pub.visitante === H.id)) return pub.visitante === H.id;
+      const fx = (t) => { const q = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(t || '')); return q ? new Date(+q[3], +q[2] - 1, +q[1]).getTime() : null; };
+      const hoy = Date.now();
+      const ps = liga.partidos.filter(x => (x.local === H.id && x.visitante === R.id) || (x.local === R.id && x.visitante === H.id))
+        .map(x => ({ x, d: fx(x.fechaPartido) })).sort((a, b) => (a.d == null ? 1e15 : Math.abs(a.d - hoy)) - (b.d == null ? 1e15 : Math.abs(b.d - hoy)));
+      return ps.length ? ps[0].x.visitante === H.id : false;
+    } catch (e) { return false; }
+  }
   function alinTieneDatos(p) { return !!(p && !p.manual && Array.isArray(p.titulares) && p.titulares.length === 11); }
   window.abrirAlineacionPartido = (pi) => {
     const t = ultimaTemporada, p = t && Array.isArray(t.partidos) ? t.partidos[pi] : null;
@@ -9566,6 +9594,7 @@
     const previa = matchData.previa === true && !matchData.matchFinished && !matchData.matchRunning;
     set('scoreLocal', previa ? '-' : (matchData.golesLocal ?? 0));
     set('scoreRival', previa ? '-' : (matchData.golesRival ?? 0));
+    try { const hd = document.querySelector('.match-header'); if (hd) hd.classList.toggle('fuera354', fueraLive354(matchData)); } catch (e) {} // v354: fuera, el rival a la izquierda
     set('rivalName', (matchData.rival || 'RIVAL').toUpperCase());
     set('timerDisplay', previa ? '🕐 Alineación prevista' : formatMinuto(matchData.minuto || 0, matchData.parte, matchData.matchRunning, matchData.matchFinished));
     try { document.getElementById('timerDisplay').classList.toggle('vivo269', !previa && !!matchData.matchRunning && !matchData.matchFinished); } catch (e) {} // v269
@@ -11690,13 +11719,14 @@
     const previa = estado === 'alineacion';
     const rival = (m.rival || 'RIVAL').toUpperCase();
     const vivo = estado === 'juego';
+    const f354 = fueraLive354(m); // v354: fuera, el rival a la izquierda
     return `
       <div class="tv-top">
         <div class="tv-estado" style="color:${vivo ? '#ff5c7a' : '#f5a623'};">${vivo ? '<span class="tv-dot"></span>EN DIRECTO' : (estado === 'final' ? 'FINALIZADO' : (previa ? 'PREVIA' : 'EN PAUSA'))}</div>
         <div class="tv-marcador">
-          <div class="tv-equipo"><span class="nom">HERGAR</span>${tvEscudo('HERGAR', true)}</div>
-          <div class="tv-centro-marc"><div class="tv-goles">${previa ? '– –' : `${m.golesLocal ?? 0} – ${m.golesRival ?? 0}`}</div><div class="tv-reloj" id="tvReloj">${tvRelojHTML(m, estado)}</div></div>
-          <div class="tv-equipo">${tvEscudo(m.rival, false)}<span class="nom" style="font-size:${rival.length > 16 ? 22 : rival.length > 11 ? 26 : 30}px;">${escHtml(rival)}</span></div>
+          ${f354 ? `<div class="tv-equipo"><span class="nom" style="font-size:${rival.length > 16 ? 22 : rival.length > 11 ? 26 : 30}px;">${escHtml(rival)}</span>${tvEscudo(m.rival, false)}</div>` : `<div class="tv-equipo"><span class="nom">HERGAR</span>${tvEscudo('HERGAR', true)}</div>`}
+          <div class="tv-centro-marc"><div class="tv-goles">${previa ? '– –' : f354 ? `${m.golesRival ?? 0} – ${m.golesLocal ?? 0}` : `${m.golesLocal ?? 0} – ${m.golesRival ?? 0}`}</div><div class="tv-reloj" id="tvReloj">${tvRelojHTML(m, estado)}</div></div>
+          ${f354 ? `<div class="tv-equipo">${tvEscudo('HERGAR', true)}<span class="nom">HERGAR</span></div>` : `<div class="tv-equipo">${tvEscudo(m.rival, false)}<span class="nom" style="font-size:${rival.length > 16 ? 22 : rival.length > 11 ? 26 : 30}px;">${escHtml(rival)}</span></div>`}
         </div>
         <div class="tv-info">${tvWP(m, estado)}</div>
       </div>`;
@@ -11834,7 +11864,7 @@
   }
   function tvStatsHTML(m) {
     const rival = (m.rival || 'RIVAL').toUpperCase();
-    return `<div class="tv-card tv3-stats"><div class="tv3-heads"><span class="h">HERGAR</span><span class="r">${escHtml(rival)}</span></div>
+    return `<div class="tv-card tv3-stats${fueraLive354(m) ? ' tv354f' : ''}"><div class="tv3-heads"><span class="h">HERGAR</span><span class="r">${escHtml(rival)}</span></div>
       ${tvStats(m).map(([l, a, b]) => { const t = a + b; return `<div class="tv3-st"><div class="row"><b class="t269${a > b ? ' lead' : ''}">${a}</b><span>${l}</span><b class="t269 r${b > a ? ' lead' : ''}">${b}</b></div>
         <div class="tv-barra${t ? '' : ' vacia'}">${t ? `<div style="width:${a / t * 100}%;"></div>` : ''}</div></div>`; }).join('')}</div>`;
   }
@@ -18231,7 +18261,9 @@
     const corto = vivo ? (tm.match(/\d+'/) || [tm])[0] : (/Final/.test(tm) ? 'FINAL' : (tm.match(/\d+'/) || [''])[0]);
     const eL = (document.getElementById('escLocal') || {}).innerHTML || '', eR = (document.getElementById('escRival') || {}).innerHTML || '';
     const rv = ((document.getElementById('rivalName') || {}).textContent || 'RIVAL').trim();
-    const html = `<span class="n" style="text-align:right;">HERGAR</span><span class="e">${eL}</span><span class="g">${escHtml(gl)}</span>${corto ? `<span class="m${vivo ? '' : ' off'}">${escHtml(corto)}</span>` : '<span class="g" style="color:rgba(255,255,255,.35); min-width:0;">–</span>'}<span class="g">${escHtml(gr)}</span><span class="e">${eR}</span><span class="n">${escHtml(rv)}</span>`;
+    const f354 = hd.classList.contains('fuera354'); // v354: fuera, el rival primero
+    const [n1, e1, g1, g2, e2, n2] = f354 ? [rv, eR, gr, gl, eL, 'HERGAR'] : ['HERGAR', eL, gl, gr, eR, rv];
+    const html = `<span class="n" style="text-align:right;">${escHtml(n1)}</span><span class="e">${e1}</span><span class="g">${escHtml(g1)}</span>${corto ? `<span class="m${vivo ? '' : ' off'}">${escHtml(corto)}</span>` : '<span class="g" style="color:rgba(255,255,255,.35); min-width:0;">–</span>'}<span class="g">${escHtml(g2)}</span><span class="e">${e2}</span><span class="n">${escHtml(n2)}</span>`;
     if (bar.dataset.h !== html) { bar.innerHTML = html; bar.dataset.h = html; }
     bar.classList.add('vis');
   }
@@ -18322,7 +18354,7 @@
     window.addEventListener('scroll', prog, { passive: true });
     prog();
   })();
-  const VIS_VERSION = 353;
+  const VIS_VERSION = 354;
   function visSO() { try { const u = navigator.userAgent || ''; if (/iPhone|iPad|iPod/i.test(u) || (/Macintosh/i.test(u) && navigator.maxTouchPoints > 1)) return 'i'; if (/Android/i.test(u)) return 'a'; } catch (e) {} return 'o'; }
   function visMhCambio(v) { // v268: al cambiar «Mi hijo», se apunta el niño nuevo (o se quita)
     if (!visActivo() || !visDia) return;

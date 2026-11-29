@@ -2413,6 +2413,7 @@
   // v267 (visor) · Racha de titularidad: se corta si el niño no sale de titular (banquillo o no convocado); se calcula con los titulares de cada partido.
   // v266 (visor) · Tiempo: viento desde 30 km/h, calor desde 25 °C, frío desde 6 °C y el frío manda sobre la niebla.
   // v335 (solo visor) · Ranking: grupo «Sus acciones» (pases clave, pases al área, regates, acciones defensivas, defensivas clave, paradas y tarjetas; total y media por partido); fuera «Nota IA» y el Top 5 de Comparativa.
+  // v351 (visor, sin cambios en la app) · Pronóstico → «Cómo han ido cambiando las opciones»: la leyenda del rival, naranja y discontinua como su línea (antes salía roja continua).
   // v350 (visor, sin cambios en la app) · Semana sin liga: el último partido jugado se toma de la Liga (y de la temporada si ya ha llegado), no solo de la temporada: si la temporada llegaba después que la Liga, no salía el cartel de descanso.
   // v349 (visor, sin cambios en la app) · ☕ Semana sin liga: si entre el último partido y el próximo publicado hay un fin de semana entero sin partido, hasta el domingo de ese fin de semana el cartel es «Jornada de descanso» (puesto, puntos, goles y el partido de la vuelta) con el efecto del tiempo de AHORA en Salamanca (de día cielo azul, de noche luna y estrellas). El lunes de la semana del partido vuelve el cartel normal.
   // v348 (visor, sin cambios en la app) · manifest.json vuelve a los iconos de antes de la v301 (icon-192/512 sin «maskable» ni icon-splash): el cambio hacía que Android pidiera una y otra vez «Revisa la actualización del icono» a las familias con el visor instalado. La pantalla de arranque vuelve a llevar el icono de siempre.
@@ -16279,7 +16280,7 @@
       g += `<path d="${linea(H)}" fill="none" stroke="#ff5c7a" stroke-width="2.5" stroke-linejoin="round"/>`;
       const ult = evo[evo.length-1]; if (ult) g += `<circle cx="${x(J)}" cy="${y(ult[H])}" r="4" fill="#ff5c7a"/>`;
       return `<svg viewBox="0 0 ${W} ${Ht}" width="100%" role="img" aria-label="Evolución de las opciones de ascenso">${g}</svg>
-        <div class="pron-legend"><span><i style="background:#ff5c7a"></i>${pronEsc(nombres[H])}</span>${riv!=null?`<span><i style="background:#b41438"></i>${pronEsc(nombres[riv])}</span>`:''}</div>`;
+        <div class="pron-legend"><span><i style="background:#ff5c7a"></i>${pronEsc(nombres[H])}</span>${riv!=null?`<span><i style="background:repeating-linear-gradient(90deg,#f5a623 0 5px,transparent 5px 8px); opacity:.9;"></i>${pronEsc(nombres[riv])}</span>`:''}</div>`;
     }
 
     // Pinta el pronóstico dentro de "cont". textoVacio: mensaje cuando aún no hay resultados.
@@ -18301,7 +18302,7 @@
     window.addEventListener('scroll', prog, { passive: true });
     prog();
   })();
-  const VIS_VERSION = 350;
+  const VIS_VERSION = 351;
   function visSO() { try { const u = navigator.userAgent || ''; if (/iPhone|iPad|iPod/i.test(u) || (/Macintosh/i.test(u) && navigator.maxTouchPoints > 1)) return 'i'; if (/Android/i.test(u)) return 'a'; } catch (e) {} return 'o'; }
   function visMhCambio(v) { // v268: al cambiar «Mi hijo», se apunta el niño nuevo (o se quita)
     if (!visActivo() || !visDia) return;

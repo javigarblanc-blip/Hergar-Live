@@ -1926,15 +1926,15 @@
   /* v349 · ☕ semana sin liga: cartel de descanso con el tiempo de ahora en Salamanca */
   .cartel.ds349 { height:auto; min-height:262px; padding:14px 14px 14px; box-sizing:border-box; display:flex; flex-direction:column; gap:10px; background:radial-gradient(circle at 82% 12%, rgba(255,214,102,.28), transparent 42%), linear-gradient(160deg,#1e3a5f,#0f1c33 60%,#0b1222); }
   .cartel.ds349.dia { background:radial-gradient(circle at 82% 10%, rgba(255,236,170,.45), transparent 38%), linear-gradient(170deg,#3b82c4,#1f5f9e 55%,#173f6b); }
-  .cartel.ds349 > *:not(.c264):not(.ds-cielo) { position:relative; z-index:1; }
+  .cartel.ds349 > *:not(.c264):not(.ds-cielo):not(.ds-zz) { position:relative; z-index:1; }
   .cartel.ds349 .ds-cielo { position:absolute; inset:0; z-index:-2; pointer-events:none; }
-  .ds349 .ds-luna { position:absolute; right:24px; top:20px; width:52px; height:52px; border-radius:50%; box-shadow:-12px 6px 0 0 #fde68a; transform:rotate(-15deg); }
+  .ds349 .ds-luna { position:absolute; right:12px; top:8px; width:32px; height:32px; border-radius:50%; box-shadow:-12px 6px 0 0 #fde68a; transform:rotate(-15deg); }
   .ds349.dia .ds-luna, .ds349.dia .ds-st { display:none; }
-  .ds349 .ds-st { position:absolute; width:3px; height:3px; border-radius:50%; background:#fff; opacity:.7; animation:ds349Tw 3s ease-in-out infinite; }
+  .ds349 .ds-st { position:absolute; width:2.5px; height:2.5px; border-radius:50%; background:#fff; opacity:.55; animation:ds349Tw 3s ease-in-out infinite; }
   @keyframes ds349Tw { 50% { opacity:.15; } }
-  .ds349 .ds-zz { position:absolute; left:22px; top:52px; font-family:'Montserrat',sans-serif; font-weight:900; font-size:17px; color:rgba(255,255,255,.45); animation:ds349Zz 4s ease-in-out infinite; z-index:1; }
+  .ds349 .ds-zz { position:absolute; left:18px; top:44px; font-family:'Montserrat',sans-serif; font-weight:900; font-size:17px; color:rgba(255,255,255,.45); animation:ds349Zz 4s ease-in-out infinite; z-index:1; }
   @keyframes ds349Zz { 0% { transform:translateY(8px); opacity:0; } 30% { opacity:1; } 100% { transform:translateY(-26px); opacity:0; } }
-  .ds349 .ds-k { font-family:'Montserrat',sans-serif; font-weight:800; font-size:10.5px; letter-spacing:2px; color:rgba(255,255,255,.88); text-align:center; }
+  .ds349 .ds-k { text-shadow:0 1px 6px rgba(0,0,0,.6); font-family:'Montserrat',sans-serif; font-weight:800; font-size:10.5px; letter-spacing:2px; color:rgba(255,255,255,.88); text-align:center; }
   .ds349 .ds-big { font-family:'Montserrat',sans-serif; font-weight:900; font-size:32px; color:#fff; text-align:center; line-height:1; letter-spacing:-.5px; margin-top:6px; text-shadow:0 4px 18px rgba(0,0,0,.45); }
   .ds349 .ds-sub { font-size:13px; color:rgba(255,255,255,.85); text-align:center; }
   .ds349 .ds-fila { display:flex; gap:8px; }
@@ -2413,6 +2413,7 @@
   // v267 (visor) · Racha de titularidad: se corta si el niño no sale de titular (banquillo o no convocado); se calcula con los titulares de cada partido.
   // v266 (visor) · Tiempo: viento desde 30 km/h, calor desde 25 °C, frío desde 6 °C y el frío manda sobre la niebla.
   // v335 (solo visor) · Ranking: grupo «Sus acciones» (pases clave, pases al área, regates, acciones defensivas, defensivas clave, paradas y tarjetas; total y media por partido); fuera «Nota IA» y el Top 5 de Comparativa.
+  // v352 (visor, sin cambios en la app) · Cartel de descanso: las «z z z» ocupaban sitio y bajaban todo hasta debajo de la luna, que tapaba «LIGA»; luna más pequeña junto al título y estrellas solo en los lados.
   // v351 (visor, sin cambios en la app) · Pronóstico → «Cómo han ido cambiando las opciones»: la leyenda del rival, naranja y discontinua como su línea (antes salía roja continua).
   // v350 (visor, sin cambios en la app) · Semana sin liga: el último partido jugado se toma de la Liga (y de la temporada si ya ha llegado), no solo de la temporada: si la temporada llegaba después que la Liga, no salía el cartel de descanso.
   // v349 (visor, sin cambios en la app) · ☕ Semana sin liga: si entre el último partido y el próximo publicado hay un fin de semana entero sin partido, hasta el domingo de ese fin de semana el cartel es «Jornada de descanso» (puesto, puntos, goles y el partido de la vuelta) con el efecto del tiempo de AHORA en Salamanca (de día cielo azul, de noche luna y estrellas). El lunes de la semana del partido vuelve el cartel normal.
@@ -12625,7 +12626,7 @@
     const src = escudoSrcVisor(rival);
     const esc = src ? `<img src="${src}" alt="">` : `<div class="ds-ini" style="background:${colorEquipoV(rival) || '#334155'};">${escHtml(inicialesEquipoViewer(rival.nombre))}</div>`;
     const L = esCasa ? hergar : rival, V = esCasa ? rival : hergar;
-    let est = ''; for (let i = 0; i < 18; i++) est += `<i class="ds-st" style="left:${(i * 53 % 100)}%; top:${(i * 37 % 55)}%; animation-delay:${-(i % 7) * .43}s;"></i>`;
+    let est = ''; for (let i = 0; i < 18; i++) est += `<i class="ds-st" style="left:${i % 2 ? 3 + (i * 7 % 14) : 83 + (i * 5 % 14)}%; top:${4 + (i * 37 % 46)}%; animation-delay:${-(i % 7) * .43}s;"></i>`;
     const d = info.dias;
     return `<div class="cartel ds349" id="ds349Cartel">
       <div class="ds-cielo" aria-hidden="true"><div class="ds-luna"></div>${est}</div>
@@ -18302,7 +18303,7 @@
     window.addEventListener('scroll', prog, { passive: true });
     prog();
   })();
-  const VIS_VERSION = 351;
+  const VIS_VERSION = 352;
   function visSO() { try { const u = navigator.userAgent || ''; if (/iPhone|iPad|iPod/i.test(u) || (/Macintosh/i.test(u) && navigator.maxTouchPoints > 1)) return 'i'; if (/Android/i.test(u)) return 'a'; } catch (e) {} return 'o'; }
   function visMhCambio(v) { // v268: al cambiar «Mi hijo», se apunta el niño nuevo (o se quita)
     if (!visActivo() || !visDia) return;

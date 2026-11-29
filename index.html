@@ -2413,6 +2413,7 @@
   // v267 (visor) · Racha de titularidad: se corta si el niño no sale de titular (banquillo o no convocado); se calcula con los titulares de cada partido.
   // v266 (visor) · Tiempo: viento desde 30 km/h, calor desde 25 °C, frío desde 6 °C y el frío manda sobre la niebla.
   // v335 (solo visor) · Ranking: grupo «Sus acciones» (pases clave, pases al área, regates, acciones defensivas, defensivas clave, paradas y tarjetas; total y media por partido); fuera «Nota IA» y el Top 5 de Comparativa.
+  // v350 (visor, sin cambios en la app) · Semana sin liga: el último partido jugado se toma de la Liga (y de la temporada si ya ha llegado), no solo de la temporada: si la temporada llegaba después que la Liga, no salía el cartel de descanso.
   // v349 (visor, sin cambios en la app) · ☕ Semana sin liga: si entre el último partido y el próximo publicado hay un fin de semana entero sin partido, hasta el domingo de ese fin de semana el cartel es «Jornada de descanso» (puesto, puntos, goles y el partido de la vuelta) con el efecto del tiempo de AHORA en Salamanca (de día cielo azul, de noche luna y estrellas). El lunes de la semana del partido vuelve el cartel normal.
   // v348 (visor, sin cambios en la app) · manifest.json vuelve a los iconos de antes de la v301 (icon-192/512 sin «maskable» ni icon-splash): el cambio hacía que Android pidiera una y otra vez «Revisa la actualización del icono» a las familias con el visor instalado. La pantalla de arranque vuelve a llevar el icono de siempre.
   // v347 (visor, sin cambios en la app) · 🔍 Toca un número y mira de dónde sale: las cifras con subrayado punteado abren una hoja con su desglose partido a partido. La temporada en números: goles, porterías a cero, asistencias, tiros (con % a puerta) y paradas (cada partido abre ese partido en Temporada → Partidos, y abajo un botón a la sección de antes). Ficha del niño: goles, asistencias, minutos y partidos (con titular/suplente), impacto, peso, pases clave, pases al área, regates, acciones defensivas y paradas (cada partido abre su ficha de ese partido). Ranking: la cifra de Impacto, goles, asistencias, minutos, partidos, acciones, paradas y peso abre el mismo desglose (el Ranking MVP ya lo tenía al tocar la fila).
@@ -12602,8 +12603,13 @@
   const DS349_LUGAR = { lat: 40.9701, lon: -5.6635 }; // Salamanca
   function ds349Info(p) {
     const prox = v260Fecha(p && (p.fechaPartido || '')); if (!prox) return null;
-    const ps = (ultimaTemporada && ultimaTemporada.partidos) || [];
-    const ult = ps.length ? v260Fecha(ps[ps.length - 1].fecha) : null; if (!ult || ult >= prox) return null;
+    // v350: el último partido jugado sale de la Liga (siempre está cargada al pintar la tarjeta; la temporada puede llegar después)
+    // y, si ya está, también de la temporada; fechas en dd/mm/aaaa, dd/mm/aa o aaaa-mm-dd
+    const fx = (t) => { t = String(t || '').trim(); let m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(t); if (m) return new Date(+m[3] < 100 ? 2000 + +m[3] : +m[3], +m[2] - 1, +m[1]); m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+    let ult = null; const mas = (d) => { if (d && d < prox && (!ult || d > ult)) ult = d; };
+    try { const liga = ultimaLiga, H = liga && (liga.equipos || []).find(e => e.esHergar); if (H) (liga.partidos || []).forEach(x => { if (x && (x.local === H.id || x.visitante === H.id) && x.golesLocal != null && x.golesVisitante != null) mas(fx(x.fechaPartido)); }); } catch (e) {}
+    try { ((ultimaTemporada && ultimaTemporada.partidos) || []).forEach(x => mas(fx(x && x.fecha))); } catch (e) {}
+    if (!ult) return null;
     const sab = new Date(ult); sab.setDate(sab.getDate() + 1);
     while (sab.getDay() !== 6) sab.setDate(sab.getDate() + 1); // primer sábado DESPUÉS del último partido
     const dom = new Date(sab); dom.setDate(dom.getDate() + 1);
@@ -18295,7 +18301,7 @@
     window.addEventListener('scroll', prog, { passive: true });
     prog();
   })();
-  const VIS_VERSION = 349;
+  const VIS_VERSION = 350;
   function visSO() { try { const u = navigator.userAgent || ''; if (/iPhone|iPad|iPod/i.test(u) || (/Macintosh/i.test(u) && navigator.maxTouchPoints > 1)) return 'i'; if (/Android/i.test(u)) return 'a'; } catch (e) {} return 'o'; }
   function visMhCambio(v) { // v268: al cambiar «Mi hijo», se apunta el niño nuevo (o se quita)
     if (!visActivo() || !visDia) return;

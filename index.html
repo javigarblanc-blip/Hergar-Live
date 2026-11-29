@@ -2430,6 +2430,7 @@
   // v267 (visor) · Racha de titularidad: se corta si el niño no sale de titular (banquillo o no convocado); se calcula con los titulares de cada partido.
   // v266 (visor) · Tiempo: viento desde 30 km/h, calor desde 25 °C, frío desde 6 °C y el frío manda sobre la niebla.
   // v335 (solo visor) · Ranking: grupo «Sus acciones» (pases clave, pases al área, regates, acciones defensivas, defensivas clave, paradas y tarjetas; total y media por partido); fuera «Nota IA» y el Top 5 de Comparativa.
+  // v355 (visor, sin cambios en la app) · Modo TV jugando fuera: el pronóstico va rival · empate · Hergar (de izquierda a derecha) y el dominio pone al rival arriba y al Hergar abajo.
   // v354 (visor, sin cambios en la app) · También en el directo: si el Hergar juega fuera (lo dice la Liga: el partido publicado o el más cercano contra ese rival), el rival sale a la izquierda en la cabecera (escudos, marcador y colores), en la cabecera fina y en el Modo TV (marcador y estadísticas).
   // v353 (visor, sin cambios en la app) · El equipo de casa primero: si el Hergar jugó fuera, el rival sale a la izquierda en Último partido (escudos, marcador y barras), en Temporada → Partidos (marcador y estadísticas), en la alineación, en la ficha de un niño en un partido, en «Así fue la ida», en el MVP guardado y en Mi hijo. El Hergar sigue siempre en rojo.
   // v352 (visor, sin cambios en la app) · Cartel de descanso: las «z z z» ocupaban sitio y bajaban todo hasta debajo de la luna, que tapaba «LIGA»; luna más pequeña junto al título y estrellas solo en los lados.
@@ -11685,6 +11686,12 @@
     try {
       const [w, d, l] = wpProb(wpContexto(m), Number(m.golesLocal) || 0, Number(m.golesRival) || 0, wpMinuto(m), false);
       // v321 · pronóstico con los tres resultados: Hergar en rojo, empate gris y el color del rival
+      if (fueraLive354(m)) { // v355 · fuera: primero el rival (local), luego empate y el Hergar a la derecha
+        const rn = escHtml(String(m.rival || 'Rival').split(' ')[0].toUpperCase().slice(0, 12));
+        return `<div class="tv3-wp"><div class="t">PRONÓSTICO</div>
+        <div class="b"><div style="width:${l * 100}%; background:var(--rv,#94a3b8);"></div><div style="width:${d * 100}%; background:#64748b;"></div><div style="width:${w * 100}%; background:rgb(180,20,56);"></div></div>
+        <div class="n"><span><small>${rn}</small><b class="t269">${pronPct(l)}%</b></span><span><small>Empate</small><b class="t269">${pronPct(d)}%</b></span><span><small>Hergar</small><b class="t269">${pronPct(w)}%</b></span></div></div>`;
+      }
       return `<div class="tv3-wp"><div class="t">PRONÓSTICO HERGAR</div>
         <div class="b"><div style="width:${w * 100}%; background:rgb(180,20,56);"></div><div style="width:${d * 100}%; background:#64748b;"></div><div style="width:${l * 100}%; background:var(--rv,#94a3b8);"></div></div>
         <div class="n"><span><small>Gana</small><b class="t269">${pronPct(w)}%</b></span><span><small>Empate</small><b class="t269">${pronPct(d)}%</b></span><span><small>Pierde</small><b class="t269">${pronPct(l)}%</b></span></div></div>`;
@@ -11868,8 +11875,9 @@
       ${tvStats(m).map(([l, a, b]) => { const t = a + b; return `<div class="tv3-st"><div class="row"><b class="t269${a > b ? ' lead' : ''}">${a}</b><span>${l}</span><b class="t269 r${b > a ? ' lead' : ''}">${b}</b></div>
         <div class="tv-barra${t ? '' : ' vacia'}">${t ? `<div style="width:${a / t * 100}%;"></div>` : ''}</div></div>`; }).join('')}</div>`;
   }
-  function tvDominioHTML() {
-    return `<div class="tv-card tv3-dom"><div class="tv-card-t"><span>DOMINIO</span><span><i class="h">▲ HERGAR</i> &nbsp;<i>▼ RIVAL</i></span></div>
+  function tvDominioHTML(m) {
+    const f = fueraLive354(m); // v355 · fuera: el rival (local) arriba
+    return `<div class="tv-card tv3-dom"><div class="tv-card-t"><span>DOMINIO</span><span>${f ? `<i>▲ ${escHtml(String((m && m.rival) || 'RIVAL').toUpperCase())}</i> &nbsp;<i class="h">▼ HERGAR</i>` : `<i class="h">▲ HERGAR</i> &nbsp;<i>▼ RIVAL</i>`}</span></div>
       <canvas id="tvDomCanvas"></canvas><div class="tv3-dom-eje"><span>0'</span><span>35'</span><span>70'</span></div></div>`;
   }
   function tvPintarDominio(m) {
@@ -11883,6 +11891,7 @@
     const dur = Math.max(70, ultimo), ahora = Math.max(ultimo, Number(m.minuto) || 0);
     const hasta = m.matchFinished ? dur : Math.min(dur, ahora);
     const goles = m.golesMin ? Object.values(m.golesMin).filter(g => g && g.min != null) : [];
+    if (fueraLive354(m)) { ctx.translate(0, H); ctx.scale(1, -1); } // v355 · fuera: el rival arriba y el Hergar abajo (el dibujo no lleva texto)
     momentumPintarSerie(ctx, momentumVentana(datos, dur), { x: 2, y: 4, w: W - 4, h: H - 8, dur, hasta, goles, descanso: true });
   }
   function tvCampoV(m) {
@@ -11933,7 +11942,7 @@
       col2 = `<div class="tv-card" style="flex-grow:1;"><div class="tv-card-t"><span>SUPLENTES</span></div>
         ${bench.length ? bench.map(p => `<div class="tv-fila"><span>${escHtml(tvPrimerNombre(p.name))}</span><span class="min" style="color:#ff5c7a;">${escHtml(p.dorsal)}</span></div>`).join('') : '<div class="tv-nota">Sin suplentes</div>'}
       </div>`;
-    } else col2 = tvStatsHTML(m) + tvDominioHTML();
+    } else col2 = tvStatsHTML(m) + tvDominioHTML(m);
     return `${tvCabecera(m, estado)}
       <div class="tv3-medio">${tvCampoV(m)}<div class="tv3-col2">${col2}</div>${tvAccionesHTML(m, estado)}</div>`;
   }
@@ -18354,7 +18363,7 @@
     window.addEventListener('scroll', prog, { passive: true });
     prog();
   })();
-  const VIS_VERSION = 354;
+  const VIS_VERSION = 355;
   function visSO() { try { const u = navigator.userAgent || ''; if (/iPhone|iPad|iPod/i.test(u) || (/Macintosh/i.test(u) && navigator.maxTouchPoints > 1)) return 'i'; if (/Android/i.test(u)) return 'a'; } catch (e) {} return 'o'; }
   function visMhCambio(v) { // v268: al cambiar «Mi hijo», se apunta el niño nuevo (o se quita)
     if (!visActivo() || !visDia) return;

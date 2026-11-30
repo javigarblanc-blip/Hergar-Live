@@ -1243,9 +1243,53 @@
   @keyframes csCajaF { from { opacity:0; } to { opacity:1; } }
   @keyframes csCajaS { from { transform:translateY(40px); } to { transform:none; } }
   @media (prefers-reduced-motion: reduce) { #csCaja.on, #csCaja .cc-in { animation:none; } }
+
+  /* ── v358 · 🙂 VISOR SENCILLO: el visor de siempre quitando bloques, con tarjetas algo más grandes ── */
+  body.sencillo .vs-no, body.sencillo #recordsHoyCard, body.sencillo #informeIACard, body.sencillo #numTira, body.sencillo #ddCard,
+  body.sencillo .tmp-busca, body.sencillo #tmpBuscaRes, body.sencillo #tmpMasBtn, body.sencillo #tmpMasPanel, body.sencillo .bottom-tab[data-t="liga"],
+  body.sencillo #perfilEstiloTabBtn, body.sencillo #perfilEvoTabBtn, body.sencillo #ligaClasifSel, body.sencillo #ligaClasifElo,
+  body.sencillo #ligaEloSuerteVisor, body.sencillo #ligaPuestosVisor, body.sencillo .dp-btns button[onclick*="previa"] { display:none !important; }
+  .vs-solo { display:none !important; }
+  body.sencillo .tmp-main .vs-solo { display:flex !important; }
+  body.sencillo #ligaClasifPuntos { display:block !important; }
+  body.sencillo .cs-i { display:none !important; }
+  body.sencillo .card { padding:16px; border-radius:18px; margin-bottom:14px; }
+  body.sencillo .tmp-main .subtab-btn { min-height:56px; }
+  .vs-pill { display:inline-flex; align-items:center; gap:4px; margin-top:2px; padding:2px 9px; border-radius:10px; border:0; background:rgba(255,255,255,.18); color:#fff; font-family:'Inter',sans-serif; font-size:10.5px; font-weight:800; cursor:pointer; }
+  .vs-pie { display:block; width:100%; margin:6px 0 0; padding:12px 8px 4px; border:0; background:transparent; color:#94a3b8; font-family:'Inter',sans-serif; font-size:12px; cursor:pointer; text-align:center; }
+  .vs-pie b { color:#e2e8f0; } .vs-pie span { color:#ff8aa3; font-weight:800; }
+  #vsFranja .vs-fr { display:flex; align-items:center; gap:6px; padding:3px 3px 3px 12px; border-radius:12px; background:rgba(245,197,66,.08); border:1px solid rgba(245,197,66,.35); }
+  #vsFranja .vs-fr button.ir { flex:1; display:flex; align-items:center; gap:8px; min-height:38px; padding:0; border:0; background:transparent; color:#e2e8f0; font-family:'Inter',sans-serif; font-size:12.5px; text-align:left; cursor:pointer; }
+  #vsFranja .vs-fr button.ir i { font-style:normal; font-size:10px; font-weight:800; color:#1a1300; background:#f5c542; padding:2px 6px; border-radius:6px; }
+  #vsFranja .vs-fr button.ir b { color:#f5c542; }
+  #vsFranja .vs-fr button.x { flex:0 0 38px; width:38px; height:38px; border:0; border-radius:9px; background:transparent; color:#94a3b8; font-size:14px; cursor:pointer; }
+  #vsHoja { position:fixed; inset:0; z-index:975; display:none; align-items:flex-end; justify-content:center; background:rgba(0,0,0,.66); }
+  #vsHoja.on { display:flex; animation:csCajaF .2s ease-out; }
+  #vsHoja .vh-in { width:100%; max-width:480px; background:#141c2b; border-top:1px solid rgba(255,255,255,.14); border-radius:24px 24px 0 0; padding:10px 18px calc(22px + env(safe-area-inset-bottom,0px)); animation:csCajaS .25s ease-out; }
+  #vsHoja .vh-asa { width:44px; height:5px; border-radius:3px; background:rgba(255,255,255,.25); margin:0 auto 14px; }
+  #vsHoja .vh-t { font-family:'Montserrat',sans-serif; font-weight:900; font-size:18px; color:#fff; }
+  #vsHoja .vh-s { font-size:12.5px; color:#94a3b8; margin-top:4px; }
+  .vs-op { display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:14px; margin-top:10px; border-radius:16px; border:2px solid rgba(255,255,255,.15); background:rgba(255,255,255,.04); color:#fff; font-family:'Inter',sans-serif; cursor:pointer; }
+  .vs-op.on { border-color:#ff5c7a; background:rgba(180,20,56,.28); }
+  .vs-op .e { font-size:28px; } .vs-op .t { flex:1; min-width:0; } .vs-op .t b { display:block; font-family:'Montserrat',sans-serif; font-weight:900; font-size:16px; } .vs-op .t small { display:block; font-size:12px; color:#cbd5e1; margin-top:2px; line-height:1.4; }
+  .vs-op .k { flex:0 0 24px; width:24px; height:24px; border-radius:50%; border:2px solid rgba(255,255,255,.3); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; }
+  .vs-op.on .k { background:#e00507; border-color:#ff5c7a; }
+  #vsHoja .vh-cerrar { width:100%; min-height:46px; margin-top:14px; border-radius:14px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:#e2e8f0; font-family:'Montserrat',sans-serif; font-weight:800; font-size:13px; cursor:pointer; }
+  #vsElegir { position:fixed; inset:0; z-index:1990; overflow-y:auto; background:radial-gradient(ellipse at 20% -5%, rgba(255,255,230,.22), transparent 40%), radial-gradient(ellipse at 80% -5%, rgba(255,255,230,.22), transparent 40%), linear-gradient(180deg,#0b1a2e 0%,#0a0e14 55%,#0d2e17 100%); display:flex; justify-content:center; }
+  #vsElegir .ve-in { width:100%; max-width:440px; padding:34px 18px 28px; display:flex; flex-direction:column; min-height:100%; box-sizing:border-box; }
+  #vsElegir .ve-esc { width:76px; height:76px; border-radius:50%; object-fit:cover; background:#fff; display:block; margin:0 auto; box-shadow:0 8px 30px rgba(224,5,7,.45); }
+  #vsElegir h2 { margin:14px 0 0; text-align:center; font-family:'Montserrat',sans-serif; font-weight:900; font-size:24px; line-height:1.2; color:#fff; }
+  #vsElegir .ve-s { text-align:center; font-size:13px; color:#94a3b8; margin-top:6px; }
+  #vsElegir .ve-op { display:block; width:100%; text-align:left; margin-top:14px; padding:18px; border-radius:20px; color:#fff; font-family:'Inter',sans-serif; cursor:pointer; }
+  #vsElegir .ve-op.s { background:linear-gradient(160deg,#a8123a,#4a0818); border:2px solid #ff5c7a; }
+  #vsElegir .ve-op.c { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.18); }
+  #vsElegir .ve-op .f { display:flex; align-items:center; gap:12px; } #vsElegir .ve-op .f span { font-size:34px; } #vsElegir .ve-op .f b { display:block; font-family:'Montserrat',sans-serif; font-weight:900; font-size:19px; } #vsElegir .ve-op .f small { display:block; font-size:12.5px; color:#ffd1dc; margin-top:2px; }
+  #vsElegir .ve-op .l { font-size:12.5px; line-height:1.6; margin-top:12px; color:#f1f5f9; }
+  #vsElegir .ve-pie { margin-top:auto; padding-top:22px; text-align:center; font-size:12px; color:#94a3b8; line-height:1.5; }
 </style>
 </head>
 <body>
+<script>/* v358 · visor sencillo: se decide antes de pintar nada */(function(){try{var m=localStorage.getItem('hergarLive_modo');window.__vsViejo=!!(localStorage.getItem('hergarLive_vid')||localStorage.getItem('hergarLive_miHijo'));if(m==='s')document.body.classList.add('sencillo');}catch(e){}})();</script>
 <div id="splashV260" aria-hidden="true"><div class="sp-bg"></div><img src="icon-192.png" alt=""><div class="sp-t">HERGAR LIVE</div><div class="sp-s">C.D. HERGAR · SALAMANCA</div></div>
 <script>/* v296: estadio de fondo en la entrada, aparece en cuanto carga */(function(){var b=document.querySelector("#splashV260 .sp-bg");if(!b)return;var i=new Image();i.onload=function(){b.classList.add("ok");};i.src="img/estadio.jpg";})();</script>
 
@@ -1278,6 +1322,7 @@
   <div class="content">
     <!-- PARTIDO -->
     <div id="partido" class="panel active">
+      <div id="vsFranja" style="display:none; margin-bottom:10px;"></div><!-- v358 · aviso fino del visor sencillo -->
       <div class="card" id="miHijoElegirCard" style="display:none; border-color:rgba(255,92,122,.45); background:rgba(255,92,122,.05);"></div>
       <div id="semanaCard" style="display:none; margin-bottom:10px;"></div>
       <div class="card" id="resumenUltimoCard" style="display:none;"></div>
@@ -1358,8 +1403,10 @@
       <div class="tmp-main">
         <button type="button" class="subtab-btn active" onclick="showSub(event,'subPartidos')">📅 Partidos</button>
         <button type="button" class="subtab-btn" onclick="showSub(event,'subPlantilla')">👥 Plantilla</button>
-        <button type="button" class="subtab-btn" onclick="showSub(event,'subRanking')">📈 Ranking</button>
-        <button type="button" class="subtab-btn" onclick="showSub(event,'subRecords')">🏆 Récords</button>
+        <button type="button" class="subtab-btn vs-no" onclick="showSub(event,'subRanking')">📈 Ranking</button>
+        <button type="button" class="subtab-btn vs-no" onclick="showSub(event,'subRecords')">🏆 Récords</button>
+        <button type="button" class="subtab-btn vs-solo" onclick="showSub(event,'subLigaClasif')">📋 Clasificación</button><!-- v358 · solo en el visor sencillo -->
+        <button type="button" class="subtab-btn vs-solo" onclick="showSub(event,'subGoleadores')">⚽ Goleadores</button>
       </div>
       <button type="button" class="tmp-mas" id="tmpMasBtn" onclick="toggleMasTemp()" aria-expanded="false" aria-controls="tmpMasPanel">
         <span>📊 Más análisis</span><span class="txt" id="tmpMasTxt">20 apartados en 3 bloques ▾</span>
@@ -1434,6 +1481,8 @@
           <div id="rankingLista"><div class="loader">Cargando temporada...</div></div>
         </div>
       </div>
+
+      <div id="subGoleadores" class="sub-panel"><div id="vsGolLista"><div class="card"><div class="loader">Cargando...</div></div></div></div><!-- v358 · visor sencillo -->
 
       <div id="subPartidos" class="sub-panel active">
         <div id="semanaTempCard" style="display:none; margin-bottom:10px;"></div>
@@ -1688,6 +1737,7 @@
     </div>
   </div>
   <div id="pstModal" class="pst-modal" role="dialog" aria-modal="true" aria-label="Póster de la vuelta"><div class="pst-in"><div class="pst-sel" id="pstSel"></div><div class="pst-img" id="pstImg"><div class="loader">Preparando el póster…</div></div><div class="pst-btns"><button type="button" onclick="pstDescargar('png')">⬇️ Imagen</button><button type="button" onclick="pstDescargar('pdf')">📄 PDF</button><button type="button" class="x" onclick="pstCerrar()">Cerrar</button></div></div></div>
+  <button type="button" class="vs-pie" id="vsPie" onclick="vsAbrirHoja()"></button><!-- v358 · cambiar de visor -->
   <div class="marca-pie" aria-hidden="true">— C.D. HERGAR · SALAMANCA —</div><!-- v276 · marca del club -->
 </div>
 
@@ -2422,6 +2472,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v358 (visor, sin cambios en la app) · 🙂 Visor sencillo: en la primera entrada se elige Sencillo o Completo; quien ya usaba el visor ve una franja fina «NUEVO · Visor sencillo» (hasta cerrarla o 7 días). Se cambia con la pastilla bajo HERGAR LIVE (en el sencillo) o «Cambiar ›» al pie de cada pestaña. El sencillo es el mismo visor quitando bloques: 3 pestañas (la clasificación pasa a Temporada), sin informes IA, pronósticos, Más análisis ni Ranking (en su lugar ⚽ Goleadores), Mi hijo con sus superpoderes y la ficha con Cromo y Datos recortados; tarjetas algo más grandes. El directo es igual en los dos.
   // v272 (visor) · 🎬 Presentación de alineaciones de tele (sale sola una vez al empezar el partido; se repite con «🎬 Presentación» en el campo y en la hoja «👕 Alineación»), 📸 la foto del niño vuela a la cabecera de su ficha (y vuelve al cerrar), ↔️ deslizar entre partidos abiertos en Temporada → Partidos (con barra ‹ anterior · siguiente ›) y 🟨 iconos animados en «Últimos eventos» y en la cinta del Modo TV (solo se anima lo nuevo).
   // v271 (visor) · La pestaña «En vivo» solo sale con el partido en juego (en rojo, con el punto parpadeante); la rotación solo durante el partido; «Ver todas las estadísticas del partido» abre ese partido en Temporada → Partidos.
   // v270 (visor) · Fuera la línea de tiempo del partido (se veía mal con muchos goles y cambios).
@@ -3908,6 +3959,10 @@
       </div>${t.faltasRecibidas ? `<div class="fd-stat-list" style="margin-top:6px;">${fdStatRow('🟡', 'Faltas recibidas', t.faltasRecibidas, mt)}</div>` : ''}`;
       const at = bloque('ataque', '⚽', 'Ataque', `${t.goles || 0} ${t.goles === 1 ? 'gol' : 'goles'} · ${t.asistencias || 0} asist.`, stats.esPortero ? '' : `<div class="fd-stat-list">${filasAt}</div>`, !stats.esPortero);
       const df = bloque('defensa', stats.esPortero ? '🧤' : '🛡️', stats.esPortero ? 'Portería' : 'Defensa', stats.esPortero ? `${t.paradas || 0} paradas` : `${(t.accionesDef || 0) + (t.accionesDefClave || 0)} acciones`, `<div class="fd-stat-list">${filasDef}</div>`, !!stats.esPortero);
+      if (vsS()) { // v358 · visor sencillo: sin impacto, ataque/defensa, compañeros, peso ni disciplina
+        const tresS = stats.esPortero ? tres : pmin + mvp;
+        return cabF + `<div class="fd-r3s">${tresS}</div>` + bloque('goles', '🎯', 'Sus goles', '', X.goles, true) + bloque('donde', '📍', 'Dónde ha jugado', '', X.donde, true) + bloque('hitos', '🏁', 'Hitos', '', X.hitos, true) + (fdD347 = null, '');
+      }
       return cabF + `<div class="fd-r3s">${tres}</div>` + (stats.esPortero ? df + at : at + df)
         + bloque('goles', '🎯', 'Sus goles', '', X.goles, false)
         + bloque('donde', '📍', 'Dónde ha jugado', '', X.donde, false)
@@ -8727,8 +8782,9 @@
       el.innerHTML = `<span class="dot"></span><span class="tit">HERGAR ${escHtml(m.golesLocal ?? 0)} – ${escHtml(m.golesRival ?? 0)} ${escHtml(nombreCortoCabecera(m.rival || 'RIVAL'))}</span><span class="min">${escHtml(min)}</span><span style="color:#fff; font-size:13px;">›</span>`;
     } else {
       el.className = 'mini-cab';
-      el.innerHTML = `<span class="esc"><img src="${ESCUDO_HERGAR_SRC}" alt=""></span><span class="tit">HERGAR LIVE<small>C.D. HERGAR · Temporada ${marcaTemporada()}</small></span><button type="button" class="tv" onclick="event.stopPropagation(); abrirModoTV();">📺 TV</button>`;
+      el.innerHTML = `<span class="esc"><img src="${ESCUDO_HERGAR_SRC}" alt=""></span><span class="tit">HERGAR LIVE<small>${vsS() ? '<button type="button" class="vs-pill" onclick="event.stopPropagation(); vsAbrirHoja()" aria-label="Cambiar de visor">🙂 Visor sencillo ▾</button>' : `C.D. HERGAR · Temporada ${marcaTemporada()}`}</small></span><button type="button" class="tv" onclick="event.stopPropagation(); abrirModoTV();">📺 TV</button>`;
     }
+    try { vsFranjaPintar(); } catch (e) {} // v358
   }
   // v279 · con el próximo partido publicado y sin convocatoria todavía, el marcador grande «– –» sobra (el cartel ya enseña el partido): cabecera fina
   // v315 · y ahora hasta que empieza: con convocatoria o sin ella, mientras no se pulse INICIAR la cabecera es fina (el cartel ya enseña el partido)
@@ -9252,7 +9308,7 @@
     try { const et = etiquetaPosicionV(j); metaFicha = (et ? et.split(' · ').pop() : (esPortero ? 'Portero' : 'Jugador')) + ` · ${j.partidos || 0} ${j.partidos === 1 ? 'partido' : 'partidos'}`; } catch (e) {}
     try {
       const xs = estilosTemporada(ultimaTemporada)[j.id];
-      if (xs && ESTILOS[xs.estilo]) {
+      if (xs && ESTILOS[xs.estilo] && !vsS()) { // v358: en el sencillo, sin etiqueta de estilo
         tagsFicha.push('🎨 ' + (xs.portero ? 'El Guardián' : ESTILOS[xs.estilo].n));
         const sp = (xs.sp || []).find(s => s.r === 1);
         if (sp && sp.txt && sp.txt.length <= 34) tagsFicha.push('⭐ ' + sp.txt);
@@ -9277,7 +9333,7 @@
     const mmin = minMinutosRanking();
     const X = {
       goles: fdTry(() => mgJugadorHTML(ultimaTemporada, j), 'Mapa de goles'), // v169
-      donde: fdTry(() => lineasJugadorHTMLV(j, ultimaTemporada), 'Dónde ha jugado'), // v95 · v222
+      donde: vsS() ? fdTry(() => vsDondeHTML(j), 'Dónde ha jugado') : fdTry(() => lineasJugadorHTMLV(j, ultimaTemporada), 'Dónde ha jugado'), // v95 · v222 · v358: en el sencillo, solo los puestos
       comp: fdTry(() => companeroJugadorHTML(ultimaTemporada, j, true, '#f5a623'), 'Compañeros') + fdTry(() => sociosJugadorHTML(ultimaTemporada, j.name), 'Socios') + fdTry(() => pegamentoJugadorHTML(ultimaTemporada, j), 'Pegamento'),
       peso: fdTry(() => pesoJugadorHTML(ultimaTemporada, j, mmin, '#f5a623'), 'Peso') + fdTry(() => puntosMasMenosHTML(ultimaTemporada, j, mmin, '#f5a623'), 'Puntos/más-menos') + fdTry(() => proJugadorHTML(ultimaTemporada, ultimaLiga, j, mmin, '#f5a623'), 'Victorias añadidas')
         + fdTry(() => claveEchaHTML(ultimaTemporada, j, '#f5a623'), 'Momento clave') + fdTry(() => grandesJugadorHTML(ultimaTemporada, ultimaLiga, j), 'Grandes') + fdTry(() => b2bJugadorHTML(ultimaTemporada, j), 'Box-to-box') + fdTry(() => cadenasJugadorHTML(ultimaTemporada, j), 'Cadenas'),
@@ -12841,6 +12897,7 @@
       </div>`}
       <div style="text-align:center; font-size:14px; font-weight:600; color:#e2e8f0; padding:9px 0; border-top:1px solid rgba(255,255,255,0.08); border-bottom:1px solid rgba(255,255,255,0.08); margin-bottom:12px;">🗓️ ${escHtml(fechaHoraProximoViewer(p))}<div id="proxCuentaAtras" style="display:none; font-size:12px; font-weight:600; color:#94a3b8; margin-top:4px; font-variant-numeric:tabular-nums;"></div></div>
       <div id="proxTiempoVisor" style="margin:-4px 0 12px;"></div>
+      ${vsS() ? (convocatoriaHTML ? `<div data-px="📋 Convocados">${convocatoriaHTML}</div>` : `<div style="display:flex; align-items:center; gap:10px; margin-top:4px; padding:12px 14px; border-radius:12px; border:1px dashed rgba(255,255,255,.22); font-size:13px; color:#cbd5e1;"><span style="font-size:20px;">👥</span><span>La convocatoria saldrá aquí en cuanto se publique.</span></div>`) : `
       ${previaVisorHTML(p.previaIA, true)}
       <div class="px-chips" id="pxChips" role="navigation" aria-label="Ir a un bloque del próximo partido"></div>
       ${nuevas}
@@ -12849,7 +12906,7 @@
       ${cara}
       ${caraTR}</div>
       ${ccProx || srProx ? `<div data-px="⚽ Goles">${ccProx}${srProx}</div>` : ''}
-      ${convocatoriaHTML ? `<div data-px="📋 Convocados">${convocatoriaHTML}</div>` : ''}`;
+      ${convocatoriaHTML ? `<div data-px="📋 Convocados">${convocatoriaHTML}</div>` : ''}`}`;
     card.style.display = 'block';
     tmpoUlt = { liga, p }; tmpoTs = Date.now(); // v289: para refrescarlo solo
     if (ds349) { try { ds349Tiempo(); } catch (e) { console.error('Tiempo de descanso:', e); } } // v349
@@ -13012,15 +13069,15 @@
       ['Faltas cometidas', n(m.faltasContra), n(m.faltasFavor)],
       ['Fueras de juego', n(m.fuerasJuegoNuestros), n(m.fuerasJuegoRival)], // v117
       ['Tarjetas', liveTarjNuestras(m), tarjRivalVisor(m)] // v220 · 🟨+🟥
-    ].filter(([, h, r]) => h + r > 0);
-    try { const z = rsP && rsP.posesion; if (z && z.v != null) { const v = Math.max(0, Math.min(100, Math.round(Number(z.v) || 0))); filas.unshift(['Posesión (%)', v, 100 - v]); } } catch (e) {} // v243
+    ].filter(([, h, r]) => h + r > 0).filter(([l]) => !vsS() || ['Disparos', 'A puerta', 'Córners', 'Tarjetas'].includes(l)); // v358: en el sencillo, solo 4
+    if (!vsS()) try { const z = rsP && rsP.posesion; if (z && z.v != null) { const v = Math.max(0, Math.min(100, Math.round(Number(z.v) || 0))); filas.unshift(['Posesión (%)', v, 100 - v]); } } catch (e) {} // v243
     const totT = n(m.tirosNuestrosPuerta) + n(m.tirosNuestrosFuera);
     // destacados: los 3 mejores por impacto por 70' (con 10' o más)
     const minMVP = (reglasImpacto && reglasImpacto.minMinutosMVP) || 10;
     const top = Object.entries(m.jugadores || {}).filter(([, p]) => n(p.minutos) >= minMVP)
       .sort((a, b) => n(b[1].impactoPond) - n(a[1].impactoPond)).slice(0, 3);
     const medallas = ['🥇', '🥈', '🥉'];
-    const topHTML = top.length ? `<div style="font-size:11px; font-weight:800; color:#8da499; letter-spacing:.4px; margin:14px 0 6px;">⭐ DESTACADOS (impacto por 70')</div>` + top.map(([id, p], i) => {
+    let topHTML = top.length ? `<div style="font-size:11px; font-weight:800; color:#8da499; letter-spacing:.4px; margin:14px 0 6px;">⭐ DESTACADOS (impacto por 70')</div>` + top.map(([id, p], i) => {
       const extra = [p.goles ? `⚽${p.goles > 1 ? '×' + p.goles : ''}` : '', p.asistencias ? `👟${p.asistencias > 1 ? '×' + p.asistencias : ''}` : ''].filter(Boolean).join(' ');
       return `<div onclick="abrirPerfilJugador('${id}')" style="display:flex; align-items:center; gap:10px; padding:8px 10px; background:rgba(255,255,255,.07); border-radius:9px; margin-bottom:5px; cursor:pointer;">
         <span style="font-size:16px;">${medallas[i]}</span>
@@ -13031,8 +13088,9 @@
     }).join('') : '';
     // el resumen de la IA, solo si su tarjeta está tapada por la del próximo partido
     // v164 · Con el próximo partido publicado, el titular del informe IA se toca para desplegar el informe completo
+    if (vsS()) { try { topHTML = vsMvpHTML(rsP); } catch (e) { topHTML = ''; } } // v358: en el sencillo, solo el MVP con su foto
     const iaCompleto = !!m.analisisIA;
-    const ia = (m.resumenIA && proximoPartidoActual()) ? `<div style="margin-top:12px; background:rgba(168,85,247,.08); border:1px solid rgba(168,85,247,.25); border-radius:9px; overflow:hidden;">
+    const ia = vsS() ? '' : (m.resumenIA && proximoPartidoActual()) ? `<div style="margin-top:12px; background:rgba(168,85,247,.08); border:1px solid rgba(168,85,247,.25); border-radius:9px; overflow:hidden;">
         <div ${iaCompleto ? `id="informeUltimoBtn" role="button" tabindex="0" aria-expanded="${informeUltimoAbierto}" onclick="informeUltimoToggle()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();informeUltimoToggle();}" style="cursor:pointer; -webkit-tap-highlight-color:transparent;"` : ''}>
           <div style="font-style:italic; color:#a855f7; font-size:12px; line-height:1.5; padding:9px 10px ${iaCompleto ? '4px' : '9px'};">🤖 "${escHtml(m.resumenIA)}"</div>
           ${iaCompleto ? `<div id="informeUltimoHint" style="font-size:11px; font-weight:800; color:#c084fc; padding:0 10px 9px;">${informeUltimoAbierto ? 'Ocultar el informe ▴' : 'Leer el informe completo ▾'}</div>` : ''}
@@ -13070,11 +13128,11 @@
             <div class="vs-vals"><span class="vs-num h">${h}</span><span class="vs-label">${label}</span><span class="vs-num r">${r}</span></div>
             <div class="vs-bar" style="gap:${h > 0 && r > 0 ? 3 : 0}px;"><div class="h" style="flex:${h};"></div><div class="r" style="flex:${r};"></div></div>
           </div>`).join('')}
-        ${totT > 0 ? `<div class="sub-caption" style="margin-top:-4px;">Acierto de cara a gol: ${Math.round(Math.min(gl, totT) / totT * 100)} % de los disparos acabaron en gol</div>` : ''}
+        ${totT > 0 && !vsS() ? `<div class="sub-caption" style="margin-top:-4px;">Acierto de cara a gol: ${Math.round(Math.min(gl, totT) / totT * 100)} % de los disparos acabaron en gol</div>` : ''}
       </div>` : ''}
       ${topHTML}
       ${ia}
-      <button onclick="irAPartidoTemporada()" style="width:100%; margin-top:12px; padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.07); color:#e2e8f0; font-weight:700; font-size:12px; cursor:pointer;">Ver todas las estadísticas del partido →</button>`;
+      ${vsS() ? '' : `<button onclick="irAPartidoTemporada()" style="width:100%; margin-top:12px; padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.07); color:#e2e8f0; font-weight:700; font-size:12px; cursor:pointer;">Ver todas las estadísticas del partido →</button>`}`;
     card.style.display = 'block';
     try { r264Iniciar(document.getElementById('rot264Ult'), r264ItemsUltimo(m, rsP, goles, gl, gr), `${gl}-${gr}|${m.rival || ''}|${fin || ''}`); } catch (e) { console.error('Rótulos:', e); } // v264
     // colocación: arriba los primeros días; luego debajo del próximo partido
@@ -13438,8 +13496,8 @@
       const jn = jornadaDe(p);
       const nVid = Array.isArray(p.goles) ? p.goles.filter(g => g && g.equipo !== 'rival' && videoValido(g)).length : 0;
       let escR = ''; try { escR = rsEscR(p, 40); } catch (e) {}
-      const chips = [goleadoresTxt ? `<span>⚽ ${escHtml(goleadoresTxt)}</span>` : '', tieneMvp ? `<span class="mvp">⭐ ${escHtml(p.mvp)}</span>` : '', nVid ? `<span class="vid">🎥 ${nVid}</span>` : '', (() => { try { return b2bChips(temporada, p) + qmChip(temporada, p); } catch (e) { return ''; } })(), (() => { try { return snChipsTarjeta(snCtx, p); } catch (e) { return ''; } })()].filter(Boolean).join(''); // v222: 📦 box-to-box y 🔗 química
-      const dentro = ['📊 Estadísticas', '👥 Actuación', alinTieneDatos(p) ? '👕 Alineación' : '', (p.analisisIA || p.resumenIA) ? '🤖 Informe IA' : '', rsHayResumen(p) ? '🎬 Resumen' : '', temporada.actaVisor ? '📄 Acta' : ''].filter(Boolean).join(' · ');
+      const chips = [goleadoresTxt ? `<span>⚽ ${escHtml(goleadoresTxt)}</span>` : '', tieneMvp ? `<span class="mvp">⭐ ${escHtml(p.mvp)}</span>` : '', nVid ? `<span class="vid">🎥 ${nVid}</span>` : '', vsS() ? '' : (() => { try { return b2bChips(temporada, p) + qmChip(temporada, p); } catch (e) { return ''; } })(), vsS() ? '' : (() => { try { return snChipsTarjeta(snCtx, p); } catch (e) { return ''; } })()].filter(Boolean).join(''); // v358: en el sencillo, sin box-to-box, química ni suerte // v222: 📦 box-to-box y 🔗 química
+      const dentro = (vsS() ? ['📊 Estadísticas', alinTieneDatos(p) ? '👕 Alineación' : '', rsHayResumen(p) ? '🎬 Resumen' : ''] : ['📊 Estadísticas', '👥 Actuación', alinTieneDatos(p) ? '👕 Alineación' : '', (p.analisisIA || p.resumenIA) ? '🤖 Informe IA' : '', rsHayResumen(p) ? '🎬 Resumen' : '', temporada.actaVisor ? '📄 Acta' : '']).filter(Boolean).join(' · '); // v358
       const mes = mesDe(p);
       const bm = balMes[mes];
       const sepMes = mes && mes !== mesPrevio ? `<div class="hp-mes"><span>${mes}</span>${bm ? `<small>${bm.V}V · ${bm.E}E · ${bm.D}D</small>` : ''}</div>` : '';
@@ -13454,7 +13512,7 @@
               ${chips ? `<div class="hp-chips">${chips}</div>` : ''}
             </div>
             <div class="hp-r"><span class="hp-marc">${marc352(p)}</span><small>${r === 'V' ? 'VICTORIA' : r === 'D' ? 'DERROTA' : 'EMPATE'}</small></div>
-            <div class="hp-extra">${ivBotonHTML(temporada, p)}</div>
+            <div class="hp-extra">${vsS() ? '' : ivBotonHTML(temporada, p)}</div>
             <div class="hp-pie"><span>${dentro}</span><b><span class="cerr">Ver más</span><span class="abie">Cerrar</span><i>▾</i></b></div>
           </div>
         </summary>
@@ -13465,13 +13523,13 @@
           ${resumenFilaHTML(p)}
           ${alinTieneDatos(p) ? `<button type="button" onclick="abrirAlineacionPartido(${(temporada.partidos || []).indexOf(p)})" style="margin-top:8px; width:100%; min-height:42px; border-radius:10px; background:rgba(93,173,226,.1); border:1px solid rgba(93,173,226,.45); color:#e2e8f0; font-family:'Montserrat',sans-serif; font-weight:800; font-size:12.5px; cursor:pointer;">👕 Alineación · once inicial y final</button>` : ''}
           ${cromoBtn}
-          ${estadisticasPartidoHTML(temporada, p, snCtx, false)}
+          ${vsS() ? (() => { try { return vsEstadPartidoHTML(temporada, p); } catch (e) { return ''; } })() : `${estadisticasPartidoHTML(temporada, p, snCtx, false)}
           ${actuacionPartidoHtml(temporada, p)}
           ${(() => { try { return quimicaPartidoHTML(temporada, p); } catch (e) { console.error('Química:', e); return ''; } })()}
           ${narrPartidoHTML(temporada, p)}
           ${previaPartidoGuardadoHTML(p)}
-          ${informeIAPartidoHtml(p)}
-          ${temporada.actaVisor ? `<button type="button" onclick="descargarActaVisor(${(temporada.partidos || []).length - 1 - i})" style="margin-top:8px; width:100%; min-height:42px; border-radius:10px; background:rgba(192,57,43,0.15); border:1px solid rgba(231,76,60,0.45); color:#ff8a80; font-weight:800; font-size:12.5px; cursor:pointer;">📄 Descargar acta (PDF)</button>` : ''}
+          ${informeIAPartidoHtml(p)}`}
+          ${temporada.actaVisor && !vsS() ? `<button type="button" onclick="descargarActaVisor(${(temporada.partidos || []).length - 1 - i})" style="margin-top:8px; width:100%; min-height:42px; border-radius:10px; background:rgba(192,57,43,0.15); border:1px solid rgba(231,76,60,0.45); color:#ff8a80; font-weight:800; font-size:12.5px; cursor:pointer;">📄 Descargar acta (PDF)</button>` : ''}
         </div>
       </details>`;
     }).join('') + '</div>';
@@ -14534,6 +14592,7 @@
   }
 
   function showTab(id){
+    if (id === 'liga' && vsS()) { id = 'temporada'; setTimeout(() => { const b = document.querySelector('#temporada .tmp-main .vs-solo'); if (b) b.click(); }, 0); } // v358: en el sencillo, la Liga es la clasificación de Temporada
     const v260Prev = (document.querySelector('.panel.active') || {}).id; // v260
     document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
     document.getElementById(id).classList.add('active');
@@ -14570,7 +14629,7 @@
       }
       actualizarMasTemp(); tmpPintarVisible();
       // v342 · al tocar Partidos, Plantilla, Ranking o Récords, la pantalla baja hasta el buscador: se ven los botones y debajo lo elegido
-      const mainB = btn.closest('.tmp-main'), bus = document.querySelector('#temporada .tmp-busca');
+      const mainB = btn.closest('.tmp-main'), bus = document.querySelector(vsS() ? '#temporada .tmp-main' : '#temporada .tmp-busca'); // v358: en el sencillo no hay buscador
       if (mainB && bus && ev && ev.isTrusted !== false) requestAnimationFrame(() => { const y = bus.getBoundingClientRect().top + window.scrollY - (((document.getElementById('cab269') || {}).offsetHeight) || 56) - 8; window.scrollTo({ top: Math.max(0, y), behavior: V260_RM ? 'auto' : 'smooth' }); });
     } // v175
     try { visMarca('s', id); } catch (e) {} // v237
@@ -15163,6 +15222,7 @@
   // nuevos). Antes se calculaban todos a la vez cada vez que llegaba la temporada, aunque se estuviera mirando el Partido.
   // «📅 Partidos» se sigue pintando siempre al momento: es el apartado que se abre primero y prepara los datos del acta.
   const TMP_PINTA = {
+    subGoleadores: (t) => vsPintarGoleadores(t), // v358
     subRanking: (t) => pintarRanking(t),
     subPlantilla: () => pintarPlantillaTabla(),
     subRecords: (t) => pintarRecords(t),
@@ -15333,7 +15393,7 @@
     let pos = ''; try { pos = etiquetaPosicionV(j); } catch (e) {}
     // v339 · cabecera destacada: foto, nombre, estilo, su último partido y el botón a su ficha (toda la tarjeta la abre)
     let estTxt = '';
-    try { const x = estilosTemporada(t)[j.id], E = x && ESTILOS[x.estilo]; if (x && E) { const jc = juegaComo(x); estTxt = `${escHtml(E.n)}${x.cola ? ' · ' + escHtml(x.cola) : ''}${jc ? `<br>Juega como ${escHtml(jc[0])}` : ''}`; } } catch (e) {}
+    if (!vsS()) try { const x = estilosTemporada(t)[j.id], E = x && ESTILOS[x.estilo]; if (x && E) { const jc = juegaComo(x); estTxt = `${escHtml(E.n)}${x.cola ? ' · ' + escHtml(x.cola) : ''}${jc ? `<br>Juega como ${escHtml(jc[0])}` : ''}`; } } catch (e) {}
     let ultTxt = '';
     try {
       const ps0 = t.partidos || [];
@@ -15359,7 +15419,7 @@
     try {
       const x = estilosTemporada(t)[j.id], E = x && ESTILOS[x.estilo];
       if (!x || !E) {
-        if ((j.minutos || 0) > 0) h += `<div class="card"><div class="card-title">🎨 Su estilo</div><div style="font-size:12px; color:#94a3b8; line-height:1.5;">Su estilo y el «Juega como…» salen con ${ESTILO_MIN}' jugados en la temporada (lleva ${j.minutos || 0}').</div></div>`;
+        if ((j.minutos || 0) > 0 && !vsS()) h += `<div class="card"><div class="card-title">🎨 Su estilo</div><div style="font-size:12px; color:#94a3b8; line-height:1.5;">Su estilo y el «Juega como…» salen con ${ESTILO_MIN}' jugados en la temporada (lleva ${j.minutos || 0}').</div></div>`;
       } else {
         const jc = juegaComo(x), col = E.col || '#f5a623';
         let lineas = '';
@@ -15373,7 +15433,8 @@
             <span style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:18px; color:${sp.r === 1 ? col : '#cbd5e1'}; min-width:30px;">${sp.r}.º</span>
             <span style="font-size:12.5px; line-height:1.35; color:#e2e8f0;">${escHtml(sp.txt)} <span style="color:#94a3b8; font-size:11px;">· ${estSpDetalle(x, sp.k)}</span></span></div>`).join('');
         } else if (x.fuerte) lineas = `<div style="background:#0f1520; border-radius:10px; padding:8px 11px; margin-top:6px; font-size:12.5px;">Su punto fuerte: <b>${escHtml(x.fuerte.n)}</b></div>`;
-        h += `<div class="card" style="border-color:${col}55; background:linear-gradient(160deg, ${col}14, rgba(255,255,255,.02));">
+        if (vsS()) { if (lineas) h += `<div class="card"><div class="card-title">${x.portero ? '🧤 Sus números' : '💪 Superpoderes'}</div>${lineas}</div>`; } // v358: en el sencillo, solo los superpoderes
+        else h += `<div class="card" style="border-color:${col}55; background:linear-gradient(160deg, ${col}14, rgba(255,255,255,.02));">
           <div class="card-title">🎨 Su estilo</div>
           <div style="text-align:center;">
             <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:24px; letter-spacing:.5px; color:${col}; line-height:1.1;">${escHtml(E.art || E.n)}</div>
@@ -15405,10 +15466,10 @@
       h += `<div class="card"><div class="card-title">⚽ Su último partido · ${fuera352(p) ? 'en' : 'vs'} ${escHtml(p.rival || '')} (${marc352(p)})</div>
         ${noEsElUltimo ? `<div style="font-size:11px; color:#94a3b8; margin:-4px 0 8px;">No jugó el último partido del equipo (vs ${escHtml(ps[ps.length - 1].rival || '')}).</div>` : ''}
         ${mvp ? `<div style="display:inline-block; font-family:'Montserrat',sans-serif; font-weight:800; font-size:10.5px; color:#0a0e14; background:#f5c542; border-radius:8px; padding:3px 9px; margin-bottom:8px;">⭐ MVP DEL PARTIDO</div>` : ''}
-        ${mhKpis([[mins + "'", 'MINUTOS'], [mhNum(ref), p70 !== null ? "IMPACTO /70'" : 'IMPACTO', ref >= 0 ? '#2ed573' : '#ff5c7a'], [hh.goles || 0, 'GOLES'], [hh.asistencias || 0, 'ASIST.']])}
-        ${chips.length ? `<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:8px;">${chips.map(c => `<span style="font-size:11px; background:rgba(46,213,115,.08); border:1px solid rgba(46,213,115,.25); border-radius:8px; padding:4px 7px;">${c}</span>`).join('')}</div>` : ''}
-        ${(() => { const b = b2bPuntos(hh); return b && b.nivel ? `<div style="margin-top:8px; background:rgba(255,92,122,.1); border:1px solid rgba(255,92,122,.4); border-radius:10px; padding:8px 11px; font-size:12.5px; color:#e2e8f0;">${b.nivel === 2 ? '📦📦 <b>Box-to-box total</b>' : '📦 <b>Partido box-to-box</b>'}: llegó a todo, arriba y abajo <span style="color:#94a3b8;">· ⚔️ ${b.at} · 🛡️ ${b.de}</span></div>` : ''; })()}
-        <button type="button" onclick="abrirFichaPartido(${i}, '${escHtml(j.id)}')" style="width:100%; min-height:40px; margin-top:10px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.07); color:#e2e8f0; font-weight:700; font-size:12px; cursor:pointer;">Ver su partido completo →</button></div>`;
+        ${vsS() ? mhKpis([[mins + "'", 'MINUTOS'], [hh.goles || 0, 'GOLES'], [hh.asistencias || 0, 'ASIST.']]) : mhKpis([[mins + "'", 'MINUTOS'], [mhNum(ref), p70 !== null ? "IMPACTO /70'" : 'IMPACTO', ref >= 0 ? '#2ed573' : '#ff5c7a'], [hh.goles || 0, 'GOLES'], [hh.asistencias || 0, 'ASIST.']])}
+        ${chips.length && !vsS() ? `<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:8px;">${chips.map(c => `<span style="font-size:11px; background:rgba(46,213,115,.08); border:1px solid rgba(46,213,115,.25); border-radius:8px; padding:4px 7px;">${c}</span>`).join('')}</div>` : ''}
+        ${(() => { const b = vsS() ? null : b2bPuntos(hh); return b && b.nivel ? `<div style="margin-top:8px; background:rgba(255,92,122,.1); border:1px solid rgba(255,92,122,.4); border-radius:10px; padding:8px 11px; font-size:12.5px; color:#e2e8f0;">${b.nivel === 2 ? '📦📦 <b>Box-to-box total</b>' : '📦 <b>Partido box-to-box</b>'}: llegó a todo, arriba y abajo <span style="color:#94a3b8;">· ⚔️ ${b.at} · 🛡️ ${b.de}</span></div>` : ''; })()}
+        <button type="button" onclick="abrirFichaPartido(${i}, '${escHtml(j.id)}')" style="${vsS() ? 'display:none; ' : ''}width:100%; min-height:40px; margin-top:10px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.07); color:#e2e8f0; font-weight:700; font-size:12px; cursor:pointer;">Ver su partido completo →</button></div>`;
     } else {
       h += `<div class="card"><div class="card-title">⚽ Su último partido</div><div style="font-size:12px; color:#94a3b8;">Aún no ha jugado ningún partido esta temporada.</div></div>`;
     }
@@ -15428,7 +15489,7 @@
     const evo = [];
     ps.forEach((p, i) => { const hh = (j.historial || []).find(x => x.fecha === p.fecha && x.rival === p.rival); const mins = hh ? (hh.mins || 0) : 0; if (hh && mins >= EVO_MIN) { const imp = hh.imp !== undefined ? hh.imp : (hh.impPond || 0) * mins / 70; evo.push({ i, v: hh.impPond !== undefined ? Number(hh.impPond) : imp / mins * 70 }); } });
     let spark = '';
-    if (evo.length >= 2) {
+    if (evo.length >= 2 && !vsS()) { // v358: en el sencillo, sin la gráfica del impacto
       const W = 300, H = 60, P = 6, mn = Math.min(0, ...evo.map(e => e.v)), mx = Math.max(...evo.map(e => e.v), 1);
       const X = k => P + k * (W - 2 * P) / (evo.length - 1), Y = v => P + (1 - (v - mn) / ((mx - mn) || 1)) * (H - 2 * P);
       spark = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="60" preserveAspectRatio="none" role="img" aria-label="Impacto por 70 minutos partido a partido" style="margin-top:10px;">
@@ -15437,7 +15498,7 @@
         ${evo.map((e, k) => `<circle cx="${X(k).toFixed(1)}" cy="${Y(e.v).toFixed(1)}" r="3.5" fill="#ff5c7a"/>`).join('')}</svg>
         <div style="font-size:10.5px; color:#94a3b8; text-align:center;">Su impacto por 70' partido a partido</div>`;
     }
-    h += `<div class="card"><div class="card-title">📅 Su temporada</div>${mhKpis([[j.partidos || 0, 'PARTIDOS'], [(j.minutos || 0) + "'", 'MINUTOS'], [j.goles || 0, 'GOLES'], [j.asistencias || 0, 'ASIST.']])}${spark}${(() => { try { return posicionTemporada(j) === 'portero' ? porteroClaveMiHijoHTML(t, j) : ''; } catch (e) { return ''; } })()}</div>`;
+    h += `<div class="card"><div class="card-title">📅 Su temporada</div>${mhKpis([[j.partidos || 0, 'PARTIDOS'], [(j.minutos || 0) + "'", 'MINUTOS'], [j.goles || 0, 'GOLES'], [j.asistencias || 0, 'ASIST.']])}${spark}${(() => { try { return posicionTemporada(j) === 'portero' && !vsS() ? porteroClaveMiHijoHTML(t, j) : ''; } catch (e) { return ''; } })()}</div>`;
     try { h += hitosMiHijoHTML(t, j); } catch (e) { console.error('Mi hijo · hitos:', e); } // v231
     // Botones
     const btn = 'width:100%; min-height:44px; border-radius:10px; font-weight:700; font-size:12.5px; cursor:pointer; margin-bottom:8px;';
@@ -17965,6 +18026,7 @@
   window.ddIr = function () { const d = ddActual || ddDeHoy(); ddCerrar(); if (d && d.ir) { try { buscaIr(Object.assign({}, d.ir)); } catch (e) { console.error('Dato del día:', e); } } };
   window.ddCerrar = function () { const m = document.getElementById('ddAviso'); if (m) m.classList.remove('on'); };
   function ddAviso(d) {
+    if (vsS()) return; // v358: en el visor sencillo no sale el dato del día
     let m = document.getElementById('ddAviso');
     if (!m) { m = document.createElement('div'); m.id = 'ddAviso'; m.onclick = (e) => { if (e.target === m) ddCerrar(); }; document.body.appendChild(m); }
     const fecha = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -18356,7 +18418,7 @@
     try { inst = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) {}
     try { mh = !!mhIdElegido(); } catch (e) {}
     try { av = ('Notification' in window) && Notification.permission === 'granted'; } catch (e) {}
-    const o = { t: Date.now(), a: inst ? 1 : 0, mh: mh ? 1 : 0, n: av ? 1 : 0, os: visSO(), v: VIS_VERSION }; // v268: + sistema y versión
+    const o = { t: Date.now(), a: inst ? 1 : 0, mh: mh ? 1 : 0, n: av ? 1 : 0, os: visSO(), v: VIS_VERSION, md: vsS() ? 's' : 'c' }; // v268: + sistema y versión · v358: + modo (sencillo/completo)
     try { const mi = mhIdElegido(); if (mi) o.mhi = visClave(mi); } catch (e) {} // v268: qué niño tiene en «Mi hijo»
     o[h] = 1;
     visEscribir(o);
@@ -18381,7 +18443,7 @@
     window.addEventListener('scroll', prog, { passive: true });
     prog();
   })();
-  const VIS_VERSION = 357;
+  const VIS_VERSION = 358;
   function visSO() { try { const u = navigator.userAgent || ''; if (/iPhone|iPad|iPod/i.test(u) || (/Macintosh/i.test(u) && navigator.maxTouchPoints > 1)) return 'i'; if (/Android/i.test(u)) return 'a'; } catch (e) {} return 'o'; }
   function visMhCambio(v) { // v268: al cambiar «Mi hijo», se apunta el niño nuevo (o se quita)
     if (!visActivo() || !visDia) return;
@@ -18509,6 +18571,119 @@
     } catch (e) {}
   }, 60000);
   try { (window.OneSignalDeferred = window.OneSignalDeferred || []).push(async function (OS) { try { OS.Notifications.addEventListener('click', () => { try { visHechas.delete('ll/noti'); visNuevaVisita('noti'); } catch (e) {} }); } catch (e) {} }); } catch (e) {}
+
+  // ── v358 · 🙂 VISOR SENCILLO ──────────────────────────────────────────────────────────────────────
+  // El mismo visor quitando bloques. Se elige en la primera entrada (pantalla «¿Cómo quieres ver el visor?»);
+  // a quien ya usaba el visor le sale una franja fina en Partido (hasta cerrarla, tocarla o 7 días). Se cambia con
+  // la pastilla bajo HERGAR LIVE (en el sencillo) o con «Cambiar ›» al pie de cada pestaña. Se guarda solo en este móvil.
+  const VS_KEY = 'hergarLive_modo', VS_FRANJA_KEY = 'hergarLive_vsFranja';
+  function vsS() { return document.body.classList.contains('sencillo'); }
+  function vsModoGuardado() { try { return localStorage.getItem(VS_KEY); } catch (e) { return null; } }
+  // ⭐ MVP del último partido con su foto (en vez de los Destacados por impacto)
+  function vsMvpHTML(p) {
+    if (!p || !p.mvp || p.mvp === '-') return '';
+    const s = p.mvpStats || {}, foto = p.mvpId != null ? fotoNinoV(p.mvpId) : null;
+    const det = [s.goles ? `${s.goles} ${s.goles === 1 ? 'gol' : 'goles'}` : '', s.asistencias ? `${s.asistencias} ${s.asistencias === 1 ? 'asistencia' : 'asistencias'}` : '', s.minutos ? `${s.minutos}'` : ''].filter(Boolean).join(' · ');
+    const av = foto ? `<img src="${foto}" alt="" style="width:56px; height:56px; border-radius:50%; object-fit:cover; border:3px solid #f5c542; flex-shrink:0;">`
+      : `<div style="width:56px; height:56px; border-radius:50%; background:#1a2332; border:3px solid #f5c542; display:flex; align-items:center; justify-content:center; font-family:'Montserrat',sans-serif; font-weight:900; color:#f5c542; flex-shrink:0;">${escHtml(String(s.dorsal ?? '⭐'))}</div>`;
+    const on = p.mvpId != null ? ` role="button" tabindex="0" onclick="abrirPerfilJugadorTemporada('${escHtml(String(p.mvpId))}')"` : '';
+    return `<div${on} style="display:flex; align-items:center; gap:12px; margin-top:14px; padding:12px; border-radius:14px; background:rgba(245,197,66,.1); border:1px solid rgba(245,197,66,.35); cursor:pointer;">${av}<div style="min-width:0;"><div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:11px; color:#f5c542; letter-spacing:.5px;">⭐ MVP DEL PARTIDO</div><div style="font-weight:800; font-size:16px; color:#fff; margin-top:2px;">${escHtml(p.mvp)}</div>${det ? `<div style="font-size:12px; color:#94a3b8;">${det}</div>` : ''}</div></div>`;
+  }
+  // 📊 Temporada → Partidos: las mismas 4 barras que el último partido
+  function vsEstadPartidoHTML(t, p) {
+    if (!p || p.manual || p.tirosNuestrosPuerta == null) return '';
+    const n = v => Number(v) || 0, gl = n(p.golesLocal), gr = n(p.golesRival);
+    const tnP = Math.max(n(p.tirosNuestrosPuerta), gl), trP = Math.max(n(p.tirosRivalesPuerta), gr);
+    const filas = [['Disparos', tnP + n(p.tirosNuestrosFuera), trP + n(p.tirosRivalesFuera)], ['A puerta', tnP, trP], ['Córners', n(p.cornersFavor), n(p.cornersContra)]];
+    try { const C = trCuenta(p), Nn = C ? trNuestras(t, p) : null; if (C && Nn) filas.push(['Tarjetas', (Nn.am || 0) + (Nn.ro || 0), (C.am || 0) + (C.ro || 0)]); } catch (e) {}
+    const f = filas.filter(([, a, b]) => a + b > 0);
+    if (!f.length) return '';
+    return `<div class="${fuera352(p) ? 'fuera352' : ''}" style="margin-top:10px; ${typeof rvVars === 'function' ? rvVars(p.rival) : ''}"><div class="ep352h" style="display:flex; justify-content:space-between; font-size:10.5px; font-weight:800; letter-spacing:.6px; margin-bottom:8px;"><span style="color:#ff5c7a;">HERGAR</span><span style="color:var(--rvt,#94a3b8);">${escHtml(String(p.rival || 'RIVAL').toUpperCase())}</span></div>${f.map(([l, a, b]) => epFila(l, a, b)).join('')}</div>`;
+  }
+  // 📍 Ficha → Dónde ha jugado: solo los puestos, de más a menos minutos
+  function vsDondeHTML(j) {
+    const mpu = j.minutosPorPuesto || {}, mp = j.minutosPorPosicion || {};
+    let n = PUESTOS_ORDEN_V.filter(k => (mpu[k] || 0) > 0).sort((a, b) => mpu[b] - mpu[a]).map(k => PUESTO_LARGO_V[k] || k);
+    if (!n.length) { const L = { portero: 'Portero', defensa: 'Defensa', centrocampista: 'Centrocampista', delantero: 'Delantero' }; n = Object.keys(L).filter(k => (mp[k] || 0) > 0).sort((a, b) => mp[b] - mp[a]).map(k => L[k]); }
+    return n.length ? `<div style="font-size:14px; font-weight:700; color:#e2e8f0; line-height:1.55; padding:4px 2px 6px;">${n.map(x => escHtml(x)).join(' · ')}</div>` : '';
+  }
+  // ⚽ Temporada → Goleadores (en el sencillo, en lugar del Ranking): goles, asistencias y minutos
+  function vsPintarGoleadores(t) {
+    const box = document.getElementById('vsGolLista'); if (!box) return;
+    t = t || ultimaTemporada;
+    const js = Object.values((t && t.jugadores) || {}).filter(j => j && j.name);
+    if (!js.length) { box.innerHTML = '<div class="card"><div class="loader">Sin datos todavía</div></div>'; return; }
+    const lista = (k, tit, suf) => {
+      const f = js.filter(j => (Number(j[k]) || 0) > 0).sort((a, b) => (Number(b[k]) || 0) - (Number(a[k]) || 0) || String(a.name).localeCompare(String(b.name), 'es'));
+      if (!f.length) return `<div class="card"><div class="card-title">${tit}</div><div style="font-size:12.5px; color:#94a3b8;">Todavía nadie.</div></div>`;
+      let pos = 0, prev = null;
+      return `<div class="card"><div class="card-title">${tit}</div>${f.map((j, i) => {
+        const v = Number(j[k]) || 0; if (v !== prev) { pos = i + 1; prev = v; }
+        const foto = fotoNinoV(j.id);
+        return `<div role="button" tabindex="0" onclick="abrirPerfilJugadorTemporada('${escHtml(String(j.id))}')" style="display:flex; align-items:center; gap:10px; padding:8px 0; border-top:${i ? '1px solid rgba(255,255,255,.07)' : '0'}; cursor:pointer;">
+          <span style="width:22px; font-weight:800; color:#94a3b8; font-size:13px;">${pos}</span>
+          ${foto ? `<img src="${foto}" alt="" style="width:38px; height:38px; border-radius:50%; object-fit:cover; flex-shrink:0;">` : `<span style="width:38px; height:38px; border-radius:50%; background:#1a2332; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:#ff5c7a; flex-shrink:0;">${escHtml(String(j.dorsal ?? ''))}</span>`}
+          <span style="flex:1; min-width:0; font-weight:700; font-size:13.5px; color:#e2e8f0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escHtml(mhNombre(j.name))}</span>
+          <b class="t269" style="font-size:20px; color:#ff5c7a;">${v}${suf}</b></div>`;
+      }).join('')}</div>`;
+    };
+    box.innerHTML = lista('goles', '⚽ Goles', '') + lista('asistencias', '👟 Asistencias', '') + lista('minutos', '⏱ Minutos', "'");
+  }
+  // Hoja para cambiar de visor
+  window.vsAbrirHoja = function () {
+    let h = document.getElementById('vsHoja');
+    if (!h) { h = document.createElement('div'); h.id = 'vsHoja'; h.setAttribute('role', 'dialog'); h.setAttribute('aria-modal', 'true'); h.setAttribute('aria-label', 'Cambiar de visor'); h.onclick = (e) => { if (e.target === h) vsCerrarHoja(); }; document.body.appendChild(h); }
+    const s = vsS();
+    const op = (m, e, t, sub, on) => `<button type="button" class="vs-op${on ? ' on' : ''}" onclick="vsElegirModo('${m}')"><span class="e">${e}</span><span class="t"><b>${t}${on ? ' · el de ahora' : ''}</b><small>${sub}</small></span><span class="k">${on ? '✓' : ''}</span></button>`;
+    h.innerHTML = `<div class="vh-in"><div class="vh-asa"></div><div class="vh-t">¿Cómo quieres ver el visor?</div><div class="vh-s">Solo cambia en este móvil.</div>${op('s', '🙂', 'Sencillo', 'Resultados, goles, tu niño y la clasificación', s)}${op('c', '📊', 'Completo', 'Todas las estadísticas y análisis', !s)}<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button></div>`;
+    h.classList.add('on');
+  };
+  window.vsCerrarHoja = function () { const h = document.getElementById('vsHoja'); if (h) h.classList.remove('on'); };
+  window.vsElegirModo = function (m) {
+    try { localStorage.setItem(VS_KEY, m); localStorage.setItem(VS_FRANJA_KEY, 'x'); } catch (e) {}
+    if (m === (vsS() ? 's' : 'c')) { // el que ya se ve: solo se cierra todo
+      vsCerrarHoja(); const el = document.getElementById('vsElegir'); if (el) el.remove();
+      try { vsFranjaPintar(); } catch (e) {}
+      return;
+    }
+    try { window.scrollTo(0, 0); } catch (e) {}
+    location.reload(); // se vuelve a pintar todo con el otro visor
+  };
+  // Primera entrada: elegir visor (encima de todo, la pantalla de entrada se va y queda esto)
+  function vsMostrarElegir() {
+    if (document.getElementById('vsElegir')) return;
+    const d = document.createElement('div');
+    d.id = 'vsElegir'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Elige cómo ver el visor');
+    d.innerHTML = `<div class="ve-in"><img class="ve-esc" src="${ESCUDO_HERGAR_SRC}" alt=""><h2>¿Cómo quieres ver el visor?</h2><div class="ve-s">Elige uno. Lo puedes cambiar cuando quieras.</div>
+      <button type="button" class="ve-op s" onclick="vsElegirModo('s')"><div class="f"><span>🙂</span><div><b>Sencillo</b><small>Lo importante, sin líos</small></div></div><div class="l">⚽ Resultados, goles y vídeos<br>⭐ Cómo le va a tu niño<br>📋 La clasificación</div></button>
+      <button type="button" class="ve-op c" onclick="vsElegirModo('c')"><div class="f"><span>📊</span><div><b>Completo</b><small style="color:#94a3b8;">Todas las estadísticas</small></div></div><div class="l" style="color:#cbd5e1;">Todo lo del sencillo y además rankings, análisis, química, pronósticos, informes…</div></button>
+      <div class="ve-pie">Para cambiarlo después, toca «Cambiar ›» al final de cualquier pestaña.</div></div>`;
+    document.body.appendChild(d);
+  }
+  // Franja fina para quien ya usaba el visor (no en directo; hasta cerrarla, tocarla o 7 días)
+  function vsFranjaPintar() {
+    const box = document.getElementById('vsFranja'); if (!box) return;
+    let v = null; try { v = localStorage.getItem(VS_FRANJA_KEY); } catch (e) {}
+    let enJuego = false; try { enJuego = !!(ultimoMatchData && ultimoMatchData.matchRunning && !ultimoMatchData.matchFinished); } catch (e) {}
+    let ver = !vsModoGuardado() && !!window.__vsViejo && v !== 'x';
+    if (ver) { const t0 = Number(v) || 0; if (!t0) { try { localStorage.setItem(VS_FRANJA_KEY, String(Date.now())); } catch (e) {} } else if (Date.now() - t0 > 7 * 86400000) ver = false; }
+    if (!ver || enJuego) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    if (!box.innerHTML) box.innerHTML = `<div class="vs-fr"><button type="button" class="ir" onclick="vsFranjaTocar()"><i>NUEVO</i><span>Visor sencillo para la familia</span><b>›</b></button><button type="button" class="x" onclick="vsFranjaCerrar()" aria-label="Cerrar aviso">✕</button></div>`;
+    box.style.display = '';
+  }
+  window.vsFranjaCerrar = function () { try { localStorage.setItem(VS_FRANJA_KEY, 'x'); } catch (e) {} vsFranjaPintar(); };
+  window.vsFranjaTocar = function () { try { localStorage.setItem(VS_FRANJA_KEY, 'x'); } catch (e) {} vsFranjaPintar(); vsAbrirHoja(); };
+  (function vsIniciar() {
+    try {
+      const s = vsS();
+      const pie = document.getElementById('vsPie'); if (pie) pie.innerHTML = `Estás en el <b>visor ${s ? 'sencillo' : 'completo'}</b> · <span>Cambiar ›</span>`;
+      if (s) { // la clasificación de la Liga pasa a Temporada
+        const sc = document.getElementById('subLigaClasif'), pp = document.getElementById('subPartidos');
+        if (sc && pp) { sc.classList.remove('active'); pp.parentNode.insertBefore(sc, pp); }
+      }
+      if (!vsModoGuardado()) { if (window.__vsViejo) vsFranjaPintar(); else vsMostrarElegir(); }
+    } catch (e) { console.error('Visor sencillo:', e); }
+  })();
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('OneSignalSDKWorker.js', { scope: '/Hergar-Live/' }).catch(()=>{}); // v158: un solo trabajador (notificaciones + abrir rápido)

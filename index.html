@@ -2430,6 +2430,7 @@
   // v267 (visor) · Racha de titularidad: se corta si el niño no sale de titular (banquillo o no convocado); se calcula con los titulares de cada partido.
   // v266 (visor) · Tiempo: viento desde 30 km/h, calor desde 25 °C, frío desde 6 °C y el frío manda sobre la niebla.
   // v335 (solo visor) · Ranking: grupo «Sus acciones» (pases clave, pases al área, regates, acciones defensivas, defensivas clave, paradas y tarjetas; total y media por partido); fuera «Nota IA» y el Top 5 de Comparativa.
+  // v357 (visor, sin cambios en la app) · Rótulo FINAL del último partido en el mismo orden que el marcador (fuera: «0-11 · Villamayor 0 · Hergar 11»).
   // v356 (visor, sin cambios en la app) · 🧊 Escarcha de ventana rehecha: plumas de hielo (tallo curvo con barbillas cortas y juntas) que nacen de los bordes, con velo blanco esmerilado en la esquina; antes parecían telas de araña.
   // v355 (visor, sin cambios en la app) · Modo TV jugando fuera: el pronóstico va rival · empate · Hergar (de izquierda a derecha) y el dominio pone al rival arriba y al Hergar abajo.
   // v354 (visor, sin cambios en la app) · También en el directo: si el Hergar juega fuera (lo dice la Liga: el partido publicado o el más cercano contra ese rival), el rival sale a la izquierda en la cabecera (escudos, marcador y colores), en la cabecera fina y en el Modo TV (marcador y estadísticas).
@@ -9976,7 +9977,8 @@
   // Los rótulos del último partido: final, MVP, goleadores y posesión
   function r264ItemsUltimo(m, rsP, goles, gl, gr) {
     const its = [], rival = String(m.rival || 'Rival');
-    its.push({ n: `${gl}-${gr}`, t: gl > gr ? 'Victoria' : gl < gr ? 'Derrota' : 'Empate', s: `Hergar ${gl} · ${rival} ${gr}`, g: 'FINAL', c: gl > gr ? '#2ed573' : gl < gr ? '#ff5c7a' : '#94a3b8', ct: '#0a0e14' }); // v341: empate en gris
+    let f357 = false; try { f357 = rsP ? fuera352(rsP) : !!(m.contexto && m.contexto.casa === false); } catch (e) {} // v357: fuera, el rival (local) primero, como el marcador
+    its.push({ n: f357 ? `${gr}-${gl}` : `${gl}-${gr}`, t: gl > gr ? 'Victoria' : gl < gr ? 'Derrota' : 'Empate', s: f357 ? `${rival} ${gr} · Hergar ${gl}` : `Hergar ${gl} · ${rival} ${gr}`, g: 'FINAL', c: gl > gr ? '#2ed573' : gl < gr ? '#ff5c7a' : '#94a3b8', ct: '#0a0e14' }); // v341: empate en gris
     if (rsP && rsP.mvp && rsP.mvp !== '-') its.push({ n: String((rsP.mvpStats && rsP.mvpStats.dorsal) ?? '⭐'), t: String(rsP.mvp), s: 'MVP del partido', g: 'MVP', c: '#f5c542', ct: '#0a0e14' });
     const cuenta = {}; goles.filter(g => g.equipo !== 'rival' && g.nombre).forEach(g => { cuenta[g.nombre] = (cuenta[g.nombre] || 0) + 1; });
     const ks = Object.keys(cuenta);
@@ -18379,7 +18381,7 @@
     window.addEventListener('scroll', prog, { passive: true });
     prog();
   })();
-  const VIS_VERSION = 356;
+  const VIS_VERSION = 357;
   function visSO() { try { const u = navigator.userAgent || ''; if (/iPhone|iPad|iPod/i.test(u) || (/Macintosh/i.test(u) && navigator.maxTouchPoints > 1)) return 'i'; if (/Android/i.test(u)) return 'a'; } catch (e) {} return 'o'; }
   function visMhCambio(v) { // v268: al cambiar «Mi hijo», se apunta el niño nuevo (o se quita)
     if (!visActivo() || !visDia) return;

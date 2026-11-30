@@ -2086,7 +2086,7 @@
   /* v328 · 🥶 frío más visible: carámbanos arriba, escarcha en las esquinas y escudos congelados (nieve encima, aro de hielo y brillo) */
   /* v329 · 🧊 frío como HIELO (no nieve): tono azul hielo, escarcha de ventana en las esquinas, carámbanos translúcidos, destellos quietos y escudos dentro de un bloque de hielo */
   .c264 .k-frio { background:linear-gradient(180deg,rgba(120,195,255,.34),rgba(60,140,230,.16) 60%,rgba(150,210,255,.26)); box-shadow:inset 0 0 46px 10px rgba(150,215,255,.5); }
-  .c264 .k-helada { position:absolute; width:170px; height:138px; background-repeat:no-repeat; background-size:100% 100%; opacity:.8; }
+  .c264 .k-helada { position:absolute; width:190px; height:147px; background-repeat:no-repeat; background-size:100% 100%; opacity:.85; } /* v356: plumas de escarcha */
   .c264 .k-helada.a { left:0; top:0; } .c264 .k-helada.b { right:0; bottom:0; transform:rotate(180deg); }
   .match-header > .c264 .k-helada { width:130px; height:100px; }
   .c264 .k-caram { position:absolute; left:0; right:0; top:0; height:38px; background:linear-gradient(90deg,rgba(255,255,255,.18),transparent 20%,transparent 80%,rgba(255,255,255,.14)),linear-gradient(180deg,rgba(215,240,255,.88) 0%,rgba(150,205,255,.6) 40%,rgba(110,180,255,.32) 75%,rgba(110,180,255,.1) 100%); filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 3px 3px rgba(10,40,100,.35)); }
@@ -2430,6 +2430,7 @@
   // v267 (visor) · Racha de titularidad: se corta si el niño no sale de titular (banquillo o no convocado); se calcula con los titulares de cada partido.
   // v266 (visor) · Tiempo: viento desde 30 km/h, calor desde 25 °C, frío desde 6 °C y el frío manda sobre la niebla.
   // v335 (solo visor) · Ranking: grupo «Sus acciones» (pases clave, pases al área, regates, acciones defensivas, defensivas clave, paradas y tarjetas; total y media por partido); fuera «Nota IA» y el Top 5 de Comparativa.
+  // v356 (visor, sin cambios en la app) · 🧊 Escarcha de ventana rehecha: plumas de hielo (tallo curvo con barbillas cortas y juntas) que nacen de los bordes, con velo blanco esmerilado en la esquina; antes parecían telas de araña.
   // v355 (visor, sin cambios en la app) · Modo TV jugando fuera: el pronóstico va rival · empate · Hergar (de izquierda a derecha) y el dominio pone al rival arriba y al Hergar abajo.
   // v354 (visor, sin cambios en la app) · También en el directo: si el Hergar juega fuera (lo dice la Liga: el partido publicado o el más cercano contra ese rival), el rival sale a la izquierda en la cabecera (escudos, marcador y colores), en la cabecera fina y en el Modo TV (marcador y estadísticas).
   // v353 (visor, sin cambios en la app) · El equipo de casa primero: si el Hergar jugó fuera, el rival sale a la izquierda en Último partido (escudos, marcador y barras), en Temporada → Partidos (marcador y estadísticas), en la alineación, en la ficha de un niño en un partido, en «Así fue la ida», en el MVP guardado y en Mi hijo. El Hergar sigue siempre en rojo.
@@ -9756,21 +9757,36 @@
     const gotas = [[11, 0], [48, 1.7], [83, 3.1]].map(([x, d]) => `<i class="k-gota" style="left:${x}%; animation-delay:${d}s;"></i>`).join('');
     return `<div class="cp" style="inset:auto 0 auto 0; top:0; height:48px;"><div class="k-caram" style="clip-path:polygon(${pts.join(',')});"></div>${gotas}</div>`;
   })();
-  // v329 · escarcha de ventana: ramas que crecen desde la esquina (siempre las mismas: semilla fija)
+  // v356 · escarcha de ventana de verdad: «plumas» de hielo (tallo curvo con muchas barbillas cortas y juntas) que nacen de los
+  //         bordes, con un velo blanco esmerilado en la esquina; antes eran rayas largas desde un punto y parecían telas de araña
   const C329_HELADA = (() => {
-    let sem = 7; const rnd = () => { sem = (sem * 9301 + 49297) % 233280; return sem / 233280; };
-    const L = [];
-    const rama = (x, y, an, lg, n) => {
-      if (n > 2 || lg < 6) return;
-      const x2 = x + Math.cos(an) * lg, y2 = y + Math.sin(an) * lg;
-      L.push(`M${x.toFixed(1)} ${y.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`);
-      const k = 2 + Math.floor(rnd() * 3);
-      for (let q = 1; q <= k; q++) { const t = q / (k + 1), px = x + (x2 - x) * t, py = y + (y2 - y) * t, l2 = lg * (.32 + rnd() * .22);
-        rama(px, py, an - .9 - rnd() * .35, l2, n + 1); rama(px, py, an + .9 + rnd() * .35, l2, n + 1); }
-      rama(x2, y2, an + (rnd() - .5) * .5, lg * .55, n + 1);
+    let sem = 11; const rnd = () => { sem = (sem * 9301 + 49297) % 233280; return sem / 233280; };
+    const W = 220, H = 170, P = [];
+    const f = (v) => v.toFixed(1);
+    const pluma = (x, y, an, lg, curva, grosor) => {
+      // tallo curvo: se avanza a pasitos girando poco a poco; en cada paso, dos barbillas hacia delante
+      let px = x, py = y, a = an, d = `M${f(x)} ${f(y)}`, barbas = '';
+      const pasos = Math.max(6, Math.round(lg / 3));
+      for (let k = 1; k <= pasos; k++) {
+        a += curva / pasos; const st = lg / pasos;
+        const nx = px + Math.cos(a) * st, ny = py + Math.sin(a) * st;
+        d += `L${f(nx)} ${f(ny)}`;
+        const t = k / pasos, lb = (1 - t * .8) * (4 + rnd() * 3.5) * (lg / 50 + .5);
+        if (k < pasos) [-1, 1].forEach(sg => { const ab = a + sg * (.95 + rnd() * .25); barbas += `M${f(nx)} ${f(ny)}l${f(Math.cos(ab) * lb)} ${f(Math.sin(ab) * lb)}`; });
+        px = nx; py = ny;
+      }
+      P.push(`<path d='${d}' stroke-width='${grosor}'/>`, `<path d='${barbas}' stroke-width='${(grosor * .55).toFixed(2)}' opacity='.85'/>`);
     };
-    [[.2, 115], [.62, 135], [1.05, 110], [1.38, 85]].forEach(([an, lg]) => rama(0, 0, an, lg, 0));
-    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 170'><defs><radialGradient id='g' cx='0' cy='0' r='1'><stop offset='0' stop-color='white' stop-opacity='.95'/><stop offset='.7' stop-color='rgb(200,235,255)' stop-opacity='.55'/><stop offset='1' stop-color='rgb(200,235,255)' stop-opacity='0'/></radialGradient></defs><path d='${L.join('')}' fill='none' stroke='url(#g)' stroke-width='1.3' stroke-linecap='round' transform='scale(1.15 1)'/><path d='M0 0H70Q30 25 0 60Z' fill='url(#g)' opacity='.35'/></svg>`;
+    // nacen del borde de arriba y del de la izquierda, hacia dentro, más largas cerca de la esquina
+    for (let k = 0; k < 9; k++) { const x = 4 + k * 17 + rnd() * 8, cerca = 1 - x / 170; pluma(x, 0, Math.PI / 2 - .35 + rnd() * .7, 22 + cerca * 55 + rnd() * 14, (rnd() - .5) * 1.1, 1.1 + cerca * .5); }
+    for (let k = 0; k < 7; k++) { const y = 6 + k * 18 + rnd() * 8, cerca = 1 - y / 140; pluma(0, y, -.35 + rnd() * .7, 20 + cerca * 50 + rnd() * 12, (rnd() - .5) * 1.1, 1.1 + cerca * .5); }
+    for (let k = 0; k < 4; k++) pluma(2 + rnd() * 6, 2 + rnd() * 6, .35 + k * .27 + rnd() * .1, 60 + rnd() * 25, (rnd() - .5) * .8, 1.6);
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H}'><defs>`
+      + `<radialGradient id='g' cx='0' cy='0' r='1' gradientUnits='userSpaceOnUse' gradientTransform='scale(${W} ${H})'><stop offset='0' stop-color='white' stop-opacity='.95'/><stop offset='.55' stop-color='rgb(215,240,255)' stop-opacity='.6'/><stop offset='1' stop-color='rgb(215,240,255)' stop-opacity='0'/></radialGradient>`
+      + `<radialGradient id='v' cx='0' cy='0' r='1' gradientUnits='userSpaceOnUse' gradientTransform='scale(${W * .62} ${H * .62})'><stop offset='0' stop-color='white' stop-opacity='.55'/><stop offset='.6' stop-color='rgb(220,240,255)' stop-opacity='.18'/><stop offset='1' stop-color='white' stop-opacity='0'/></radialGradient>`
+      + `<filter id='b' x='-10%' y='-10%' width='120%' height='120%'><feGaussianBlur stdDeviation='.7' result='x'/><feMerge><feMergeNode in='x'/><feMergeNode in='SourceGraphic'/></feMerge></filter></defs>`
+      + `<rect width='${W}' height='${H}' fill='url(#v)'/>`
+      + `<g fill='none' stroke='url(#g)' stroke-linecap='round' stroke-linejoin='round' filter='url(#b)'>${P.join('')}</g></svg>`;
     const u = `url(data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, '%27').replace(/\(/g, '%28').replace(/\)/g, '%29')})`;
     return `<i class="k-helada a" style="background-image:${u};"></i><i class="k-helada b" style="background-image:${u};"></i>`;
   })();
@@ -18363,7 +18379,7 @@
     window.addEventListener('scroll', prog, { passive: true });
     prog();
   })();
-  const VIS_VERSION = 355;
+  const VIS_VERSION = 356;
   function visSO() { try { const u = navigator.userAgent || ''; if (/iPhone|iPad|iPod/i.test(u) || (/Macintosh/i.test(u) && navigator.maxTouchPoints > 1)) return 'i'; if (/Android/i.test(u)) return 'a'; } catch (e) {} return 'o'; }
   function visMhCambio(v) { // v268: al cambiar «Mi hijo», se apunta el niño nuevo (o se quita)
     if (!visActivo() || !visDia) return;

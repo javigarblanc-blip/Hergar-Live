@@ -2472,6 +2472,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v359 (visor) · Visor sencillo: Temporada se abre en 📋 Clasificación (no en Partidos) y la franja dice «Visor sencillo · solo los datos básicos».
   // v358 (visor, sin cambios en la app) · 🙂 Visor sencillo: en la primera entrada se elige Sencillo o Completo; quien ya usaba el visor ve una franja fina «NUEVO · Visor sencillo» (hasta cerrarla o 7 días). Se cambia con la pastilla bajo HERGAR LIVE (en el sencillo) o «Cambiar ›» al pie de cada pestaña. El sencillo es el mismo visor quitando bloques: 3 pestañas (la clasificación pasa a Temporada), sin informes IA, pronósticos, Más análisis ni Ranking (en su lugar ⚽ Goleadores), Mi hijo con sus superpoderes y la ficha con Cromo y Datos recortados; tarjetas algo más grandes. El directo es igual en los dos.
   // v272 (visor) · 🎬 Presentación de alineaciones de tele (sale sola una vez al empezar el partido; se repite con «🎬 Presentación» en el campo y en la hoja «👕 Alineación»), 📸 la foto del niño vuela a la cabecera de su ficha (y vuelve al cerrar), ↔️ deslizar entre partidos abiertos en Temporada → Partidos (con barra ‹ anterior · siguiente ›) y 🟨 iconos animados en «Últimos eventos» y en la cinta del Modo TV (solo se anima lo nuevo).
   // v271 (visor) · La pestaña «En vivo» solo sale con el partido en juego (en rojo, con el punto parpadeante); la rotación solo durante el partido; «Ver todas las estadísticas del partido» abre ese partido en Temporada → Partidos.
@@ -18443,7 +18444,7 @@
     window.addEventListener('scroll', prog, { passive: true });
     prog();
   })();
-  const VIS_VERSION = 358;
+  const VIS_VERSION = 359;
   function visSO() { try { const u = navigator.userAgent || ''; if (/iPhone|iPad|iPod/i.test(u) || (/Macintosh/i.test(u) && navigator.maxTouchPoints > 1)) return 'i'; if (/Android/i.test(u)) return 'a'; } catch (e) {} return 'o'; }
   function visMhCambio(v) { // v268: al cambiar «Mi hijo», se apunta el niño nuevo (o se quita)
     if (!visActivo() || !visDia) return;
@@ -18668,7 +18669,7 @@
     let ver = !vsModoGuardado() && !!window.__vsViejo && v !== 'x';
     if (ver) { const t0 = Number(v) || 0; if (!t0) { try { localStorage.setItem(VS_FRANJA_KEY, String(Date.now())); } catch (e) {} } else if (Date.now() - t0 > 7 * 86400000) ver = false; }
     if (!ver || enJuego) { box.style.display = 'none'; box.innerHTML = ''; return; }
-    if (!box.innerHTML) box.innerHTML = `<div class="vs-fr"><button type="button" class="ir" onclick="vsFranjaTocar()"><i>NUEVO</i><span>Visor sencillo para la familia</span><b>›</b></button><button type="button" class="x" onclick="vsFranjaCerrar()" aria-label="Cerrar aviso">✕</button></div>`;
+    if (!box.innerHTML) box.innerHTML = `<div class="vs-fr"><button type="button" class="ir" onclick="vsFranjaTocar()"><i>NUEVO</i><span>Visor sencillo · solo los datos básicos</span><b>›</b></button><button type="button" class="x" onclick="vsFranjaCerrar()" aria-label="Cerrar aviso">✕</button></div>`;
     box.style.display = '';
   }
   window.vsFranjaCerrar = function () { try { localStorage.setItem(VS_FRANJA_KEY, 'x'); } catch (e) {} vsFranjaPintar(); };
@@ -18679,7 +18680,8 @@
       const pie = document.getElementById('vsPie'); if (pie) pie.innerHTML = `Estás en el <b>visor ${s ? 'sencillo' : 'completo'}</b> · <span>Cambiar ›</span>`;
       if (s) { // la clasificación de la Liga pasa a Temporada
         const sc = document.getElementById('subLigaClasif'), pp = document.getElementById('subPartidos');
-        if (sc && pp) { sc.classList.remove('active'); pp.parentNode.insertBefore(sc, pp); }
+        if (sc && pp) { pp.parentNode.insertBefore(sc, pp); pp.classList.remove('active'); sc.classList.add('active'); } // v359: Temporada se abre en la Clasificación
+        document.querySelectorAll('#temporada .tmp-main .subtab-btn').forEach(b => b.classList.toggle('active', /subLigaClasif/.test(b.getAttribute('onclick') || '')));
       }
       if (!vsModoGuardado()) { if (window.__vsViejo) vsFranjaPintar(); else vsMostrarElegir(); }
     } catch (e) { console.error('Visor sencillo:', e); }

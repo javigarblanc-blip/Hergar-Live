@@ -1321,6 +1321,32 @@
   @keyframes ch360Onda { 0%,54% { opacity:0; transform:scale(.3); } 60% { opacity:.9; } 100% { opacity:0; transform:scale(3.2); } }
   @keyframes ch360Vs { 0%,72% { opacity:0; transform:scale(2.4); } 88% { opacity:1; transform:scale(.9); } 100% { opacity:1; transform:none; } }
   @keyframes ch360Tiembla { 0%,54% { transform:none; } 57% { transform:translate(3px,-2px); } 60% { transform:translate(-3px,2px); } 63% { transform:translate(2px,1px); } 66%,100% { transform:none; } }
+
+  /* ── v361 · 🎉 OTRAS FECHAS: fin de año, Carnaval, última jornada y campeones ── */
+  #splashV260 .ft-capa { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+  #splashV260 .ft-tit { position:relative; z-index:1; font-family:'Mountains of Christmas','Montserrat',sans-serif; font-weight:900; font-size:40px; line-height:1.05; text-align:center; color:#fff; padding:0 16px; text-shadow:0 2px 0 #b41438, 0 0 18px rgba(255,215,120,.65); margin-bottom:10px; }
+  body.fiesta-ultima #splashV260 .ft-tit, body.fiesta-campeon #splashV260 .ft-tit { font-family:'Montserrat',sans-serif; font-size:30px; letter-spacing:.5px; }
+  #splashV260 .ft-tit.oro { font-size:36px; color:#ffe08a; text-shadow:0 2px 0 #8a6a08, 0 0 22px rgba(245,197,66,.8); }
+  .ft-cf { position:absolute; top:-20px; width:7px; height:12px; border-radius:2px; animation:ft361Cae linear infinite; }
+  @keyframes ft361Cae { 0% { transform:translate3d(0,-20px,0) rotate(0); } 100% { transform:translate3d(30px,110vh,0) rotate(var(--rot,360deg)); } }
+  .ft-fw { position:absolute; width:0; height:0; }
+  .ft-fw i { position:absolute; left:-3px; top:-3px; width:6px; height:6px; border-radius:50%; box-shadow:0 0 6px 1px currentColor; opacity:0; animation:ft361Fw 2.75s ease-out infinite; }
+  @keyframes ft361Fw { 0% { opacity:0; transform:rotate(var(--a)) translateX(0) scale(1); } 8% { opacity:1; } 60% { opacity:.9; } 100% { opacity:0; transform:rotate(var(--a)) translateX(78px) translateY(26px) scale(.4); } }
+  /* 🎉 Carnaval: confeti que cae despacio por la cabecera */
+  #ftCab { display:none; position:relative; height:0; z-index:3; pointer-events:none; }
+  body.fiesta-carnaval.cab-fina #ftCab, body.fiesta-campeon.cab-fina #ftCab { display:block; }
+  #ftCab .band { position:absolute; left:0; right:0; top:-58px; height:96px; overflow:hidden; -webkit-mask-image:linear-gradient(180deg,#000 55%,transparent); mask-image:linear-gradient(180deg,#000 55%,transparent); }
+  #ftCab .band i { position:absolute; top:-12px; width:6px; height:10px; border-radius:2px; animation:ft361CaeCab linear infinite; }
+  @keyframes ft361CaeCab { 0% { transform:translate3d(0,-12px,0) rotate(0); } 100% { transform:translate3d(14px,104px,0) rotate(var(--rot,300deg)); } }
+  /* 🏆 Campeones: todo el visor en dorado durante una semana */
+  body.fiesta-campeon .mini-cab { background:linear-gradient(90deg,#a87b0a,#d4a017,#a87b0a); border-bottom-color:#ffe08a; }
+  body.fiesta-campeon .mini-cab .tit small { color:#fff7d6; }
+  body.fiesta-campeon .match-header { border-bottom-color:#f5c542; }
+  body.fiesta-campeon .tmp-hero, body.fiesta-campeon .mh-hero { background:linear-gradient(160deg,#8a6a08 0%,#3b2a06 58%,#111827 100%); box-shadow:0 0 0 1px rgba(245,197,66,.45), 0 10px 30px rgba(245,197,66,.18); }
+  body.fiesta-campeon .tab-ind { border-top-color:#f5c542; background:rgba(245,197,66,.12); }
+  body.fiesta-campeon .card-title::before { background:#f5c542; }
+  body.fiesta-campeon .app-container::before { background:linear-gradient(90deg,#d4a017 0 33.3%, #fff7d6 33.3% 66.6%, #d4a017 66.6%); }
+  @media (prefers-reduced-motion: reduce) { .ft-cf, .ft-fw i, #ftCab .band i { animation:none !important; } .ft-capa, #ftCab { display:none !important; } }
   @media (prefers-reduced-motion: reduce) { .nv-nieve, .nv-tmp i, .par360 .par-trineo, #nvLuces i, .par360 .par-luz, #splashV260 .nv-feliz { animation:none !important; } .nv-nieve { display:none; } }
 
   body.sencillo .card { padding:16px; border-radius:18px; margin-bottom:14px; }
@@ -1360,10 +1386,12 @@
 </head>
 <body>
 <script>/* v360 · 🎄 Navidad del 14 de diciembre al 6 de enero (o con ?navidad=1 para probarla) */(function(){try{var d=new Date(),m=d.getMonth()+1,dd=d.getDate(),q=/[?&]navidad=1\b/.test(location.search);window.__NAV=q||(m===12&&dd>=14)||(m===1&&dd<=6);if(window.__NAV)document.body.classList.add('navidad');}catch(e){window.__NAV=false;}})();</script>
+<script>/* v361 · 🎉 otras fechas: fin de año (31 dic – 1 ene), Carnaval (de viernes a martes de Carnaval), última jornada y campeones (7 días; se recuerdan de la visita anterior). Prueba: ?fiesta=anio|carnaval|ultima|campeon */(function(){try{var d=new Date(),y=d.getFullYear(),m=d.getMonth()+1,dd=d.getDate(),k=null;var a=y%19,b=Math.floor(y/100),c=y%100,e=Math.floor(b/4),f=b%4,g=Math.floor((b+8)/25),h=Math.floor((b-g+1)/3),i=(19*a+b-e-h+15)%30,j=Math.floor(c/4),l=c%4,q=(32+2*f+2*j-i-l)%7,u=Math.floor((a+11*i+22*q)/451),mes=Math.floor((i+q-7*u+114)/31),dia=((i+q-7*u+114)%31)+1;var pascua=new Date(y,mes-1,dia),mar=new Date(pascua);mar.setDate(mar.getDate()-47);var vie=new Date(mar);vie.setDate(vie.getDate()-4);var hoy=new Date(y,m-1,dd);if(hoy>=vie&&hoy<=mar)k='carnaval';if((m===12&&dd===31)||(m===1&&dd===1))k='anio';try{var z=JSON.parse(localStorage.getItem('hergarLive_fiesta')||'null');if(z&&z.k&&Date.now()<z.hasta)k=z.k;}catch(x){}var t=/[?&]fiesta=(anio|carnaval|ultima|campeon)\b/.exec(location.search);if(t)k=t[1];window.__FIESTA=k;window.__FIESTA_PRUEBA=!!t;if(k)document.body.classList.add('fiesta-'+k);}catch(x){window.__FIESTA=null;}})();</script>
 <script>/* v358 · visor sencillo: se decide antes de pintar nada */(function(){try{var m=localStorage.getItem('hergarLive_modo');window.__vsViejo=!!(localStorage.getItem('hergarLive_vid')||localStorage.getItem('hergarLive_miHijo'));if(m==='s')document.body.classList.add('sencillo');}catch(e){}})();</script>
 <div id="splashV260" aria-hidden="true"><div class="sp-bg"></div><img src="icon-192.png" alt=""><div class="sp-t">HERGAR LIVE</div><div class="sp-s">C.D. HERGAR · SALAMANCA</div></div>
 <script>/* v296: estadio de fondo en la entrada, aparece en cuanto carga */(function(){var b=document.querySelector("#splashV260 .sp-bg");if(!b)return;var i=new Image();i.onload=function(){b.classList.add("ok");};i.src="img/estadio.jpg";})();</script>
 <script>/* v360 · 🎄 entrada navideña: nieve, «Feliz Navidad» y gorrito en el escudo */(function(){try{if(!window.__NAV)return;var sp=document.getElementById("splashV260");if(!sp)return;var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap";document.head.appendChild(l);var img=sp.querySelector("img");var n=document.createElement("div");n.className="nv-nieve";var h="",r=7;function x(){r=(r*9301+49297)%233280;return r/233280;}for(var k=0;k<46;k++){var z=(2+x()*4).toFixed(1);h+='<i style="left:'+(x()*100).toFixed(1)+'%;width:'+z+'px;height:'+z+'px;opacity:'+(0.45+x()*0.5).toFixed(2)+';animation-duration:'+(7+x()*8).toFixed(1)+'s;animation-delay:'+(-x()*14).toFixed(1)+'s;--dx:'+((x()-0.5)*70).toFixed(0)+'px"></i>';}n.innerHTML=h;sp.insertBefore(n,sp.children[1]);var f=document.createElement("div");f.className="nv-feliz";f.textContent="Feliz Navidad";sp.insertBefore(f,img);var w=document.createElement("span");w.className="nv-spesc";img.parentNode.insertBefore(w,img);w.appendChild(img);w.insertAdjacentHTML("beforeend",'<svg class="nv-gorro" viewBox="0 0 120 100" aria-hidden="true"><path d="M14 78 C 30 40, 60 10, 96 14 C 104 15, 110 24, 106 34 C 98 30, 88 30, 80 36 C 72 50, 74 66, 78 80 Z" fill="#e2283a"/><path d="M14 78 C 30 40, 60 10, 96 14 C 90 22, 82 34, 78 52 C 74 64, 76 72, 78 80 Z" fill="#b0141f" opacity=".55"/><rect x="6" y="70" width="80" height="22" rx="11" fill="#f8fafc"/><circle cx="106" cy="36" r="11" fill="#f8fafc"/></svg>');}catch(e){}})();</script>
+<script>/* v361 · 🎉 entrada de fiesta: fuegos y «¡Feliz AAAA!» en fin de año, confeti y «Gracias por esta temporada» en la última jornada, confeti dorado y «¡CAMPEONES!» */(function(){try{var k=window.__FIESTA;if(!k||k==='carnaval')return;var sp=document.getElementById("splashV260");if(!sp)return;var img=sp.querySelector(".nv-spesc")||sp.querySelector("img");var r=13;function x(){r=(r*9301+49297)%233280;return r/233280;}var capa=document.createElement("div");capa.className="ft-capa";var h="";if(k==='anio'){var cols=["#ffd166","#ff5c7a","#4dabf7","#2ed573","#c084fc","#fff"];var pos=[[18,16],[78,12],[50,26],[30,34],[72,38]];for(var f=0;f<pos.length;f++){h+='<div class="ft-fw" style="left:'+pos[f][0]+'%;top:'+pos[f][1]+'%;animation-delay:'+(f*0.55).toFixed(2)+'s">';for(var p=0;p<14;p++){h+='<i style="--a:'+(p*360/14)+'deg;background:'+cols[(f+p)%cols.length]+';color:'+cols[(f+p)%cols.length]+';animation-delay:'+(f*0.55).toFixed(2)+'s"></i>';}h+='</div>';}}else{var cc=k==='campeon'?["#f5c542","#ffe08a","#fff","#d4a017"]:["#e0405e","#fff","#f5a623","#4dabf7","#2ed573"];for(var n=0;n<60;n++){h+='<i class="ft-cf" style="left:'+(x()*100).toFixed(1)+'%;background:'+cc[n%cc.length]+';animation-duration:'+(3+x()*3).toFixed(1)+'s;animation-delay:'+(-x()*5).toFixed(1)+'s;--rot:'+(x()*720-360).toFixed(0)+'deg"></i>';}}capa.innerHTML=h;sp.insertBefore(capa,sp.children[1]);var old=sp.querySelector(".nv-feliz");var t=old||document.createElement("div");var y=new Date().getFullYear();if(new Date().getMonth()===11)y++;t.className="nv-feliz ft-tit"+(k==='campeon'?' oro':'');t.textContent=k==='anio'?"¡Feliz "+y+"!":k==='ultima'?"Gracias por esta temporada":"🏆 ¡CAMPEONES!";if(!old)sp.insertBefore(t,img);}catch(e){}})();</script>
 
 <div class="app-container">
   <div class="live-banner" id="liveBanner"><span class="live-dot"></span> EN VIVO — Solo lectura</div>
@@ -1382,6 +1410,7 @@
   </div>
   <div class="mini-cab" id="miniCab" onclick="cabFinaIrPartido()" role="button" aria-label="Ir a Partido"></div>
   <div id="nvLuces" aria-hidden="true"></div><!-- v360 · 🎄 luces de Navidad -->
+  <div id="ftCab" aria-hidden="true"></div><!-- v361 · 🎉 confeti en la cabecera (Carnaval y campeones) -->
   <div class="cab269" id="cab269" role="button" aria-label="Volver arriba" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"></div>
 
   <div id="notifBanner" style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:rgba(255,92,122,.12); border:1px solid rgba(255,92,122,.4); border-radius:10px; padding:10px 12px; margin:8px 8px 0;">
@@ -2545,6 +2574,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v361 (visor, sin cambios en la app) · 🎉 Otras fechas: fin de año (31 dic – 1 ene: fuegos y «¡Feliz 2027!» en la entrada), Carnaval (de viernes a martes: confeti en la cabecera), última jornada (7 días: confeti y «Gracias por esta temporada» en la entrada) y campeones (7 días desde el partido que lo decide: todo el visor en dorado, confeti dorado y «¡CAMPEONES!»). Se prueban con ?fiesta=anio|carnaval|ultima|campeon.
   // v360 (visor, sin cambios en la app) · 🎄 Navidad del 14 de diciembre al 6 de enero (se prueba con ?navidad=1): entrada con nieve, «Feliz Navidad» y escudo con gorrito; luces bajo la cabecera fina y gorrito en su escudo; gorrito en la foto de «Mi hijo»; nieve y acebo en la tarjeta de arriba de Temporada. ⏳ Parón: con el próximo partido a 10 días o más, el cartel es «Vuelve la liga en N días» con la clasificación y el último partido (en Navidad, con guirnalda, luces y el trineo de Papá Noel, img/trineo.webp). 💥 Choque de escudos en el cartel de Día de partido la primera vez que se abre ese día.
   // v359 (visor) · Visor sencillo: Temporada se abre en 📋 Clasificación (no en Partidos) y la franja dice «Visor sencillo · solo los datos básicos».
   // v358 (visor, sin cambios en la app) · 🙂 Visor sencillo: en la primera entrada se elige Sencillo o Completo; quien ya usaba el visor ve una franja fina «NUEVO · Visor sencillo» (hasta cerrarla o 7 días). Se cambia con la pastilla bajo HERGAR LIVE (en el sencillo) o «Cambiar ›» al pie de cada pestaña. El sencillo es el mismo visor quitando bloques: 3 pestañas (la clasificación pasa a Temporada), sin informes IA, pronósticos, Más análisis ni Ranking (en su lugar ⚽ Goleadores), Mi hijo con sus superpoderes y la ficha con Cromo y Datos recortados; tarjetas algo más grandes. El directo es igual en los dos.
@@ -17215,6 +17245,7 @@
     const liga = snap.val();
     if (!liga || !liga.equipos) return;
     ultimaLiga = liga;
+    try { ft361Liga(liga); } catch (e) { console.error('Fiestas:', e); } // v361 · última jornada y campeones
     try { tmpCambio(); if (ultimaTemporada) pintarPartidos(ultimaTemporada); } catch (e) { console.error('Suerte y nivel:', e); } // v153 · v175: con la Liga nueva, cada apartado se recalcula al abrirlo
     pintarProximoPartido(); // v72
     try { semActualizar(); } catch (e) {} // v179
@@ -18523,7 +18554,7 @@
     window.addEventListener('scroll', prog, { passive: true });
     prog();
   })();
-  const VIS_VERSION = 360;
+  const VIS_VERSION = 361;
   function visSO() { try { const u = navigator.userAgent || ''; if (/iPhone|iPad|iPod/i.test(u) || (/Macintosh/i.test(u) && navigator.maxTouchPoints > 1)) return 'i'; if (/Android/i.test(u)) return 'a'; } catch (e) {} return 'o'; }
   function visMhCambio(v) { // v268: al cambiar «Mi hijo», se apunta el niño nuevo (o se quita)
     if (!visActivo() || !visDia) return;
@@ -18745,6 +18776,54 @@
       }
     } catch (e) {}
   })();
+
+
+  // ── v361 · 🎉 OTRAS FECHAS ──────────────────────────────────────────────────────────────────────────
+  // Fin de año y Carnaval salen por la fecha (script del principio). La última jornada y el campeonato se calculan con la Liga:
+  // duran 7 días desde el partido que los decide, y se guardan para que la entrada del visor los enseñe desde la siguiente visita.
+  function ft361Liga(liga) {
+    if (window.__FIESTA_PRUEBA) return;
+    const H = (liga.equipos || []).find(e => e.esHergar); if (!H) return;
+    const fx = (t) => { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(t || '').trim()); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; };
+    const ps = (liga.partidos || []).filter(p => p && p.local != null && p.visitante != null);
+    const jug = (p) => p.golesLocal != null && p.golesVisitante != null;
+    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    const SEM = 7 * 864e5;
+    let k = null, hasta = 0;
+    // 🏆 campeones: el día en que nadie puede alcanzar ya al Hergar (sus puntos + 3 por cada partido que le quede)
+    const fechas = [...new Set(ps.filter(jug).map(p => { const d = fx(p.fechaPartido); return d ? d.getTime() : null; }).filter(Boolean))].sort((a, b) => a - b);
+    for (const t of fechas) {
+      const pts = {}, quedan = {}; (liga.equipos || []).forEach(e => { pts[e.id] = 0; quedan[e.id] = 0; });
+      ps.forEach(p => {
+        const d = fx(p.fechaPartido), hecho = jug(p) && d && d.getTime() <= t;
+        if (!hecho) { if (p.local in quedan) quedan[p.local]++; if (p.visitante in quedan) quedan[p.visitante]++; return; }
+        const gl = Number(p.golesLocal), gv = Number(p.golesVisitante);
+        if (gl > gv) pts[p.local] += 3; else if (gl < gv) pts[p.visitante] += 3; else { pts[p.local]++; pts[p.visitante]++; }
+      });
+      const otros = (liga.equipos || []).filter(e => e.id !== H.id);
+      if (otros.length && otros.every(e => pts[e.id] + 3 * quedan[e.id] < pts[H.id])) { if (hoy - t <= SEM) { k = 'campeon'; hasta = t + SEM + 864e5; } break; }
+    }
+    // 🙌 última jornada: ya no le quedan partidos al Hergar
+    if (!k) {
+      const suyos = ps.filter(p => p.local === H.id || p.visitante === H.id);
+      if (suyos.length && suyos.every(jug)) {
+        const u = Math.max(...suyos.map(p => { const d = fx(p.fechaPartido); return d ? d.getTime() : 0; }));
+        if (u && hoy - u <= SEM) { k = 'ultima'; hasta = u + SEM + 864e5; }
+      }
+    }
+    try { if (k) localStorage.setItem('hergarLive_fiesta', JSON.stringify({ k, hasta })); else { const z = JSON.parse(localStorage.getItem('hergarLive_fiesta') || 'null'); if (z && (z.k === 'campeon' || z.k === 'ultima')) localStorage.removeItem('hergarLive_fiesta'); } } catch (e) {}
+    ['campeon', 'ultima'].forEach(x => document.body.classList.toggle('fiesta-' + x, k === x));
+    if (k === 'campeon') ft361Cab();
+  }
+  function ft361Cab() { // confeti en la cabecera (Carnaval de colores; campeones en dorado)
+    const box = document.getElementById('ftCab'); if (!box || box.dataset.ok) return;
+    const oro = document.body.classList.contains('fiesta-campeon');
+    const cc = oro ? ['#f5c542', '#ffe08a', '#fff', '#d4a017'] : ['#e0405e', '#fff', '#f5a623', '#4dabf7', '#2ed573', '#c084fc'];
+    let h = '', r = 17; const x = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+    for (let i = 0; i < 26; i++) h += `<i style="left:${(x() * 100).toFixed(1)}%; background:${cc[i % cc.length]}; animation-duration:${(3.2 + x() * 3).toFixed(1)}s; animation-delay:${(-x() * 6).toFixed(1)}s; --rot:${(x() * 600 - 300).toFixed(0)}deg;"></i>`;
+    box.innerHTML = `<div class="band">${h}</div>`; box.dataset.ok = '1';
+  }
+  if (window.__FIESTA === 'carnaval' || window.__FIESTA === 'campeon') { try { ft361Cab(); } catch (e) {} }
 
   // ── v358 · 🙂 VISOR SENCILLO ──────────────────────────────────────────────────────────────────────
   // El mismo visor quitando bloques. Se elige en la primera entrada (pantalla «¿Cómo quieres ver el visor?»);

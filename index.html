@@ -2639,6 +2639,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v363 (visor, sin cambios en la app) · ⏳ El cartel de parón solo sale con 2 fines de semana o más sin partido; con uno solo, «Jornada de descanso».
   // v362 (visor + app v292) · 🔥 On fire: 3 acciones buenas en 10' encienden al niño (llama en el campo de Partido y en el Modo TV, con rótulo); 5 en 15' = ☄️ imparable (llama azul); se enfría a los 8' sin acciones buenas o al salir. Tras el partido, «🔥 On fire» en Último partido y en cada partido; en la temporada, Más análisis → Jugadores → 🔥 On fire, la ficha del niño (Estilo) y Mi hijo. Del 17 oct a la app v292, aproximado (≈) con el registro minuto a minuto.
   // v361 (visor, sin cambios en la app) · 🎉 Otras fechas: fin de año (31 dic – 1 ene: fuegos y «¡Feliz 2027!» en la entrada), Carnaval (de viernes a martes: confeti en la cabecera), última jornada (7 días: confeti y «Gracias por esta temporada» en la entrada) y campeones (7 días desde el partido que lo decide: todo el visor en dorado, confeti dorado y «¡CAMPEONES!»). Se prueban con ?fiesta=anio|carnaval|ultima|campeon.
   // v360 (visor, sin cambios en la app) · 🎄 Navidad del 14 de diciembre al 6 de enero (se prueba con ?navidad=1): entrada con nieve, «Feliz Navidad» y escudo con gorrito; luces bajo la cabecera fina y gorrito en su escudo; gorrito en la foto de «Mi hijo»; nieve y acebo en la tarjeta de arriba de Temporada. ⏳ Parón: con el próximo partido a 10 días o más, el cartel es «Vuelve la liga en N días» con la clasificación y el último partido (en Navidad, con guirnalda, luces y el trineo de Papá Noel, img/trineo.webp). 💥 Choque de escudos en el cartel de Día de partido la primera vez que se abre ese día.
@@ -13156,14 +13157,19 @@
   // fin de semana el cartel del próximo partido es el de «Jornada de descanso», con el tiempo de AHORA en Salamanca.
   // El lunes de la semana del partido vuelve el cartel normal (con el tiempo del partido).
   const DS349_LUGAR = { lat: 40.9701, lon: -5.6635 }; // Salamanca
-  function ds349Info(p) {
-    const prox = v260Fecha(p && (p.fechaPartido || '')); if (!prox) return null;
-    // v350: el último partido jugado sale de la Liga (siempre está cargada al pintar la tarjeta; la temporada puede llegar después)
-    // y, si ya está, también de la temporada; fechas en dd/mm/aaaa, dd/mm/aa o aaaa-mm-dd
+  // v363 · fecha del último partido jugado antes de prox (Liga y temporada)
+  function ult349(prox) {
     const fx = (t) => { t = String(t || '').trim(); let m = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/.exec(t); if (m) return new Date(+m[3] < 100 ? 2000 + +m[3] : +m[3], +m[2] - 1, +m[1]); m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
     let ult = null; const mas = (d) => { if (d && d < prox && (!ult || d > ult)) ult = d; };
     try { const liga = ultimaLiga, H = liga && (liga.equipos || []).find(e => e.esHergar); if (H) (liga.partidos || []).forEach(x => { if (x && (x.local === H.id || x.visitante === H.id) && x.golesLocal != null && x.golesVisitante != null) mas(fx(x.fechaPartido)); }); } catch (e) {}
     try { ((ultimaTemporada && ultimaTemporada.partidos) || []).forEach(x => mas(fx(x && x.fecha))); } catch (e) {}
+    return ult;
+  }
+  function ds349Info(p) {
+    const prox = v260Fecha(p && (p.fechaPartido || '')); if (!prox) return null;
+    // v350: el último partido jugado sale de la Liga (siempre está cargada al pintar la tarjeta; la temporada puede llegar después)
+    // y, si ya está, también de la temporada; fechas en dd/mm/aaaa, dd/mm/aa o aaaa-mm-dd
+    const ult = ult349(prox);
     if (!ult) return null;
     const sab = new Date(ult); sab.setDate(sab.getDate() + 1);
     while (sab.getDay() !== 6) sab.setDate(sab.getDate() + 1); // primer sábado DESPUÉS del último partido
@@ -19035,7 +19041,15 @@
     const prox = v260Fecha(p && (p.fechaPartido || '')); if (!prox) return null;
     const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
     const dias = Math.round((prox - hoy) / 864e5);
-    return dias >= 10 ? { dias, f: prox } : null;
+    if (dias < 10) return null;
+    // v363 · parón solo si hay 2 fines de semana enteros o más sin partido entre el último jugado y el próximo
+    // (con uno solo es «Jornada de descanso»). Si no se sabe cuándo fue el último, se cuentan desde hoy.
+    let desde = null; try { desde = ult349(prox); } catch (e) {}
+    if (!desde) desde = hoy;
+    let findes = 0; const sab = new Date(desde); sab.setHours(0, 0, 0, 0); sab.setDate(sab.getDate() + 1);
+    while (sab.getDay() !== 6) sab.setDate(sab.getDate() + 1);
+    for (; ; sab.setDate(sab.getDate() + 7)) { const dom = new Date(sab); dom.setDate(dom.getDate() + 1); if (!(dom < prox)) break; findes++; }
+    return findes >= 2 ? { dias, f: prox } : null;
   }
   function par360CartelHTML(liga, p, hergar, rival, esCasa, info) {
     const nv = !!window.__NAV;

@@ -1253,6 +1253,76 @@
   body.sencillo .tmp-main .vs-solo { display:flex !important; }
   body.sencillo #ligaClasifPuntos { display:block !important; }
   body.sencillo .cs-i { display:none !important; }
+  /* ── v360 · 🎄 NAVIDAD (14 dic – 6 ene): entrada con nieve, cabecera con luces, gorritos, nieve y acebo en Temporada; parón y choque de escudos ── */
+  .nv-gorro { position:absolute; pointer-events:none; transform:rotate(18deg); filter:drop-shadow(0 1px 2px rgba(0,0,0,.45)); }
+  #splashV260 .nv-nieve { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+  .nv-nieve i, .nv-tmp i { position:absolute; top:-10px; border-radius:50%; background:#fff; animation:nv360Caer linear infinite; }
+  @keyframes nv360Caer { 0% { transform:translate3d(0,-20px,0); } 100% { transform:translate3d(var(--dx,0),110vh,0); } }
+  #splashV260 .nv-feliz { position:relative; z-index:1; font-family:'Mountains of Christmas','Brush Script MT',cursive; font-weight:700; font-size:46px; line-height:1; color:#fff; text-shadow:0 2px 0 #b41438, 0 0 18px rgba(255,215,120,.65); margin-bottom:10px; animation:nv360Brillo 2.4s ease-in-out infinite; }
+  @keyframes nv360Brillo { 0%,100% { opacity:.85; } 50% { opacity:1; } }
+  #splashV260 .nv-spesc { position:relative; display:block; z-index:1; }
+  #splashV260 .nv-spesc .nv-gorro { left:45%; top:-46%; width:92%; height:auto; }
+  .nv-escw { position:relative; flex:none; display:flex; }
+  .nv-escw .nv-gorro { left:9px; top:-13px; width:28px; height:23px; }
+  body.navidad .mini-cab:not(.vivo) { padding-top:13px; }
+  #nvLuces { display:none; position:relative; height:0; z-index:3; pointer-events:none; }
+  body.navidad.cab-fina #nvLuces { display:block; }
+  #nvLuces svg { position:absolute; left:0; top:-4px; width:100%; height:16px; }
+  #nvLuces i { position:absolute; top:3px; width:7px; height:11px; margin-left:-3.5px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; animation:nv360Encender .35s ease-out both, nv360Titilar 1.8s ease-in-out infinite; }
+  @keyframes nv360Encender { 0% { opacity:.15; } 100% { opacity:1; } }
+  @keyframes nv360Titilar { 0%,100% { opacity:1; } 50% { opacity:.45; } }
+  .nv-fotow { position:relative; flex-shrink:0; display:flex; }
+  .nv-fotow .nv-gorro { left:30%; top:-42%; width:92%; height:auto; }
+  .nv-tmp { display:none; position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:2; }
+  body.navidad .nv-tmp { display:block; }
+  .nv-tmp .nv-acebo { position:absolute; right:6px; top:4px; width:64px; height:48px; }
+  .nv-tmp i { animation-name:nv360CaerC; }
+  @keyframes nv360CaerC { 0% { transform:translateY(-10px); } 100% { transform:translateY(260px); } }
+  /* ⏳ parón: la liga vuelve en 10 días o más */
+  .cartel.par360 { height:auto; min-height:262px; padding:16px 14px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; text-align:center; gap:6px; background:linear-gradient(165deg,#12233a 0%,#162033 55%,#1a1030 100%); }
+  .cartel.par360.nv { background:linear-gradient(165deg,#0f3b2a 0%,#12233a 55%,#1a1030 100%); padding-top:30px; }
+  .par360 > :not(.par-deco) { position:relative; z-index:1; }
+  .par360 .par-deco { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+  .par360 .par-k { font-family:'Montserrat',sans-serif; font-weight:800; font-size:11px; letter-spacing:1.5px; color:#a7f3d0; }
+  .par360 .par-v { font-size:13px; color:#cbd5e1; margin-top:6px; }
+  .par360 .par-n { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:84px; line-height:.95; color:#fff; }
+  .par360 .par-n small { font-size:30px; margin-left:6px; color:#e2e8f0; }
+  .par360 .par-eqs { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:8px; }
+  .par360 .par-eqs img, .par360 .par-eqs .ds-ini { width:46px; height:46px; border-radius:50%; object-fit:cover; background:#fff; display:flex; align-items:center; justify-content:center; font-weight:900; color:#fff; font-size:13px; }
+  .par360 .par-eqs b { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:22px; color:#94a3b8; }
+  .par360 .par-riv { font-weight:800; font-size:14px; color:#fff; }
+  .par360 .par-f { font-size:12.5px; color:#cbd5e1; }
+  .par360 .par-tab { width:100%; margin-top:8px; padding:10px 10px 6px; border-radius:14px; background:rgba(0,0,0,.25); text-align:left; }
+  .par360 .par-tab .t { font-family:'Montserrat',sans-serif; font-weight:800; font-size:10.5px; letter-spacing:.5px; color:#94a3b8; margin-bottom:4px; }
+  .par360 .par-tab .f { display:flex; align-items:center; gap:8px; padding:6px; border-radius:8px; font-size:13px; color:#e2e8f0; }
+  .par360 .par-tab .f.h { background:rgba(224,5,7,.22); color:#ff8aa3; font-weight:800; }
+  .par360 .par-tab .f span:first-child { width:20px; font-weight:800; color:#94a3b8; } .par360 .par-tab .f.h span:first-child { color:#ff8aa3; }
+  .par360 .par-tab .f span:nth-child(2) { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .par360 .par-tab .f b { font-family:'Barlow Condensed',sans-serif; font-size:18px; color:#2ed573; }
+  .par360 .par-ult { width:100%; margin-top:6px; display:flex; align-items:center; gap:10px; padding:10px; border-radius:12px; background:rgba(0,0,0,.25); text-align:left; }
+  .par360 .par-ult i { flex:none; width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-style:normal; font-weight:800; font-size:13px; color:#0a0e14; }
+  .par360 .par-ult small { display:block; font-size:10.5px; font-weight:700; color:#94a3b8; } .par360 .par-ult b { font-size:14px; color:#fff; }
+  .par360 .par-trineo { position:absolute; left:0; top:44px; width:180px; height:60px; filter:drop-shadow(0 0 6px rgba(255,210,120,.35)); animation:nv360Trineo 11s linear infinite; }
+  @keyframes nv360Trineo { 0% { transform:translate(-200px,46px) rotate(-7deg); } 50% { transform:translate(110px,6px) rotate(-4deg); } 100% { transform:translate(440px,26px) rotate(-7deg); } }
+  .par360 .par-guir { position:absolute; left:0; top:0; width:100%; height:30px; }
+  .par360 .par-luz { position:absolute; top:13px; width:7px; height:10px; margin-left:-3.5px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; animation:nv360Encender .35s ease-out both, nv360Titilar 1.8s ease-in-out infinite; }
+  /* 💥 choque de escudos en el cartel de Día de partido (la primera vez que se abre ese día) */
+  .cartel.dp.ch-pre .ca-eq.i, .cartel.dp.ch-pre .ca-eq.d { animation:none; } .cartel.dp.ch-pre .ca-esc, .cartel.dp.ch-pre .ca-vs { opacity:0; }
+  .cartel.dp.choque .ca-eq.i, .cartel.dp.choque .ca-eq.d { animation:none; }
+  .cartel.dp.choque .ca-eq.i .ca-esc { animation:ch360I 1.3s cubic-bezier(.3,.7,.3,1) both; }
+  .cartel.dp.choque .ca-eq.d .ca-esc { animation:ch360D 1.3s cubic-bezier(.3,.7,.3,1) both; }
+  .cartel.dp.choque .ca-vs { animation:ch360Vs 1.3s ease-out both; }
+  .cartel.dp.choque .ca-eqs::before { content:''; position:absolute; left:50%; top:50%; width:130px; height:130px; margin:-65px 0 0 -65px; border-radius:50%; background:radial-gradient(circle, #fff 0%, rgba(255,240,180,.85) 30%, rgba(255,200,80,0) 70%); pointer-events:none; z-index:3; animation:ch360Flash 1.3s ease-out both; }
+  .cartel.dp.choque .ca-eqs::after { content:''; position:absolute; left:50%; top:50%; width:80px; height:80px; margin:-40px 0 0 -40px; border-radius:50%; border:3px solid rgba(255,255,255,.85); pointer-events:none; z-index:3; animation:ch360Onda 1.3s ease-out both; }
+  .cartel.dp.choque { animation:ch360Tiembla 1.3s linear both; }
+  @keyframes ch360I { 0% { transform:translateX(-260px) scale(.85) rotate(-25deg); } 55% { transform:translateX(34px) scale(1.06); } 68% { transform:translateX(-8px) scale(.98); } 82% { transform:translateX(3px); } 100% { transform:none; } }
+  @keyframes ch360D { 0% { transform:translateX(260px) scale(.85) rotate(25deg); } 55% { transform:translateX(-34px) scale(1.06); } 68% { transform:translateX(8px) scale(.98); } 82% { transform:translateX(-3px); } 100% { transform:none; } }
+  @keyframes ch360Flash { 0%,50% { opacity:0; transform:scale(.2); } 56% { opacity:1; transform:scale(1); } 80%,100% { opacity:0; transform:scale(1.6); } }
+  @keyframes ch360Onda { 0%,54% { opacity:0; transform:scale(.3); } 60% { opacity:.9; } 100% { opacity:0; transform:scale(3.2); } }
+  @keyframes ch360Vs { 0%,72% { opacity:0; transform:scale(2.4); } 88% { opacity:1; transform:scale(.9); } 100% { opacity:1; transform:none; } }
+  @keyframes ch360Tiembla { 0%,54% { transform:none; } 57% { transform:translate(3px,-2px); } 60% { transform:translate(-3px,2px); } 63% { transform:translate(2px,1px); } 66%,100% { transform:none; } }
+  @media (prefers-reduced-motion: reduce) { .nv-nieve, .nv-tmp i, .par360 .par-trineo, #nvLuces i, .par360 .par-luz, #splashV260 .nv-feliz { animation:none !important; } .nv-nieve { display:none; } }
+
   body.sencillo .card { padding:16px; border-radius:18px; margin-bottom:14px; }
   body.sencillo .tmp-main .subtab-btn { min-height:56px; }
   .vs-pill { display:inline-flex; align-items:center; gap:4px; margin-top:2px; padding:2px 9px; border-radius:10px; border:0; background:rgba(255,255,255,.18); color:#fff; font-family:'Inter',sans-serif; font-size:10.5px; font-weight:800; cursor:pointer; }
@@ -1289,9 +1359,11 @@
 </style>
 </head>
 <body>
+<script>/* v360 · 🎄 Navidad del 14 de diciembre al 6 de enero (o con ?navidad=1 para probarla) */(function(){try{var d=new Date(),m=d.getMonth()+1,dd=d.getDate(),q=/[?&]navidad=1\b/.test(location.search);window.__NAV=q||(m===12&&dd>=14)||(m===1&&dd<=6);if(window.__NAV)document.body.classList.add('navidad');}catch(e){window.__NAV=false;}})();</script>
 <script>/* v358 · visor sencillo: se decide antes de pintar nada */(function(){try{var m=localStorage.getItem('hergarLive_modo');window.__vsViejo=!!(localStorage.getItem('hergarLive_vid')||localStorage.getItem('hergarLive_miHijo'));if(m==='s')document.body.classList.add('sencillo');}catch(e){}})();</script>
 <div id="splashV260" aria-hidden="true"><div class="sp-bg"></div><img src="icon-192.png" alt=""><div class="sp-t">HERGAR LIVE</div><div class="sp-s">C.D. HERGAR · SALAMANCA</div></div>
 <script>/* v296: estadio de fondo en la entrada, aparece en cuanto carga */(function(){var b=document.querySelector("#splashV260 .sp-bg");if(!b)return;var i=new Image();i.onload=function(){b.classList.add("ok");};i.src="img/estadio.jpg";})();</script>
+<script>/* v360 · 🎄 entrada navideña: nieve, «Feliz Navidad» y gorrito en el escudo */(function(){try{if(!window.__NAV)return;var sp=document.getElementById("splashV260");if(!sp)return;var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap";document.head.appendChild(l);var img=sp.querySelector("img");var n=document.createElement("div");n.className="nv-nieve";var h="",r=7;function x(){r=(r*9301+49297)%233280;return r/233280;}for(var k=0;k<46;k++){var z=(2+x()*4).toFixed(1);h+='<i style="left:'+(x()*100).toFixed(1)+'%;width:'+z+'px;height:'+z+'px;opacity:'+(0.45+x()*0.5).toFixed(2)+';animation-duration:'+(7+x()*8).toFixed(1)+'s;animation-delay:'+(-x()*14).toFixed(1)+'s;--dx:'+((x()-0.5)*70).toFixed(0)+'px"></i>';}n.innerHTML=h;sp.insertBefore(n,sp.children[1]);var f=document.createElement("div");f.className="nv-feliz";f.textContent="Feliz Navidad";sp.insertBefore(f,img);var w=document.createElement("span");w.className="nv-spesc";img.parentNode.insertBefore(w,img);w.appendChild(img);w.insertAdjacentHTML("beforeend",'<svg class="nv-gorro" viewBox="0 0 120 100" aria-hidden="true"><path d="M14 78 C 30 40, 60 10, 96 14 C 104 15, 110 24, 106 34 C 98 30, 88 30, 80 36 C 72 50, 74 66, 78 80 Z" fill="#e2283a"/><path d="M14 78 C 30 40, 60 10, 96 14 C 90 22, 82 34, 78 52 C 74 64, 76 72, 78 80 Z" fill="#b0141f" opacity=".55"/><rect x="6" y="70" width="80" height="22" rx="11" fill="#f8fafc"/><circle cx="106" cy="36" r="11" fill="#f8fafc"/></svg>');}catch(e){}})();</script>
 
 <div class="app-container">
   <div class="live-banner" id="liveBanner"><span class="live-dot"></span> EN VIVO — Solo lectura</div>
@@ -1309,6 +1381,7 @@
     <div style="text-align:center;"><button type="button" class="btn-modo-tv" onclick="abrirModoTV()">📺 Modo TV</button></div>
   </div>
   <div class="mini-cab" id="miniCab" onclick="cabFinaIrPartido()" role="button" aria-label="Ir a Partido"></div>
+  <div id="nvLuces" aria-hidden="true"></div><!-- v360 · 🎄 luces de Navidad -->
   <div class="cab269" id="cab269" role="button" aria-label="Volver arriba" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"></div>
 
   <div id="notifBanner" style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:rgba(255,92,122,.12); border:1px solid rgba(255,92,122,.4); border-radius:10px; padding:10px 12px; margin:8px 8px 0;">
@@ -1392,7 +1465,7 @@
 
     <!-- TEMPORADA -->
     <div id="temporada" class="panel">
-      <div class="tmp-hero vacio" id="tmpHero"><div id="tmpHeroCab"></div><!-- v339 · destacada: puesto, puntos, goles y forma -->
+      <div class="tmp-hero vacio" id="tmpHero"><div class="nv-tmp" id="nvTmp" aria-hidden="true"></div><div id="tmpHeroCab"></div><!-- v339 · destacada: puesto, puntos, goles y forma -->
       <div id="numTira" style="display:none;"></div><!-- v230 · la temporada en números -->
       <div id="ddCard" style="display:none;"></div><!-- v236 · dato del día --></div>
       <div id="pmCardTemp" style="display:none;"></div><!-- v230 · premios de la vuelta (2 semanas) -->
@@ -2472,6 +2545,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v360 (visor, sin cambios en la app) · 🎄 Navidad del 14 de diciembre al 6 de enero (se prueba con ?navidad=1): entrada con nieve, «Feliz Navidad» y escudo con gorrito; luces bajo la cabecera fina y gorrito en su escudo; gorrito en la foto de «Mi hijo»; nieve y acebo en la tarjeta de arriba de Temporada. ⏳ Parón: con el próximo partido a 10 días o más, el cartel es «Vuelve la liga en N días» con la clasificación y el último partido (en Navidad, con guirnalda, luces y el trineo de Papá Noel, img/trineo.webp). 💥 Choque de escudos en el cartel de Día de partido la primera vez que se abre ese día.
   // v359 (visor) · Visor sencillo: Temporada se abre en 📋 Clasificación (no en Partidos) y la franja dice «Visor sencillo · solo los datos básicos».
   // v358 (visor, sin cambios en la app) · 🙂 Visor sencillo: en la primera entrada se elige Sencillo o Completo; quien ya usaba el visor ve una franja fina «NUEVO · Visor sencillo» (hasta cerrarla o 7 días). Se cambia con la pastilla bajo HERGAR LIVE (en el sencillo) o «Cambiar ›» al pie de cada pestaña. El sencillo es el mismo visor quitando bloques: 3 pestañas (la clasificación pasa a Temporada), sin informes IA, pronósticos, Más análisis ni Ranking (en su lugar ⚽ Goleadores), Mi hijo con sus superpoderes y la ficha con Cromo y Datos recortados; tarjetas algo más grandes. El directo es igual en los dos.
   // v272 (visor) · 🎬 Presentación de alineaciones de tele (sale sola una vez al empezar el partido; se repite con «🎬 Presentación» en el campo y en la hoja «👕 Alineación»), 📸 la foto del niño vuela a la cabecera de su ficha (y vuelve al cerrar), ↔️ deslizar entre partidos abiertos en Temporada → Partidos (con barra ‹ anterior · siguiente ›) y 🟨 iconos animados en «Últimos eventos» y en la cinta del Modo TV (solo se anima lo nuevo).
@@ -3164,7 +3238,10 @@
       let campo = null; try { campo = (window.campoPartidoLiga || ((l, x) => ctxCampoDe(l, x.local)))(liga, p); } catch (e) {}
       let mapa = ''; try { mapa = campo ? ctxMapsUrl(campo) : ''; } catch (e) {}
       const dia = (() => { const d = v260Fecha(p.fechaPartido || ''); return d ? ['DOMINGO', 'LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO'][d.getDay()] : 'HOY'; })();
-      return `<div class="cartel dp${tarde ? ' noche' : ''}${anima ? ' anima' : ''}" style="background:${fondo};">
+      // v360 · 💥 choque de escudos: la primera vez que se abre el visor ese día (se lanza cuando la tarjeta ya está quieta)
+      if (anima && !V260_RM && !ch360Estado) { try { const k = 'hergarLive_choque', hoyK = new Date().toDateString(); if (localStorage.getItem(k) !== hoyK) { localStorage.setItem(k, hoyK); ch360Estado = { id: p.id, fase: 'pre', fin: 0 }; setTimeout(() => ch360Lanzar(0), 600); } } catch (e) {} }
+      const chC = ch360Estado && ch360Estado.id === p.id ? (ch360Estado.fase === 'pre' ? ' ch-pre' : Date.now() < ch360Estado.fin ? ' choque' : '') : '';
+      return `<div class="cartel dp${tarde ? ' noche' : ''}${anima && !chC ? ' anima' : ''}${chC}" style="background:${fondo};">
       <div class="dp-velo"></div>${tarde ? '<div class="dp-foco i"></div><div class="dp-foco d"></div>' : ''}
       <div class="ca-top">${dia}${jor} · ${esCasa ? 'EN CASA' : 'FUERA'}</div>
       <div class="dp-tit">DÍA DE<br>PARTIDO</div>
@@ -8783,7 +8860,7 @@
       el.innerHTML = `<span class="dot"></span><span class="tit">HERGAR ${escHtml(m.golesLocal ?? 0)} – ${escHtml(m.golesRival ?? 0)} ${escHtml(nombreCortoCabecera(m.rival || 'RIVAL'))}</span><span class="min">${escHtml(min)}</span><span style="color:#fff; font-size:13px;">›</span>`;
     } else {
       el.className = 'mini-cab';
-      el.innerHTML = `<span class="esc"><img src="${ESCUDO_HERGAR_SRC}" alt=""></span><span class="tit">HERGAR LIVE<small>${vsS() ? '<button type="button" class="vs-pill" onclick="event.stopPropagation(); vsAbrirHoja()" aria-label="Cambiar de visor">🙂 Visor sencillo ▾</button>' : `C.D. HERGAR · Temporada ${marcaTemporada()}`}</small></span><button type="button" class="tv" onclick="event.stopPropagation(); abrirModoTV();">📺 TV</button>`;
+      el.innerHTML = `${window.__NAV ? `<span class="nv-escw"><span class="esc"><img src="${ESCUDO_HERGAR_SRC}" alt=""></span>${nvGorro()}</span>` : `<span class="esc"><img src="${ESCUDO_HERGAR_SRC}" alt=""></span>`}<span class="tit">HERGAR LIVE<small>${vsS() ? '<button type="button" class="vs-pill" onclick="event.stopPropagation(); vsAbrirHoja()" aria-label="Cambiar de visor">🙂 Visor sencillo ▾</button>' : `C.D. HERGAR · Temporada ${marcaTemporada()}`}</small></span><button type="button" class="tv" onclick="event.stopPropagation(); abrirModoTV();">📺 TV</button>`;
     }
     try { vsFranjaPintar(); } catch (e) {} // v358
   }
@@ -12884,8 +12961,9 @@
     let srProx = ''; // v174 · cómo marcamos contra equipos de su nivel
     try { srProx = srProximoHTML(ultimaTemporada, liga, liga.equipos.findIndex(e => e.id === rival.id)); } catch (e) { console.error('Según el rival:', e); }
     try { const iR = liga.equipos.findIndex(e => e.id === rival.id); const x = ccGolesHTML(ultimaTemporada, liga, iR, false); if (x) ccProx = `<div style="background:rgba(255,255,255,.05); border:1px solid rgba(168,85,247,.3); border-radius:12px; padding:11px; margin:4px 0 10px;"><div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:11.5px; color:#c084fc; margin-bottom:8px;">⚽ Los goles entre los dos</div>${x}</div>`; } catch (e) { console.error('Cara a cara goles:', e); }
-    let v260Cab = '', ds349 = null; try { ds349 = ds349Info(p); } catch (e) { ds349 = null; } // v349 · semana sin liga
-    try { v260Cab = ds349 ? ds349CartelHTML(liga, p, hergar, rival, esCasa, ds349) : v260CartelHTML(liga, p, hergar, rival, esCasa); } catch (e) { console.error('Cartel:', e); } // v260
+    let v260Cab = '', ds349 = null, par = null; try { par = par360Info(p); } catch (e) { par = null; } // v360 · parón
+    if (!par) { try { ds349 = ds349Info(p); } catch (e) { ds349 = null; } } // v349 · semana sin liga
+    try { v260Cab = par ? par360CartelHTML(liga, p, hergar, rival, esCasa, par) : ds349 ? ds349CartelHTML(liga, p, hergar, rival, esCasa, ds349) : v260CartelHTML(liga, p, hergar, rival, esCasa); } catch (e) { console.error('Cartel:', e); } // v260
     card.innerHTML = `
       ${v260Cab || `      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <span style="font-size:11px; background:rgba(46,213,115,0.14); color:#2ed573; border-radius:6px; padding:3px 9px; font-weight:700;">📣 Próximo partido</span>
@@ -12896,7 +12974,7 @@
         <div style="font-size:12px; color:#52665c;">vs</div>
         <div style="flex:1; text-align:center;">${escudo(esCasa ? rival : hergar, !esCasa)}<div style="font-size:13px; font-weight:700; color:#e2e8f0;">${escHtml(esCasa ? rival.nombre : hergar.nombre)}</div></div>
       </div>`}
-      <div style="text-align:center; font-size:14px; font-weight:600; color:#e2e8f0; padding:9px 0; border-top:1px solid rgba(255,255,255,0.08); border-bottom:1px solid rgba(255,255,255,0.08); margin-bottom:12px;">🗓️ ${escHtml(fechaHoraProximoViewer(p))}<div id="proxCuentaAtras" style="display:none; font-size:12px; font-weight:600; color:#94a3b8; margin-top:4px; font-variant-numeric:tabular-nums;"></div></div>
+      <div style="${par ? 'display:none; ' : ''}text-align:center; font-size:14px; font-weight:600; color:#e2e8f0; padding:9px 0; border-top:1px solid rgba(255,255,255,0.08); border-bottom:1px solid rgba(255,255,255,0.08); margin-bottom:12px;">🗓️ ${escHtml(fechaHoraProximoViewer(p))}<div id="proxCuentaAtras" style="display:none; font-size:12px; font-weight:600; color:#94a3b8; margin-top:4px; font-variant-numeric:tabular-nums;"></div></div>
       <div id="proxTiempoVisor" style="margin:-4px 0 12px;"></div>
       ${vsS() ? (convocatoriaHTML ? `<div data-px="📋 Convocados">${convocatoriaHTML}</div>` : `<div style="display:flex; align-items:center; gap:10px; margin-top:4px; padding:12px 14px; border-radius:12px; border:1px dashed rgba(255,255,255,.22); font-size:13px; color:#cbd5e1;"><span style="font-size:20px;">👥</span><span>La convocatoria saldrá aquí en cuanto se publique.</span></div>`) : `
       ${previaVisorHTML(p.previaIA, true)}
@@ -15408,7 +15486,8 @@
         }
       }
     } catch (e) {}
-    const fotoH = f && f.foto ? `<img class="mh-foto" src="${f.foto}" alt="">` : `<div class="mh-foto">${escHtml(j.dorsal ?? '')}</div>`;
+    let fotoH = f && f.foto ? `<img class="mh-foto" src="${f.foto}" alt="">` : `<div class="mh-foto">${escHtml(j.dorsal ?? '')}</div>`;
+    if (window.__NAV) fotoH = `<span class="nv-fotow">${fotoH}${nvGorro()}</span>`; // v360 · 🎄 gorrito en Navidad
     h += `<div class="mh-hero" role="button" tabindex="0" aria-label="Ver la ficha completa de ${nom}" onclick="abrirPerfilJugadorTemporada('${escHtml(j.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
       <div class="mh-dor" aria-hidden="true">${escHtml(j.dorsal ?? '')}</div>
       <div class="mh-k">MI JUGADOR${pos ? ' · ' + escHtml(String(pos).toUpperCase()) : ''}</div>
@@ -18444,7 +18523,7 @@
     window.addEventListener('scroll', prog, { passive: true });
     prog();
   })();
-  const VIS_VERSION = 359;
+  const VIS_VERSION = 360;
   function visSO() { try { const u = navigator.userAgent || ''; if (/iPhone|iPad|iPod/i.test(u) || (/Macintosh/i.test(u) && navigator.maxTouchPoints > 1)) return 'i'; if (/Android/i.test(u)) return 'a'; } catch (e) {} return 'o'; }
   function visMhCambio(v) { // v268: al cambiar «Mi hijo», se apunta el niño nuevo (o se quita)
     if (!visActivo() || !visDia) return;
@@ -18572,6 +18651,100 @@
     } catch (e) {}
   }, 60000);
   try { (window.OneSignalDeferred = window.OneSignalDeferred || []).push(async function (OS) { try { OS.Notifications.addEventListener('click', () => { try { visHechas.delete('ll/noti'); visNuevaVisita('noti'); } catch (e) {} }); } catch (e) {} }); } catch (e) {}
+
+
+  // ── v360 · 🎄 NAVIDAD Y ⏳ PARÓN ──────────────────────────────────────────────────────────────────
+  function nvGorro() { return '<svg class="nv-gorro" viewBox="0 0 120 100" aria-hidden="true"><path d="M14 78 C 30 40, 60 10, 96 14 C 104 15, 110 24, 106 34 C 98 30, 88 30, 80 36 C 72 50, 74 66, 78 80 Z" fill="#e2283a"/><path d="M14 78 C 30 40, 60 10, 96 14 C 90 22, 82 34, 78 52 C 74 64, 76 72, 78 80 Z" fill="#b0141f" opacity=".55"/><rect x="6" y="70" width="80" height="22" rx="11" fill="#f8fafc"/><circle cx="106" cy="36" r="11" fill="#f8fafc"/></svg>'; } // función (no constante) para poder usarla antes de llegar aquí
+  // ⏳ Parón: el próximo partido publicado está a 10 días o más (en Navidad, con guirnalda, luces y el trineo de Papá Noel)
+  let ch360Estado = null; // 💥 choque de escudos de hoy: { id del partido, fase 'pre' (escudos escondidos) / 'on', fin }
+  function ch360Visible(el) { // el cartel se ve de verdad: pestaña Partido, sin la entrada ni otra ventana encima
+    if (document.visibilityState !== 'visible') return false;
+    const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 80 || r.top > innerHeight - 80) return false;
+    const x = r.left + r.width / 2, y = Math.max(r.top + 20, Math.min(r.top + r.height / 2, innerHeight - 20));
+    const t = document.elementFromPoint(x, y); return !!(t && el.contains(t));
+  }
+  function ch360Lanzar(intento) {
+    if (!ch360Estado || ch360Estado.fase !== 'pre') return;
+    intento = intento || 0;
+    const el = document.querySelector('#proximoPartidoCard .cartel.dp');
+    if (!el || !ch360Visible(el)) { // se espera a que se vea (hasta 1 minuto); si no, el cartel sale quieto
+      if (intento < 200) { setTimeout(() => ch360Lanzar(intento + 1), 300); return; }
+      ch360Estado.fase = 'on'; ch360Estado.fin = 0; if (el) el.classList.remove('ch-pre'); return;
+    }
+    ch360Estado.fase = 'on'; ch360Estado.fin = Date.now() + 1500;
+    el.classList.remove('ch-pre', 'anima'); void el.offsetWidth; el.classList.add('choque');
+    setTimeout(() => { try { if (navigator.vibrate && document.visibilityState === 'visible') navigator.vibrate(60); } catch (e) {} }, 720);
+  }
+  function par360Info(p) {
+    const prox = v260Fecha(p && (p.fechaPartido || '')); if (!prox) return null;
+    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    const dias = Math.round((prox - hoy) / 864e5);
+    return dias >= 10 ? { dias, f: prox } : null;
+  }
+  function par360CartelHTML(liga, p, hergar, rival, esCasa, info) {
+    const nv = !!window.__NAV;
+    const src = escudoSrcVisor(rival);
+    const escR = src ? `<img src="${src}" alt="">` : `<div class="ds-ini" style="background:${colorEquipoV(rival) || '#334155'};">${escHtml(inicialesEquipoViewer(rival.nombre))}</div>`;
+    const escH = `<img src="${ESCUDO_HERGAR_SRC}" alt="">`;
+    const dS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][info.f.getDay()];
+    const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    let jor = ''; try { jor = ' · J' + numJornadaGlobalViewer(liga, p); } catch (e) {}
+    // clasificación congelada: los 4 primeros (y el Hergar si va más abajo)
+    let tab = '';
+    try {
+      const filas = ligaClasifViewer(liga).filter(f => f.pj || f.pts), nom = (id) => { const e = (liga.equipos || []).find(x => x.id === id); return e ? e.nombre : ''; };
+      if (filas.length) {
+        let ver = filas.slice(0, 4); const fh = filas.find(f => f.id === hergar.id); if (fh && fh.pos > 4) ver = ver.slice(0, 3).concat([fh]);
+        tab = `<div class="par-tab"><div class="t">📋 ASÍ SE QUEDA LA LIGA${nv ? ' HASTA ENERO' : ''}</div>${ver.map(f => `<div class="f${f.id === hergar.id ? ' h' : ''}"><span>${f.pos}</span><span>${escHtml(nom(f.id))}</span><b>${f.pts}</b></div>`).join('')}</div>`;
+      }
+    } catch (e) {}
+    // último partido jugado
+    let ult = '';
+    try {
+      const ps = (ultimaTemporada && ultimaTemporada.partidos) || [], u = ps[ps.length - 1];
+      if (u) { const a = Number(u.golesLocal) || 0, b = Number(u.golesRival) || 0, r = a > b ? ['V', '#2ed573'] : a < b ? ['D', '#ff5c7a'] : ['E', '#94a3b8'];
+        ult = `<div class="par-ult"><i style="background:${r[1]};">${r[0]}</i><div style="min-width:0;"><small>${nv ? 'ÚLTIMO PARTIDO DEL AÑO' : 'ÚLTIMO PARTIDO'}</small><b>Hergar ${a} – ${b} ${escHtml(nombreCortoCabecera(u.rival || ''))}</b></div></div>`; }
+    } catch (e) {}
+    let deco = '';
+    if (nv) {
+      const cols = ['#ff3b4f', '#ffd166', '#2ed573', '#4dabf7', '#ff9f43', '#c084fc'];
+      let nieve = ''; let r = 11; const x = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+      for (let i = 0; i < 18; i++) { const z = (2 + x() * 3).toFixed(1); nieve += `<i class="nv-c" style="position:absolute; top:0; left:${(x() * 100).toFixed(0)}%; width:${z}px; height:${z}px; border-radius:50%; background:#fff; opacity:.5; animation:nv360CaerC ${(6 + x() * 6).toFixed(1)}s linear ${(-x() * 10).toFixed(1)}s infinite;"></i>`; }
+      const luces = [6.25, 18.75, 31.25, 43.75, 56.25, 68.75, 81.25, 93.75].map((l, i) => `<i class="par-luz" style="left:${l}%; background:${cols[(i + 2) % cols.length]}; box-shadow:0 0 8px 2px ${cols[(i + 2) % cols.length]}; animation-delay:${(i * .15).toFixed(2)}s, ${(1.6 + (i % 3) * .5).toFixed(2)}s;"></i>`).join('');
+      deco = `<div class="par-deco" aria-hidden="true">${nieve}<img class="par-trineo" src="img/trineo.webp" alt=""><svg class="par-guir" viewBox="0 0 374 30" preserveAspectRatio="none"><path d="M0 2 Q 23 26 47 2 Q 70 26 94 2 Q 117 26 140 2 Q 164 26 187 2 Q 210 26 234 2 Q 257 26 281 2 Q 304 26 328 2 Q 351 26 374 2" fill="none" stroke="#166534" stroke-width="7" stroke-linecap="round"/><path d="M0 2 Q 23 26 47 2 Q 70 26 94 2 Q 117 26 140 2 Q 164 26 187 2 Q 210 26 234 2 Q 257 26 281 2 Q 304 26 328 2 Q 351 26 374 2" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/></svg>${luces}</div>`;
+    }
+    const d = info.dias;
+    const L = esCasa ? escH : escR, V = esCasa ? escR : escH;
+    return `<div class="cartel par360${nv ? ' nv' : ''}">${deco}
+      <div class="par-k">${nv ? '🎄 PARÓN DE NAVIDAD' : '⏳ PARÓN DE LA LIGA'}</div>
+      <div class="par-v">Vuelve la liga en</div>
+      <div class="par-n">${d}<small>días</small></div>
+      <div class="par-eqs">${L}<b>VS</b>${V}</div>
+      <div class="par-riv">${escHtml(rival.nombre || '')}</div>
+      <div class="par-f">${dS.charAt(0).toUpperCase() + dS.slice(1)} ${info.f.getDate()} ${meses[info.f.getMonth()]}${p.hora ? ' · ' + escHtml(p.hora) : ''}${jor} · ${esCasa ? '🏠 en casa' : '🚌 fuera'}</div>
+      ${tab}${ult}</div>`;
+  }
+  (function nv360Iniciar() {
+    if (!window.__NAV) return;
+    try { // luces bajo la cabecera fina
+      const box = document.getElementById('nvLuces');
+      if (box) {
+        const cols = ['#ff3b4f', '#ffd166', '#2ed573', '#4dabf7', '#ff9f43', '#c084fc'], n = 14;
+        let h = '<svg viewBox="0 0 392 16" preserveAspectRatio="none"><path d="M0 3 Q 14 13 28 3 T 56 3 T 84 3 T 112 3 T 140 3 T 168 3 T 196 3 T 224 3 T 252 3 T 280 3 T 308 3 T 336 3 T 364 3 T 392 3" fill="none" stroke="#1f2937" stroke-width="2"/></svg>';
+        for (let i = 0; i < n; i++) { const c = cols[i % cols.length]; h += `<i style="left:${((i + .5) / n * 100).toFixed(2)}%; background:${c}; box-shadow:0 0 8px 2px ${c}; animation-delay:${(i * .12).toFixed(2)}s, ${(1.7 + (i % 3) * .4).toFixed(2)}s;"></i>`; }
+        box.innerHTML = h;
+      }
+    } catch (e) {}
+    try { // nieve y acebo en la tarjeta de arriba de Temporada
+      const t = document.getElementById('nvTmp');
+      if (t) {
+        let h = '', r = 5; const x = () => { r = (r * 9301 + 49297) % 233280; return r / 233280; };
+        for (let i = 0; i < 22; i++) { const z = (2 + x() * 3).toFixed(1); h += `<i style="left:${(x() * 100).toFixed(0)}%; width:${z}px; height:${z}px; opacity:${(0.35 + x() * 0.45).toFixed(2)}; animation-duration:${(6 + x() * 6).toFixed(1)}s; animation-delay:${(-x() * 10).toFixed(1)}s;"></i>`; }
+        h += '<svg class="nv-acebo" viewBox="0 0 80 60"><path d="M40 30 C 30 14, 14 12, 4 16 C 10 18, 8 24, 14 24 C 10 28, 14 32, 18 30 C 18 36, 24 36, 26 32 C 30 36, 36 34, 40 30 Z" fill="#15803d"/><path d="M40 30 C 50 14, 66 12, 76 16 C 70 18, 72 24, 66 24 C 70 28, 66 32, 62 30 C 62 36, 56 36, 54 32 C 50 36, 44 34, 40 30 Z" fill="#166534"/><path d="M40 30 C 30 22, 18 18, 8 17 M40 30 C 50 22, 62 18, 72 17" stroke="#0f3d22" stroke-width="1.2" fill="none"/><circle cx="36" cy="34" r="5" fill="#e11d2e"/><circle cx="45" cy="35" r="5" fill="#c8102e"/><circle cx="40" cy="41" r="5" fill="#e11d2e"/><circle cx="34.5" cy="32.5" r="1.4" fill="#ffb3b3"/><circle cx="43.5" cy="33.5" r="1.4" fill="#ffb3b3"/></svg>';
+        t.innerHTML = h;
+      }
+    } catch (e) {}
+  })();
 
   // ── v358 · 🙂 VISOR SENCILLO ──────────────────────────────────────────────────────────────────────
   // El mismo visor quitando bloques. Se elige en la primera entrada (pantalla «¿Cómo quieres ver el visor?»);

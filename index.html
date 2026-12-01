@@ -885,6 +885,64 @@
   .jf-ic.d { left:auto; right:-7px; }
   .jf-ic.alin-gol { display:inline-flex; align-items:center; gap:1px; left:-10px; top:-8px; }
   .jf-ic.alin-gol b { font-family:'Montserrat',sans-serif; font-weight:900; font-size:10px; color:#0a0e14; background:#fff; border-radius:7px; min-width:13px; height:13px; padding:0 3px; display:inline-flex; align-items:center; justify-content:center; margin-left:-3px; }
+  /* ── v362 · 🔥 ON FIRE en el campo de Partido ── */
+  .jf-wrap .of-llama { position:absolute; left:50%; top:-24px; width:62px; height:66px; transform:translateX(-50%); pointer-events:none; z-index:0; }
+  .jf-wrap.of-on .jf-foto, .jf-wrap.of-on .jf-dor, .jf-wrap.of-on .jf-nom { position:relative; z-index:1; }
+  .of-llama i { position:absolute; bottom:0; left:50%; border-radius:50% 50% 45% 45% / 60% 60% 40% 40%; transform-origin:50% 100%; filter:blur(1.5px); mix-blend-mode:screen; }
+  .of-llama i.a { width:54px; height:66px; margin-left:-27px; background:radial-gradient(ellipse at 50% 85%,#ffde59 0%,#ff8a00 40%,rgba(255,60,0,0) 72%); animation:of362Fl .9s ease-in-out infinite alternate; }
+  .of-llama i.b { width:38px; height:58px; margin-left:-24px; background:radial-gradient(ellipse at 50% 85%,#fff3b0 0%,#ff9d00 45%,rgba(255,40,0,0) 75%); animation:of362Fl .7s ease-in-out infinite alternate-reverse; }
+  .of-llama i.c { width:34px; height:52px; margin-left:-8px; background:radial-gradient(ellipse at 50% 85%,#ffe27a 0%,#ff5a00 50%,rgba(255,30,0,0) 75%); animation:of362Fl .8s .2s ease-in-out infinite alternate; }
+  @keyframes of362Fl { 0% { transform:scaleY(.86) skewX(-4deg); } 100% { transform:scaleY(1.08) skewX(5deg); } }
+  .jf-wrap.of-on .jf-foto { border-color:#ffb020; animation:of362Aura 1.1s ease-in-out infinite alternate; }
+  @keyframes of362Aura { from { box-shadow:0 0 0 2px rgba(255,138,0,.55), 0 0 10px 3px rgba(255,110,0,.7); } to { box-shadow:0 0 0 4px rgba(255,170,0,.6), 0 0 20px 8px rgba(255,90,0,.85); } }
+  .jf-wrap.of-on .jf-nom { background:linear-gradient(90deg,#ff4d00,#ffb020); color:#1a0700; }
+  .jf-wrap.of-imp .jf-foto { border-color:#7dd3fc; animation-name:of362AuraAz; }
+  @keyframes of362AuraAz { from { box-shadow:0 0 0 2px rgba(56,189,248,.55), 0 0 10px 3px rgba(59,130,246,.7); } to { box-shadow:0 0 0 4px rgba(125,211,252,.6), 0 0 20px 8px rgba(37,99,235,.85); } }
+  .jf-wrap.of-imp .jf-nom { background:linear-gradient(90deg,#2563eb,#7dd3fc); color:#031327; }
+  .jf-wrap.of-imp .of-llama i.a { background:radial-gradient(ellipse at 50% 85%,#e0f2ff 0%,#38bdf8 40%,rgba(30,64,255,0) 72%); }
+  .jf-wrap.of-imp .of-llama i.b { background:radial-gradient(ellipse at 50% 85%,#ffffff 0%,#60a5fa 45%,rgba(30,64,255,0) 75%); }
+  .jf-wrap.of-imp .of-llama i.c { background:radial-gradient(ellipse at 50% 85%,#dbeafe 0%,#3b82f6 50%,rgba(30,64,255,0) 75%); }
+  .of-bdg { position:absolute; right:-11px; top:13px; font-size:13px; line-height:1; filter:drop-shadow(0 1px 2px #000); animation:of362Late 1s ease-in-out infinite; }
+  @keyframes of362Late { 50% { transform:scale(1.2); } }
+  .of-chispa { position:absolute; width:4px; height:4px; border-radius:50%; background:#ffcc33; box-shadow:0 0 6px #ff8a00; pointer-events:none; z-index:2; animation:of362Sube 1.4s ease-out forwards; }
+  .jf-wrap.of-imp .of-chispa { background:#bae6fd; box-shadow:0 0 6px #38bdf8; }
+  @keyframes of362Sube { 0% { opacity:1; transform:translate(0,0) scale(1); } 100% { opacity:0; transform:translate(var(--dx),-46px) scale(.3); } }
+  .of-humo { position:absolute; left:50%; top:-6px; font-size:18px; pointer-events:none; z-index:3; animation:of362Humo 1.8s ease-out forwards; }
+  @keyframes of362Humo { 0% { opacity:0; transform:translate(-50%,0) scale(.6); } 20% { opacity:.9; } 100% { opacity:0; transform:translate(-50%,-34px) scale(1.4); } }
+  .of-rot { position:absolute; left:50%; top:42%; transform:translate(-50%,-50%) translateZ(70px) scale(.4); opacity:0; z-index:40; padding:8px 14px; border-radius:12px; pointer-events:none;
+    background:linear-gradient(90deg,#7a1500,#ff4d00 45%,#ffb020); color:#fff; font-family:'Montserrat',sans-serif; font-weight:900; font-size:13px; white-space:nowrap;
+    box-shadow:0 6px 24px rgba(255,90,0,.55); transition:transform .45s cubic-bezier(.2,1.4,.4,1), opacity .3s; text-align:center; }
+  .of-rot small { display:block; font-family:'Inter',sans-serif; font-weight:600; font-size:10px; opacity:.92; }
+  .of-rot.on { transform:translate(-50%,-50%) translateZ(70px) scale(1); opacity:1; }
+  .of-rot.az { background:linear-gradient(90deg,#0b1d5c,#2563eb 45%,#7dd3fc); box-shadow:0 6px 24px rgba(56,189,248,.5); }
+  /* Modo TV */
+  .tv-jug.of-on .c { border-color:#ffb020 !important; box-shadow:0 0 0 3px rgba(255,138,0,.45), 0 0 22px 6px rgba(255,110,0,.75); }
+  .tv-jug.of-imp .c { border-color:#7dd3fc !important; box-shadow:0 0 0 3px rgba(56,189,248,.45), 0 0 22px 6px rgba(56,130,255,.75); }
+  .tv-jug .of-tvb { position:absolute; right:-14px; top:-12px; font-size:20px; line-height:1; animation:of362Late 1s ease-in-out infinite; }
+  .tv-jug.of-on .n { background:linear-gradient(90deg,#ff4d00,#ffb020); color:#1a0700; }
+  .tv-jug.of-imp .n { background:linear-gradient(90deg,#2563eb,#7dd3fc); color:#031327; }
+  .tv3-aviso.of362 { border-left-color:#ff8a00; background:linear-gradient(90deg,rgba(122,21,0,.96),rgba(30,12,4,.96)); }
+  .tv3-aviso.of362 .k b { color:#ffb020; }
+  .tv3-aviso.of362.az { border-left-color:#38bdf8; background:linear-gradient(90deg,rgba(11,29,92,.96),rgba(4,10,30,.96)); }
+  .tv3-aviso.of362.az .k b { color:#7dd3fc; }
+  /* Tras el partido y temporada */
+  .of-fila { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.06); }
+  .of-fila:last-child { border-bottom:none; }
+  .of-f { width:36px; height:36px; border-radius:50%; background:rgb(180,20,56); border:2px solid #ffb020; display:flex; align-items:center; justify-content:center; font-family:'Montserrat',sans-serif; font-weight:900; font-size:13px; color:#fff; position:relative; flex:none; }
+  .of-f img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+  .of-f::after { content:'🔥'; position:absolute; right:-8px; top:-8px; font-size:13px; }
+  .of-f.az { border-color:#7dd3fc; } .of-f.az::after { content:'☄️'; }
+  .of-t { flex:1; min-width:0; font-size:12px; color:#e2e8f0; }
+  .of-t b { font-size:13px; } .of-t span { display:block; color:#94a3b8; font-size:11px; }
+  .of-barra { position:relative; height:8px; background:rgba(255,255,255,.07); border-radius:5px; margin-top:5px; overflow:hidden; }
+  .of-barra i { position:absolute; top:0; bottom:0; border-radius:5px; background:linear-gradient(90deg,#ff4d00,#ffb020); }
+  .of-barra i.az { background:linear-gradient(90deg,#ff4d00,#ffb020 50%,#38bdf8); }
+  .of-dur { font-family:'Montserrat',sans-serif; font-weight:900; font-size:15px; color:#ffb020; white-space:nowrap; }
+  .of-kpi { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .of-kpi div { background:rgba(255,255,255,.06); border-radius:10px; padding:8px 4px; text-align:center; }
+  .of-kpi b { display:block; font-family:'Montserrat',sans-serif; font-weight:900; font-size:18px; color:#ffb020; }
+  .of-kpi span { font-size:10px; color:#94a3b8; }
+  @media (prefers-reduced-motion: reduce) { .of-llama i, .of-bdg, .tv-jug .of-tvb, .jf-wrap.of-on .jf-foto { animation:none; } }
   /* Historial de partidos en tarjetas */
   .hp-res { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-bottom:6px; }
   .hp-res div { text-align:center; border-radius:10px; padding:7px 4px; background:rgba(255,255,255,.07); }
@@ -1511,8 +1569,8 @@
         <button type="button" class="subtab-btn vs-solo" onclick="showSub(event,'subGoleadores')">⚽ Goleadores</button>
       </div>
       <button type="button" class="tmp-mas" id="tmpMasBtn" onclick="toggleMasTemp()" aria-expanded="false" aria-controls="tmpMasPanel">
-        <span>📊 Más análisis</span><span class="txt" id="tmpMasTxt">20 apartados en 3 bloques ▾</span>
-        <span class="tmp-mas-pv" aria-hidden="true"><i>🎯 Mapa de goles</i><i>🏅 Once ideal</i><i>🔗 Química</i><i>🔥 Rachas</i><i>+16</i></span>
+        <span>📊 Más análisis</span><span class="txt" id="tmpMasTxt">21 apartados en 3 bloques ▾</span>
+        <span class="tmp-mas-pv" aria-hidden="true"><i>🎯 Mapa de goles</i><i>🏅 Once ideal</i><i>🔗 Química</i><i>🔥 Rachas</i><i>+17</i></span>
       </button>
       <div class="tmp-sec" id="tmpMasPanel"><!-- v276 · galería: cada apartado con su adelanto -->
         <div class="tmp-blq"><b>⚽ Goles</b><span>Dónde, cómo y cuándo marcamos</span></div>
@@ -1526,6 +1584,7 @@
         <button type="button" class="subtab-btn ma-tile" data-nom="🔗 Sinergias" onclick="showSub(event,'subSinergias')"><span class="e" aria-hidden="true">🔗</span><b>Sinergias</b><small data-pv="sin"></small></button>
         <button type="button" class="subtab-btn ma-tile" data-nom="🔄 Banquillo" onclick="showSub(event,'subBanquillo')"><span class="e" aria-hidden="true">🔄</span><b>Banquillo</b><small data-pv="banq"></small></button>
         <button type="button" class="subtab-btn ma-tile" data-nom="⚡ Prime" onclick="showSub(event,'subPrime')"><span class="e" aria-hidden="true">⚡</span><b>Prime</b><small data-pv="prime"></small></button>
+        <button type="button" class="subtab-btn ma-tile" data-nom="🔥 On fire" onclick="showSub(event,'subOnFire')"><span class="e" aria-hidden="true">🔥</span><b>On fire</b><small data-pv="fire"></small></button>
         <button type="button" class="subtab-btn ma-tile" data-nom="🗓️ Mapa de calor" onclick="showSub(event,'subMapaCalor')"><span class="e" aria-hidden="true">🗓️</span><b>Mapa de calor</b><small data-pv="calor"></small></button>
         <button type="button" class="subtab-btn ma-tile" data-nom="🏟️ Grandes" onclick="showSub(event,'subGrandes')"><span class="e" aria-hidden="true">🏟️</span><b>Grandes</b><small data-pv="grandes"></small></button>
         <button type="button" class="subtab-btn ma-tile" data-nom="🔄 Los comodines" onclick="showSub(event,'subComodines')"><span class="e" aria-hidden="true">🔄</span><b>Los comodines</b><small data-pv="comod"></small></button>
@@ -1692,6 +1751,12 @@
         <div class="card">
           <div class="card-title">⚡ El prime de cada uno</div>
           <div id="primeLista"><div class="loader">Cargando...</div></div>
+        </div>
+      </div>
+      <div id="subOnFire" class="sub-panel"><!-- v362 -->
+        <div class="card">
+          <div class="card-title">🔥 On fire: quién se enciende</div>
+          <div id="onFireLista"><div class="loader">Cargando...</div></div>
         </div>
       </div>
       <div id="subMapaCalor" class="sub-panel">
@@ -2574,6 +2639,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v362 (visor + app v292) · 🔥 On fire: 3 acciones buenas en 10' encienden al niño (llama en el campo de Partido y en el Modo TV, con rótulo); 5 en 15' = ☄️ imparable (llama azul); se enfría a los 8' sin acciones buenas o al salir. Tras el partido, «🔥 On fire» en Último partido y en cada partido; en la temporada, Más análisis → Jugadores → 🔥 On fire, la ficha del niño (Estilo) y Mi hijo. Del 17 oct a la app v292, aproximado (≈) con el registro minuto a minuto.
   // v361 (visor, sin cambios en la app) · 🎉 Otras fechas: fin de año (31 dic – 1 ene: fuegos y «¡Feliz 2027!» en la entrada), Carnaval (de viernes a martes: confeti en la cabecera), última jornada (7 días: confeti y «Gracias por esta temporada» en la entrada) y campeones (7 días desde el partido que lo decide: todo el visor en dorado, confeti dorado y «¡CAMPEONES!»). Se prueban con ?fiesta=anio|carnaval|ultima|campeon.
   // v360 (visor, sin cambios en la app) · 🎄 Navidad del 14 de diciembre al 6 de enero (se prueba con ?navidad=1): entrada con nieve, «Feliz Navidad» y escudo con gorrito; luces bajo la cabecera fina y gorrito en su escudo; gorrito en la foto de «Mi hijo»; nieve y acebo en la tarjeta de arriba de Temporada. ⏳ Parón: con el próximo partido a 10 días o más, el cartel es «Vuelve la liga en N días» con la clasificación y el último partido (en Navidad, con guirnalda, luces y el trineo de Papá Noel, img/trineo.webp). 💥 Choque de escudos en el cartel de Día de partido la primera vez que se abre ese día.
   // v359 (visor) · Visor sencillo: Temporada se abre en 📋 Clasificación (no en Partidos) y la franja dice «Visor sencillo · solo los datos básicos».
@@ -3659,6 +3725,254 @@
   function fotoNinoV(id) {
     try { const f = id != null ? fotosJugadores[id] : null; return f && f.foto ? f.foto : null; } catch (e) { return null; }
   }
+  // ── v362 · 🔥 ON FIRE ───────────────────────────────────────────────────────────────────────────────
+  // Un niño se pone ON FIRE con 3 acciones buenas en 10 minutos; si sigue encendido y llega a 5 en 15, ☄️ IMPARABLE
+  // (la llama se vuelve azul). Se enfría tras 8' sin ninguna acción buena o al dejar el campo (cambio o roja).
+  // Acciones buenas: gol, asistencia, pase clave, pase al área, regate, tiro a puerta, acción defensiva (y clave) y parada.
+  // Los fallos no cuentan ni apagan la llama. Es solo para divertirse: no toca el impacto ni el MVP.
+  // Desde la app v292 cada partido trae la lista exacta (fuego: { j:{id:'7g,9r'}, s:{id:minuto en que salió} }).
+  // Del 17 oct a la v292 se aproxima con el registro minuto a minuto: cada minuto en que sus acciones suman puntos
+  // cuenta como una acción buena (dos en el mismo minuto cuentan como una), y se marca con ≈.
+  const OF_N1 = 3, OF_V1 = 10, OF_N2 = 5, OF_V2 = 15, OF_ENF = 8;
+  const OF_TXT = { g: 'gol', a: 'asistencia', pc: 'pase clave', pa: 'pase al área', r: 'regate', t: 'tiro a puerta', d: 'acción defensiva', dc: 'acción defensiva clave', p: 'parada' };
+  function ofMinutos(str) { return String(str || '').split(',').map(x => parseInt(x, 10)).filter(n => n >= 0).sort((a, b) => a - b); }
+  // Tramos encendidos de un niño. mins: minutos de sus acciones buenas (repetidos si hizo varias en el mismo minuto);
+  // hasta: minuto actual o final; sale: minuto en que dejó el campo (null si no salió).
+  function ofTramos(mins, hasta, sale) {
+    const tr = [];
+    if (!mins.length) return tr;
+    const fin = sale != null ? Math.min(hasta, sale) : hasta;
+    let nivel = 0, ult = -99, corte = -99, cur = null;
+    const cuenta = (t, v) => mins.filter(m => m > Math.max(t - v, corte) && m <= t).length;
+    for (let t = mins[0]; t <= fin; t++) {
+      if (mins.includes(t)) ult = t;
+      if (!nivel && cuenta(t, OF_V1) >= OF_N1) { nivel = 1; cur = { de: t, az: false }; }
+      if (nivel === 1 && cuenta(t, OF_V2) >= OF_N2) { nivel = 2; cur.az = true; cur.azDe = t; }
+      if (nivel && t - ult >= OF_ENF) {
+        cur.a = t; cur.n = mins.filter(m => m > Math.max(cur.de - OF_V1, corte) && m <= t).length; tr.push(cur);
+        cur = null; nivel = 0; corte = ult; // lo que ya le encendió no vuelve a contar
+      }
+    }
+    if (cur) {
+      cur.a = fin; cur.n = mins.filter(m => m > Math.max(cur.de - OF_V1, corte) && m <= fin).length;
+      cur.vivo = !(sale != null && sale <= hasta); cur.sale = sale != null && sale <= hasta; tr.push(cur);
+    }
+    return tr;
+  }
+  // De la lista exacta (directo o partido guardado desde la app v292): { id: [tramos] }
+  function ofDeFuego(F, hasta) {
+    const out = {};
+    if (!F || !F.j) return out;
+    Object.entries(F.j).forEach(([id, s]) => {
+      const sale = F.s && F.s[id] != null ? Number(F.s[id]) : null;
+      const T = ofTramos(ofMinutos(s), hasta, sale);
+      if (T.length) out[String(id)] = T;
+    });
+    return out;
+  }
+  function ofDur(p) { const m = /^(\d+):/.exec(String((p && p.duracion) || '')); return m ? Math.max(1, parseInt(m[1], 10)) : 70; }
+  // Un partido guardado: { aprox, porId:{ id:[tramos] }, dur } o null si no hay datos para calcularlo
+  const ofCache = new WeakMap();
+  function ofPartido(p) {
+    if (!p || typeof p !== 'object') return null;
+    if (ofCache.has(p)) return ofCache.get(p);
+    let r = null;
+    try {
+      const F = p.fuego;
+      if (F && Number(F.v) === 1 && F.j) {
+        let maxM = 0; Object.values(F.j).forEach(s => ofMinutos(s).forEach(m => { if (m > maxM) maxM = m; }));
+        const dur = Math.max(ofDur(p), maxM);
+        r = { aprox: false, dur, porId: ofDeFuego(F, dur) };
+      } else if (p.minutos && Number(p.minutos.v) === 1 && p.minutos.j) {
+        const M = p.minutos, ini = Number(M.ini) || 0, porId = {};
+        let dur = ofDur(p);
+        Object.values(M.j).forEach(x => { const n = String((x && x.c) || '').split(',').length - 1; if (n > dur) dur = n; });
+        Object.entries(M.j).forEach(([id, x]) => {
+          if (!x) return;
+          const mins = [];
+          String(x.a || '').split(',').forEach((v, k) => { if (k >= ini && (Number(v) || 0) > 0.001) mins.push(k); });
+          let last = -1; String(x.c || '').split(',').forEach((v, k) => { if ((Number(v) || 0) > 0) last = k; });
+          const sale = last >= 0 && last + 1 < dur - 1 ? last + 1 : null; // dejó el campo antes del final
+          const T = ofTramos(mins, dur, sale);
+          if (T.length) porId[String(id)] = T;
+        });
+        r = { aprox: true, dur, porId };
+      }
+    } catch (e) { console.error('On fire (partido):', e); r = null; }
+    ofCache.set(p, r);
+    return r;
+  }
+  // La temporada: por niño veces, veces ☄️, minutos on fire, el más largo; y la lista de todos ordenada por duración
+  let ofTempCache = { t: null, n: -1, R: null };
+  function ofTemporada(t) {
+    const ps = (t && t.partidos) || [];
+    if (ofTempCache.t === t && ofTempCache.n === ps.length && ofTempCache.R) return ofTempCache.R;
+    const porId = {}, todos = []; let conDatos = 0, aproxP = 0;
+    ps.forEach((p, i) => {
+      const R = ofPartido(p); if (!R) return;
+      conDatos++; if (R.aprox) aproxP++;
+      Object.entries(R.porId).forEach(([id, T]) => T.forEach(x => {
+        const d = Math.max(1, x.a - x.de);
+        const o = porId[id] || (porId[id] = { veces: 0, az: 0, mins: 0, max: 0, maxI: -1, aprox: 0 });
+        o.veces++; o.mins += d; if (x.az) o.az++; if (R.aprox) o.aprox++;
+        if (d > o.max) { o.max = d; o.maxI = i; }
+        todos.push({ id, i, d, x, aprox: R.aprox });
+      }));
+    });
+    todos.sort((a, b) => b.d - a.d || b.x.n - a.x.n);
+    const R = { porId, todos, conDatos, aproxP };
+    ofTempCache = { t, n: ps.length, R };
+    return R;
+  }
+  // ── En directo ──
+  let ofEst = { cod: null, st: {} }, ofRotT = null;
+  function ofEstadoDe(m) {
+    const st = {};
+    if (!m || !m.fuego || !m.fuego.j) return st;
+    const hasta = Number(m.minuto) || 0, enCampo = new Set((m.onFieldIds || []).map(String));
+    Object.entries(ofDeFuego(m.fuego, hasta)).forEach(([id, T]) => {
+      const u = T[T.length - 1];
+      if (u && u.vivo && enCampo.has(String(id))) st[id] = { nivel: u.az ? 2 : 1, de: u.de, n: u.n };
+    });
+    return st;
+  }
+  // Se llama con cada actualización del partido: guarda quién está on fire y avisa de los que se encienden o se enfrían
+  function ofActualizar(m) {
+    const enJuego = !!m && !m.matchFinished && !(m.previa === true && !m.matchRunning);
+    const st = enJuego ? ofEstadoDe(m) : {};
+    const cod = codigoPartidoActual, primera = ofEst.cod !== cod, prev = ofEst.st || {};
+    ofEst = { cod, st };
+    if (primera || !enJuego) return; // al abrir el visor con el partido empezado no salen rótulos de lo que ya pasó
+    const jug = m.jugadores || {};
+    Object.keys(st).forEach(id => {
+      const a = prev[id] ? prev[id].nivel : 0, b = st[id].nivel;
+      if (b > a) ofAviso(id, b, jug[id], st[id], m);
+    });
+    const apagados = Object.keys(prev).filter(id => !st[id]);
+    if (apagados.length) setTimeout(() => apagados.forEach(ofHumo), 40);
+  }
+  function ofAviso(id, nivel, p, s, m) {
+    const nom = String((p && p.name) || '').split(' ')[0] || 'Un niño';
+    const tit = nivel === 2 ? `☄️ ¡${nom} es imparable!` : `🔥 ¡${nom} está on fire!`;
+    const sub = nivel === 2 ? `${OF_N2} acciones buenas en menos de ${OF_V2}'` : `${OF_N1} acciones buenas en menos de ${OF_V1}'`;
+    try {
+      const cont = document.getElementById('campoContainer');
+      if (cont) {
+        let el = cont.querySelector('.of-rot');
+        if (!el) { el = document.createElement('div'); el.className = 'of-rot'; cont.appendChild(el); }
+        el.innerHTML = `${escHtml(tit)}<small>${escHtml(sub)}</small>`;
+        el.classList.toggle('az', nivel === 2);
+        requestAnimationFrame(() => el.classList.add('on'));
+        clearTimeout(ofRotT); ofRotT = setTimeout(() => el.classList.remove('on'), 3500);
+      }
+    } catch (e) { console.error('On fire (rótulo):', e); }
+    try { tvEncolar({ tipo: 'accion', k: 'onfire', of: true, az: nivel === 2, ic: nivel === 2 ? '☄️' : '🔥', eq: 'h', min: Number(m.minuto) || 0, quien: 'HERGAR', titulo: tit.replace(/^\S+\s/, ''), sub, frase: false }); } catch (e) {}
+  }
+  function ofHumo(id) {
+    try {
+      const w = document.querySelector(`#campoContainer .jf-wrap[data-id="${CSS.escape(String(id))}"]`); if (!w) return;
+      const h = document.createElement('span'); h.className = 'of-humo'; h.textContent = '💨'; w.appendChild(h); setTimeout(() => h.remove(), 1900);
+    } catch (e) {}
+  }
+  const OF_LLAMA = '<div class="of-llama" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div>';
+  // chispas que suben de los que están on fire (solo con el visor en pantalla)
+  let OF_RM = false; try { OF_RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  if (!OF_RM) setInterval(() => {
+    if (document.hidden) return;
+    document.querySelectorAll('#campoContainer .jf-wrap.of-on').forEach(w => {
+      const c = document.createElement('span'); c.className = 'of-chispa';
+      c.style.left = (22 + Math.random() * 20) + 'px'; c.style.top = (4 + Math.random() * 10) + 'px'; c.style.setProperty('--dx', (Math.random() * 24 - 12) + 'px');
+      w.appendChild(c); setTimeout(() => c.remove(), 1450);
+    });
+  }, 280);
+  // ── Tras el partido: «🔥 On fire» con una fila por cada vez que alguien se encendió ──
+  function ofFilasHTML(porId, dur, nombreDe) {
+    const filas = [];
+    Object.entries(porId || {}).forEach(([id, T]) => T.forEach(x => filas.push({ id, x, d: Math.max(1, x.a - x.de) })));
+    if (!filas.length) return '';
+    filas.sort((a, b) => b.d - a.d || a.x.de - b.x.de);
+    return filas.map(f => {
+      const nd = nombreDe(f.id); if (!nd) return '';
+      let foto = ''; try { foto = fotoNinoV(f.id); } catch (e) {}
+      const hasta = f.x.vivo ? `${f.x.a}' (sigue)` : f.x.sale ? `${f.x.a}' (salió del campo)` : `${f.x.a}'`;
+      return `<div class="of-fila"><div class="of-f${f.x.az ? ' az' : ''}">${foto ? `<img src="${foto}" alt="">` : escHtml(nd.dorsal ?? '')}</div>
+        <div class="of-t"><b>${escHtml(nd.nom)}</b>${f.x.az ? ' <span style="display:inline; color:#7dd3fc; font-weight:700;">· llegó a ☄️ imparable</span>' : ''}
+          <span>Del ${f.x.de}' al ${hasta} · ${f.x.n} ${f.x.n === 1 ? 'acción buena' : 'acciones buenas'}</span>
+          <div class="of-barra"><i class="${f.x.az ? 'az' : ''}" style="left:${Math.min(98, f.x.de / dur * 100)}%; width:${Math.max(2, Math.min(100 - f.x.de / dur * 100, f.d / dur * 100))}%;"></i></div></div>
+        <div class="of-dur">${f.d}'</div></div>`;
+    }).join('');
+  }
+  function ofNombreTemp(t) {
+    const js = (t && t.jugadores) || {};
+    return (id) => { const j = js[id] || Object.values(js).find(x => x && String(x.id) === String(id)); return j ? { nom: String(j.name || '').split(' ')[0], dorsal: j.dorsal } : null; };
+  }
+  const OF_NOTA_APROX = '≈ Partido anterior a la app v292: calculado con el registro minuto a minuto, así que es aproximado (dos acciones en el mismo minuto cuentan como una).';
+  // Ficha de cada partido (Temporada → Partidos): plegado como «Actuación de cada jugador»
+  function ofPartidoHTML(t, p) {
+    const R = ofPartido(p); if (!R) return '';
+    const filas = ofFilasHTML(R.porId, R.dur, ofNombreTemp(t));
+    const n = Object.values(R.porId).reduce((s, T) => s + T.length, 0);
+    return `<details style="margin-top:6px; padding-top:6px; border-top:1px solid rgba(255,255,255,0.06);">
+      <summary style="color:#ffb020; font-size:11px; font-weight:800; cursor:pointer;">🔥 On fire (${n})${R.aprox ? ' ≈' : ''}</summary>
+      ${filas || `<div style="font-size:12px; color:#94a3b8; margin:6px 0;">Nadie se puso on fire en este partido (${OF_N1} acciones buenas en ${OF_V1}').</div>`}
+      <div style="font-size:10.5px; color:#64748b; line-height:1.45; margin-top:4px;">La barra es el partido entero; el trozo de color, cuándo estuvo on fire.${R.aprox ? ' ' + OF_NOTA_APROX : ''}</div>
+    </details>`;
+  }
+  // Último partido: con el partido guardado en la temporada si ya está; si no, con lo que manda la app en directo
+  function ofUltimoHTML(m, rsP) {
+    let R = rsP ? ofPartido(rsP) : null, nombreDe;
+    if (R) nombreDe = ofNombreTemp(ultimaTemporada);
+    else if (m && m.fuego && m.fuego.j) {
+      const dur = Math.max(70, Number(m.minuto) || 0);
+      R = { aprox: false, dur, porId: ofDeFuego(m.fuego, dur) };
+      Object.values(R.porId).forEach(T => T.forEach(x => { x.vivo = false; }));
+      const jug = m.jugadores || {};
+      nombreDe = (id) => { const p = jug[id]; return p ? { nom: String(p.name || '').split(' ')[0], dorsal: p.dorsal } : null; };
+    }
+    if (!R) return '';
+    const filas = ofFilasHTML(R.porId, R.dur, nombreDe);
+    if (!filas) return '';
+    return `<div style="font-size:11px; font-weight:800; color:#ffb020; letter-spacing:.4px; margin:14px 0 2px;">🔥 ON FIRE${R.aprox ? ' ≈' : ''}</div>${filas}`;
+  }
+  // Más análisis → Jugadores → 🔥 On fire
+  function ofEquipoHTML(t) {
+    const R = ofTemporada(t), nd = ofNombreTemp(t), ps = (t && t.partidos) || [];
+    if (!R.conDatos) return `<div style="font-size:12px; color:#94a3b8; line-height:1.45;">Sale de los partidos apuntados en directo desde el 17 de octubre. Aún no hay datos.</div>`;
+    const ids = Object.keys(R.porId).filter(id => nd(id)).sort((a, b) => R.porId[b].veces - R.porId[a].veces || R.porId[b].mins - R.porId[a].mins);
+    if (!ids.length) return `<div style="font-size:12px; color:#94a3b8; line-height:1.45;">Nadie se ha puesto on fire todavía (${OF_N1} acciones buenas en ${OF_V1}').</div>`;
+    const th = (x, al) => `<th style="font:800 9.5px Montserrat,sans-serif; color:#94a3b8; text-align:${al || 'right'}; padding:6px 4px; border-bottom:1px solid rgba(255,255,255,.12);">${x}</th>`;
+    const td = (x, al, st) => `<td style="padding:8px 4px; border-bottom:1px solid rgba(255,255,255,.08); text-align:${al || 'right'}; font-size:12px; ${st || ''}">${x}</td>`;
+    const filas = ids.map(id => { const o = R.porId[id], n = nd(id);
+      return `<tr role="button" tabindex="0" onclick="v206AbrirEstilo('${escHtml(id)}')" style="cursor:pointer;">${td(`<b style="color:#ff5c7a; font-family:Montserrat,sans-serif;">${escHtml(n.dorsal ?? '')}</b> ${escHtml(n.nom)}`, 'left', 'font-weight:700; color:#e2e8f0;')}
+        ${td(`<b style="color:#ffb020; font-family:Montserrat,sans-serif;">${o.veces}</b>`)}${td(o.az ? '☄️ ' + o.az : '—', 'right', 'color:#7dd3fc;')}${td(o.mins + "'", 'right', 'color:#cbd5e1;')}${td(o.max + "'", 'right', 'color:#cbd5e1;')}</tr>`; }).join('');
+    const top = R.todos.filter(x => nd(x.id)).slice(0, 5).map((x, k) => { const p = ps[x.i] || {}, n = nd(x.id);
+      return `<div style="display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid rgba(255,255,255,.06); font-size:12px;"><span style="width:18px;">${['🥇', '🥈', '🥉', '4.', '5.'][k]}</span>
+        <span style="flex:1; min-width:0; color:#e2e8f0;"><b>${escHtml(n.nom)}</b> <span style="color:#94a3b8;">vs ${escHtml(p.rival || '')} · del ${x.x.de}' al ${x.x.a}'${x.x.az ? ' · ☄️' : ''}${x.aprox ? ' ≈' : ''}</span></span>
+        <b style="font-family:Montserrat,sans-serif; color:#ffb020;">${x.d}'</b></div>`; }).join('');
+    return `<div style="font-size:11.5px; color:#94a3b8; line-height:1.45; margin-bottom:8px;">🔥 On fire: ${OF_N1} acciones buenas en ${OF_V1} minutos. ☄️ Imparable: ${OF_N2} en ${OF_V2}. Se enfría tras ${OF_ENF}' sin acciones buenas o al salir del campo. Solo cuenta lo bueno: no es una nota.</div>
+      <table style="width:100%; border-collapse:collapse;"><thead><tr>${th('NIÑO', 'left')}${th('VECES')}${th('☄️')}${th('MIN.')}${th('MÁS LARGO')}</tr></thead><tbody>${filas}</tbody></table>
+      <div style="font:800 10.5px Montserrat,sans-serif; letter-spacing:.8px; color:#cbd5e1; margin:14px 0 4px;">LOS ON FIRE MÁS LARGOS</div>${top}
+      <div style="font-size:10.5px; color:#64748b; margin-top:8px; line-height:1.45;">${R.conDatos} ${R.conDatos === 1 ? 'partido medido' : 'partidos medidos'} (desde el 17 de octubre).${R.aproxP ? ` ≈ ${R.aproxP === 1 ? '1 partido es aproximado' : R.aproxP + ' partidos son aproximados'}: se jugaron antes de la app v292 y se calculan con el registro minuto a minuto (dos acciones en el mismo minuto cuentan como una).` : ''}</div>`;
+  }
+  // Ficha del niño (pestaña Estilo)
+  function ofJugadorHTML(t, j) {
+    if (!t || !j) return '';
+    const R = ofTemporada(t), o = R.porId[String(j.id)];
+    if (!o || !o.veces) return '';
+    const p = ((t.partidos || [])[o.maxI]) || {};
+    return `<div style="margin-top:12px; background:rgba(255,255,255,.06); border:1px solid rgba(255,138,0,.4); border-radius:16px; padding:13px;">
+      <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:12px; letter-spacing:.5px; color:#ffb020; margin-bottom:8px;">🔥 ON FIRE</div>
+      <div class="of-kpi"><div><b>${o.veces}</b><span>${o.veces === 1 ? 'vez on fire' : 'veces on fire'}</span></div><div><b>${o.max}'</b><span>el más largo</span></div><div><b>${o.az ? '☄️ ' + o.az : o.mins + "'"}</b><span>${o.az ? (o.az === 1 ? 'vez imparable' : 'veces imparable') : 'en total'}</span></div></div>
+      <div style="font-size:11px; color:#94a3b8; line-height:1.45; margin-top:8px;">El más largo, vs ${escHtml(p.rival || '')}. On fire = ${OF_N1} acciones buenas en ${OF_V1} minutos.${o.aprox ? ' ≈ Incluye partidos anteriores a la app v292, calculados de forma aproximada.' : ''}</div></div>`;
+  }
+  // Mi hijo: una línea
+  function ofLineaMiHijoHTML(t, j, col) {
+    if (!t || !j) return '';
+    const o = ofTemporada(t).porId[String(j.id)];
+    if (!o || !o.veces) return '';
+    return `<div role="button" tabindex="0" onclick="v206AbrirEstilo('${escHtml(j.id)}')" style="cursor:pointer; margin-top:10px; background:#0f1520; border:1px solid ${col || '#f5a623'}55; border-radius:10px; padding:9px 11px; font-size:12.5px; line-height:1.45; color:#e2e8f0;">🔥 On fire <b style="color:#ffb020;">${o.veces} ${o.veces === 1 ? 'vez' : 'veces'}</b> esta temporada · el más largo, <b style="color:#ffb020;">${o.max}'</b>${o.az ? ` · ☄️ imparable ${o.az === 1 ? '1 vez' : o.az + ' veces'}` : ''} <span style="color:#94a3b8;">›</span></div>`;
+  }
+
   function pintarCampo(matchData) {
     if (!matchData) return;
     const container = document.getElementById('campoContainer');
@@ -3674,15 +3988,17 @@
       const p = jugadores[id];
       if (!p || !coords[i]) return;
       const wrap = document.createElement('div');
-      wrap.className = 'jf-wrap' + (i === 0 ? ' gk' : '');
+      const of362 = enJuego ? (ofEst.st || {})[String(id)] : null; // v362 · 🔥 on fire
+      wrap.className = 'jf-wrap' + (i === 0 ? ' gk' : '') + (of362 ? ' of-on' + (of362.nivel === 2 ? ' of-imp' : '') : '');
+      wrap.dataset.id = String(id);
       wrap.style.left = coords[i].x + '%';
       wrap.style.top = coords[i].y + '%';
       // v211: foto en dibujo con el dorsal en una chapita; sin foto, el dorsal en rojo. En directo, ⚽ si ha marcado y 🟨/🟥
       const foto = fotoNinoV(id);
       const icGol = enJuego && (p.goles || 0) > 0 ? `<span class="jf-ic">⚽${p.goles > 1 ? '<sub style="font-size:8px;">' + p.goles + '</sub>' : ''}</span>` : '';
       const icTarj = enJuego && p.roja ? '<span class="jf-ic d">🟥</span>' : (enJuego && (p.amarillas || 0) > 0 ? '<span class="jf-ic d">🟨</span>' : '');
-      wrap.innerHTML = `
-        <div class="jf-foto">${foto ? `<img src="${foto}" alt="">` : escHtml(p.dorsal ?? '')}${icGol}${icTarj}</div>
+      wrap.innerHTML = `${of362 ? OF_LLAMA : ''}
+        <div class="jf-foto">${foto ? `<img src="${foto}" alt="">` : escHtml(p.dorsal ?? '')}${icGol}${icTarj}${of362 ? `<span class="of-bdg" aria-label="on fire">${of362.nivel === 2 ? '☄️' : '🔥'}</span>` : ''}</div>
         ${foto ? `<span class="jf-dor">${escHtml(p.dorsal ?? '')}</span>` : ''}
         <div class="jf-nom">${escHtml((p.name || '').split(' ')[0])}</div>`;
       container.appendChild(wrap);
@@ -9455,7 +9771,7 @@
     } catch (e) {}
     document.getElementById('perfilDatosContenido').innerHTML = renderFichaDatosHTML(statsDatos, { v276: true, extra: X });
     try { document.getElementById('perfilEvoContenido').innerHTML = evolucionJugadorHTML(ultimaTemporada, j) + recordsJugadorHTML(ultimaTemporada, j, '#f5a623'); mostrarBotonEvo(true); } catch (e) { console.error('Evolución:', e); mostrarBotonEvo(false); }
-    try { document.getElementById('perfilEstiloContenido').innerHTML = estiloJugadorHTML(ultimaTemporada, j) + (() => { try { return primeJugadorHTML(ultimaTemporada, j); } catch (e) { console.error('Prime:', e); return ''; } })(); mostrarBotonEstilo(true); } catch (e) { console.error('Estilo:', e); mostrarBotonEstilo(false); } // v150
+    try { document.getElementById('perfilEstiloContenido').innerHTML = estiloJugadorHTML(ultimaTemporada, j) + (() => { try { return primeJugadorHTML(ultimaTemporada, j); } catch (e) { console.error('Prime:', e); return ''; } })() + (() => { try { return ofJugadorHTML(ultimaTemporada, j); } catch (e) { console.error('On fire:', e); return ''; } })(); mostrarBotonEstilo(true); } catch (e) { console.error('Estilo:', e); mostrarBotonEstilo(false); } // v150
     try { const tvB = tvBotonesHTML(ultimaTemporada, j, false); if (tvB) cont.insertAdjacentHTML('beforeend', tvB); } catch (e) { console.error('Tu vuelta:', e); } // v246
     mostrarPestanaPerfil('cromo');
     try { v260Hero(j, esPortero); } catch (e) { console.error('Cabecera de la ficha:', e); v260HeroOff(); } // v260
@@ -9795,6 +10111,7 @@
     pintarProximoPartido();
     try { pintarResumenUltimo(matchData); } catch (e) { console.error('Resumen del partido:', e); }
     try { pintarRecordsHoy(matchData); } catch (e) { console.error('Récords personales:', e); } // v150
+    try { ofActualizar(matchData); } catch (e) { console.error('On fire:', e); } // v362
     pintarCampo(matchData);
     pintarBanquilloPrevia(matchData, previa);
     pintarEventos(matchData);
@@ -12088,7 +12405,8 @@
       const tp = Math.max(0, (Number(p.disparosPuerta) || 0) - g); if (tp) b.push('🎯' + (tp > 1 ? tp : ''));
       if (i === 0 && Number(p.paradas) > 0) b.push('🧤' + (p.paradas > 1 ? p.paradas : ''));
       if (p.roja) b.push('🟥'); else if (Number(p.amarillas) > 0) b.push('🟨');
-      return `<div class="tv-jug ${i === 0 ? 'gk' : ''}${hot === String(p.dorsal) ? ' hot' : ''}" style="left:${left}%; top:${top}%;"><div class="c">${escHtml(p.dorsal)}${b.length ? `<div class="tv3-bdgs">${b.slice(0, 3).map(x => `<span>${x}</span>`).join('')}</div>` : ''}</div><div class="n">${escHtml(tvPrimerNombre(p.name))}</div></div>`;
+      const of = (ofEst.st || {})[String(id)]; // v362 · 🔥 on fire
+      return `<div class="tv-jug ${i === 0 ? 'gk' : ''}${hot === String(p.dorsal) ? ' hot' : ''}${of ? ' of-on' + (of.nivel === 2 ? ' of-imp' : '') : ''}" style="left:${left}%; top:${top}%;"><div class="c">${escHtml(p.dorsal)}${of ? `<span class="of-tvb">${of.nivel === 2 ? '☄️' : '🔥'}</span>` : ''}${b.length ? `<div class="tv3-bdgs">${b.slice(0, 3).map(x => `<span>${x}</span>`).join('')}</div>` : ''}</div><div class="n">${escHtml(tvPrimerNombre(p.name))}</div></div>`;
     }).join('');
     let qm = ''; try { qm = tvQmCapa(m, coords, true); } catch (e) { console.error('Química TV:', e); }
     const vista = qm ? tvVista : 'a';
@@ -12261,7 +12579,7 @@
       </div>`;
       dur = 6500;
     } else if (r.tipo === 'accion') { // v321 · disparo, palo, paradón, tarjeta o racha, con su frase
-      cont.innerHTML = `<div class="tv3-velo"></div><div class="tv3-aviso ${r.eq}${r.k === 'racha' ? ' racha' : ''}"><div class="ic">${r.ic}</div>
+      cont.innerHTML = `<div class="tv3-velo"></div><div class="tv3-aviso ${r.eq}${r.k === 'racha' ? ' racha' : ''}${r.of ? ' of362' + (r.az ? ' az' : '') : ''}"><div class="ic">${r.ic}</div>
         <div style="min-width:0;"><div class="k">${escHtml(r.quien)} · <b class="t269">${escHtml(String(r.min))}'</b>${r.frase ? ' · 🎙️' : ''}</div><div class="t">${escHtml(r.titulo)}</div>${r.sub ? `<div class="s">${escHtml(r.sub)}</div>` : ''}</div></div>`;
       dur = 5000;
     } else {
@@ -13240,6 +13558,7 @@
         ${totT > 0 && !vsS() ? `<div class="sub-caption" style="margin-top:-4px;">Acierto de cara a gol: ${Math.round(Math.min(gl, totT) / totT * 100)} % de los disparos acabaron en gol</div>` : ''}
       </div>` : ''}
       ${topHTML}
+      ${vsS() ? '' : (() => { try { return ofUltimoHTML(m, rsP); } catch (e) { console.error('On fire (último partido):', e); return ''; } })()}
       ${ia}
       ${vsS() ? '' : `<button onclick="irAPartidoTemporada()" style="width:100%; margin-top:12px; padding:10px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.07); color:#e2e8f0; font-weight:700; font-size:12px; cursor:pointer;">Ver todas las estadísticas del partido →</button>`}`;
     card.style.display = 'block';
@@ -13634,6 +13953,7 @@
           ${cromoBtn}
           ${vsS() ? (() => { try { return vsEstadPartidoHTML(temporada, p); } catch (e) { return ''; } })() : `${estadisticasPartidoHTML(temporada, p, snCtx, false)}
           ${actuacionPartidoHtml(temporada, p)}
+          ${(() => { try { return ofPartidoHTML(temporada, p); } catch (e) { console.error('On fire:', e); return ''; } })()}
           ${(() => { try { return quimicaPartidoHTML(temporada, p); } catch (e) { console.error('Química:', e); return ''; } })()}
           ${narrPartidoHTML(temporada, p)}
           ${previaPartidoGuardadoHTML(p)}
@@ -14754,7 +15074,7 @@
     btn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
     btn.classList.toggle('sec-activo', secActivo && !abierto);
     const act = panelMas.querySelector('.subtab-btn.active');
-    if (txt) txt.textContent = abierto ? 'ocultar ▴' : (act && act.dataset.nom ? act.dataset.nom.replace(/^\S+\s/, '') + ' · cambiar ▾' : '20 apartados en 3 bloques ▾'); // v282: dice cuál estás viendo
+    if (txt) txt.textContent = abierto ? 'ocultar ▴' : (act && act.dataset.nom ? act.dataset.nom.replace(/^\S+\s/, '') + ' · cambiar ▾' : '21 apartados en 3 bloques ▾'); // v282: dice cuál estás viendo
   }
   // v276 · el adelanto de cada tarjeta de «Más análisis» (una cifra de la temporada o qué vas a ver)
   function maAdelantos() {
@@ -14773,6 +15093,7 @@
       sin: () => 'Parejas y sociedades goleadoras',
       banq: () => 'Qué cambia con los cambios',
       prime: () => 'El tramo en que cada niño rinde más',
+      fire: () => { try { const R = ofTemporada(t); const v = Object.values(R.porId).reduce((a, o) => a + o.veces, 0); return v ? cif(v, v === 1 ? 'vez on fire' : 'veces on fire') : 'Quién se enciende en los partidos'; } catch (e) { return 'Quién se enciende en los partidos'; } },
       calor: () => 'El peso de cada niño, partido a partido',
       grandes: () => 'Quién se crece contra los fuertes',
       comod: () => 'Los que juegan en más puestos',
@@ -15356,6 +15677,7 @@
     },
     subBanquillo: (t) => { try { document.getElementById('banquilloLista').innerHTML = banquilloHTML(t, '#f5a623', 'bqv'); } catch (e) { console.error('Banquillo:', e); } }, // v137
     subCadenas: (t) => { try { document.getElementById('cadenasLista').innerHTML = cadenasEquipoHTML(t); } catch (e) { console.error('Cadenas:', e); } }, // v206
+    subOnFire: (t) => { try { document.getElementById('onFireLista').innerHTML = ofEquipoHTML(t); } catch (e) { console.error('On fire:', e); } }, // v362
     subPrime: (t) => { try { document.getElementById('primeLista').innerHTML = primeEquipoHTML(t); } catch (e) { console.error('Prime:', e); } }, // v206
     subMapaCalor: (t) => { try { document.getElementById('mapaCalorLista').innerHTML = mapaCalorHTML(t); mapaCalorAlFinal(); } catch (e) { console.error('Mapa de calor:', e); } }, // v206 · v208: al final
     subContexto: (t) => { try { document.getElementById('contextoLista').innerHTML = ctxContextoHTML(t); } catch (e) { console.error('Contexto:', e); } }, // v97
@@ -15553,6 +15875,7 @@
           </div>
           ${lineas ? `<div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:10.5px; letter-spacing:1px; color:${col}; margin-top:12px;">${x.portero ? 'SUS NÚMEROS' : 'SUPERPODERES'}</div>${lineas}` : ''}
           ${(() => { try { return primeLineaMiHijoHTML(t, j, col); } catch (e) { return ''; } })()}
+          ${(() => { try { return ofLineaMiHijoHTML(t, j, col); } catch (e) { return ''; } })()}
           ${(() => { try { const P = pegamentoTemporada(t), x = P && P.lista.find(y => String(y.id) === String(j.id)); return x && x.n ? `<div style="margin-top:8px; background:#0f1520; border:1px solid ${col}55; border-radius:10px; padding:9px 11px; font-size:12.5px; line-height:1.4; color:#e2e8f0;">🧩 <b>El pegamento:</b> forma pareja rodada con ${x.n} ${x.n === 1 ? 'compañero' : 'compañeros'} en los últimos partidos</div>` : ''; } catch (e) { return ''; } })()}
           ${(() => { try { const r = b2bTemporada(t)[j.id]; return r && r.n ? `<div style="margin-top:8px; background:#0f1520; border:1px solid ${col}55; border-radius:10px; padding:9px 11px; font-size:12.5px; line-height:1.4; color:#e2e8f0;">📦 <b>Box-to-box:</b> ${r.n} ${r.n === 1 ? 'partido' : 'partidos'} llegando a todo, arriba y abajo${r.nT ? ` · 📦📦 ${r.nT} total` : ''}</div>` : ''; } catch (e) { return ''; } })()}
         </div>`;
@@ -16171,6 +16494,7 @@
       b2b: [b2bExplicacionHTML()],
       banquillo: [banquilloExplicacionHTML()],
       prime: [P(`Cuándo aparece más cada niño: los puntos de sus acciones (lo bueno y lo malo que hace él) en cada tramo, frente a su propia media. Se mira de dos formas: según el tiempo que lleva seguido en el campo y según el minuto del partido.`, `<strong>100 %</strong> es su nivel normal. Un 130 % no quiere decir que haga más que otro, sino cuándo rinde mejor él. No cuenta lo que suma el equipo por los goles, así que las goleadas no influyen.`, `Sale con los partidos apuntados en directo desde el 17 de octubre: con menos de 150' medidos es provisional, y un tramo con menos de 20' no se da. «Partes enteras»: casi siempre juega la parte completa, así que cuenta su minuto del partido. El portero no se calcula.`)],
+      onfire: [P(`Un niño se pone <strong>🔥 on fire</strong> cuando hace ${OF_N1} acciones buenas en ${OF_V1} minutos, y <strong>☄️ imparable</strong> (la llama se vuelve azul) si sigue encendido y llega a ${OF_N2} en ${OF_V2} minutos. Se enfría tras ${OF_ENF} minutos sin ninguna acción buena o al salir del campo.`, `Cuentan como buenas: gol, asistencia, pase clave, pase al área, regate, tiro a puerta (o al palo), acción defensiva (y la clave) y parada. Los tiros sin peligro y los fallos no cuentan, y un fallo no apaga la llama. Es solo para divertirse: no cambia el impacto ni el MVP.`, `En directo se ve la llama en el campo de Partido y en el Modo TV. Los partidos jugados antes de la app v292 (desde el 17 de octubre) se calculan con el registro minuto a minuto y salen con ≈: cada minuto en que sus acciones suman puntos cuenta como una acción buena, así que si hizo dos en el mismo minuto cuenta solo una.`)],
       calor: [P(`Cada casilla es el <strong>peso en el equipo</strong> de un niño en un partido: frente a sus compañeros de ese mismo partido, así que una goleada no lo pinta todo de verde. Verde, por encima; rojo, por debajo.`, `Regularidad (desde 3 partidos), por el color de sus casillas: 🎯 regular, al menos 2 de cada 3 partidos del mismo color; 🎢 irregular, alterna verdes y rojas (al menos 1 de cada 4 de cada); 〰️ normal, el resto. Tocando una casilla se abre su ficha de ese partido.`)],
       grandes: [P(`Los partidos grandes son contra los <strong>4 rivales con más puntos Elo</strong> el día del partido. Se compara el peso en el equipo de cada niño en esos partidos con el del resto, así que las goleadas no influyen.`, `Solo salen quienes rinden más en los grandes, con un mínimo de 70' en partidos grandes y 70' en el resto. Con menos de 4 partidos grandes es un dato provisional.`)],
       comodines: [P(`Los más polivalentes. Un puesto o una línea cuenta con <strong>35' o más</strong> jugados ahí en la temporada. Polivalente: 3 puestos en 2 líneas, o 3 líneas.`, `Primero va quien toca más líneas (portería, defensa, medio y ataque) y después quien juega en más puestos. Los partidos antiguos sin puesto exacto solo cuentan para las líneas.`)],
@@ -16216,6 +16540,7 @@
     { id: 'b2b', b: 'jug', t: '📦 Box-to-box', kw: 'box to box llega a todo ataque defensa' },
     { id: 'banquillo', b: 'jug', t: '🔄 Efecto del banquillo', kw: 'banquillo cambios suplentes titular suplente' },
     { id: 'prime', b: 'jug', t: '⚡ Prime', kw: 'prime tramo cuando rinde cansancio' },
+    { id: 'onfire', b: 'jug', t: '🔥 On fire', kw: 'on fire llama fuego imparable encendido racha directo' },
     { id: 'calor', b: 'jug', t: '🗓️ Mapa de calor', kw: 'mapa calor regularidad regular irregular casillas' },
     { id: 'grandes', b: 'jug', t: '🏟️ Se crecen en los grandes', kw: 'grandes partidos grandes se crece' },
     { id: 'comodines', b: 'jug', t: '🔄 Los comodines', kw: 'comodines polivalente polivalentes puestos lineas' },

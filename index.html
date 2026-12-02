@@ -2626,6 +2626,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v376 (visor, sin cambios en la app) · ⭐ Mi hijo: tarjeta «🔥 Sus rachas» debajo de su último partido (compacta: «A punto de…» si lo hay y chips; «Ver el detalle» despliega las cajitas y sus mejores rachas).
   // v375 (visor, sin cambios en la app) · Comparativa: por defecto, los dos jugadores de campo con más minutos (el portero no tiene hexágono).
   // v374 (visor, sin cambios en la app) · 🏅 Once ideal: la formación marca los huecos del campo y cada niño va al hueco más cercano a su puesto real (dibujo equilibrado y sin montarse).
   // v373 (visor, sin cambios en la app) · 🏅 Once ideal: cada niño en su puesto exacto (el que más ha jugado dentro de su línea en ese periodo) y solo «Temporada» y «Últimos 5 partidos».
@@ -15177,6 +15178,40 @@
   }
   const raJ = (i) => i >= 0 ? 'J' + (i + 1) : '';
   // «🔔 A punto de…» (Rachas y tarjeta del próximo partido)
+  // v376 · 🔥 Sus rachas, en «Mi hijo»
+  function mhRachasHTML(t, j) {
+    const R = rachasCalc(t), id = String(j.id), nom = escHtml(String(j.name || '').split(' ')[0]);
+    const de = k => (R.ninos[k] || []).find(x => String(x.j.id) === id);
+    const tipos = RA_NI.filter(d => d.k !== 'sp');
+    const vivos = tipos.filter(d => d.tab).map(d => ({ d, x: de(d.k) })).filter(o => o.x && o.x.act >= 1);
+    const mejores = tipos.map(d => ({ d, x: de(d.k) })).filter(o => o.x && o.x.max >= 2);
+    if (!vivos.length && !mejores.length) return '';
+    // a punto de (solo suyo; la titularidad no entra)
+    let ap = '';
+    for (const d of tipos.filter(d2 => d2.si)) {
+      const x = de(d.k), rec = R.recNi[d.k]; if (!x || x.act < 2) continue;
+      if (rec && x.act === rec.max) { ap = `Lleva ${x.act} ${d.u[1]}. Si ${d.si} en el próximo partido, ${String(rec.j.id) === id ? 'amplía su' : 'bate el'} récord de la temporada.`; break; }
+      if (rec && x.act === rec.max - 1) { ap = `Lleva ${x.act} ${d.u[1]}. Si ${d.si} en el próximo partido, iguala el récord de la temporada (${rec.max}).`; break; }
+      if (x.act >= 3 && x.act === x.max) { ap = `Lleva ${x.act} ${d.u[1]}. Uno más y bate su récord.`; break; }
+    }
+    const esRec = (d, x) => { const r = R.recNi[d.k]; return r && x.act >= 2 && x.act === r.max; };
+    const chips = vivos.map(({ d, x }) => `<span style="display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:700; padding:5px 9px; border-radius:999px; background:${esRec(d, x) ? 'rgba(245,197,66,.14)' : 'rgba(255,255,255,.06)'}; border:1px solid ${esRec(d, x) ? 'rgba(245,197,66,.5)' : 'rgba(255,255,255,.08)'}; color:#e2e8f0;">${d.ic} <b style="font-family:'Montserrat',sans-serif; color:#f5a623;">${x.act}</b> ${d.k === 't' ? 'titular' : d.tab.toLowerCase()}${esRec(d, x) ? ' 🏆' : ''}</span>`).join('');
+    const cajas = vivos.map(({ d, x }) => `<div style="background:${esRec(d, x) ? 'rgba(245,197,66,.12)' : 'rgba(255,255,255,.05)'}; border:1px solid ${esRec(d, x) ? 'rgba(245,197,66,.4)' : 'transparent'}; border-radius:12px; padding:9px 10px;">
+        <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:20px; color:#f5a623; line-height:1;">${x.act} <small style="font-size:10.5px; color:#94a3b8;">${x.act === 1 ? 'partido' : 'seguidos'}</small></div>
+        <div style="font-size:11.5px; font-weight:700; color:#e2e8f0; margin-top:3px;">${d.ic} ${d.tab}</div>
+        <div style="font-size:10.5px; color:#94a3b8;">${esRec(d, x) ? '🏆 récord en curso' : 'Su récord: ' + x.max}</div>
+        ${(x.ult || []).length ? `<div style="display:flex; gap:3px; margin-top:5px;">${x.ult.map(o => `<i style="width:9px; height:9px; border-radius:3px; background:${o ? '#f5a623' : 'rgba(255,255,255,.12)'};"></i>`).join('')}</div>` : ''}</div>`).join('');
+    const lista = mejores.sort((a, b) => b.x.max - a.x.max).map(({ d, x }) => `<div style="display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid rgba(255,255,255,.07); font-size:12.5px; color:#e2e8f0;">${d.ic} ${d.tab || 'On fire en partidos seguidos'} <span style="color:#94a3b8; font-size:11px;">${x.de >= 0 ? raJ(x.de) + (x.a !== x.de ? '–' + raJ(x.a) : '') : ''}${x.sigue ? ' (sigue)' : ''}</span><b style="margin-left:auto; font-family:'Montserrat',sans-serif; color:#f5c542;">${x.max}</b></div>`).join('');
+    return `<div class="card"><div class="card-title">🔥 Sus rachas</div>
+      ${ap ? `<div style="position:relative; border-radius:12px; padding:10px 12px; margin-bottom:9px; background:linear-gradient(135deg,#7c2d12,#ea580c 60%,#f59e0b); color:#fff;"><div style="position:absolute; right:9px; top:7px; font-size:20px;">🔔</div><div style="font-size:10px; font-weight:800; letter-spacing:1px; opacity:.9;">A PUNTO DE…</div><div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:13.5px; line-height:1.3; margin-top:2px; padding-right:28px;">${escHtml(ap)}</div></div>` : ''}
+      ${chips ? `<div style="display:flex; flex-wrap:wrap; gap:6px;">${chips}</div>` : `<div style="font-size:12px; color:#94a3b8;">Ahora mismo no lleva ninguna racha en marcha.</div>`}
+      <details style="margin-top:8px;"><summary style="cursor:pointer; font-size:12px; color:#2ed573; font-weight:700; list-style:none;">Ver el detalle ›</summary>
+        ${cajas ? `<div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:10px;">${cajas}</div>` : ''}
+        ${lista ? `<div style="font-size:10.5px; font-weight:800; letter-spacing:.8px; color:#94a3b8; margin:12px 0 2px;">SUS MEJORES RACHAS DE LA TEMPORADA</div>${lista}` : ''}
+        <button type="button" onclick="mhIrRachas()" style="margin-top:10px; width:100%; min-height:38px; border-radius:10px; border:1px solid rgba(46,213,115,.35); background:rgba(46,213,115,.1); color:#2ed573; font:800 12px Montserrat,sans-serif;">Ver todas las rachas del equipo ›</button>
+      </details></div>`;
+  }
+  window.mhIrRachas = () => { try { buscaIr({ tipo: 'tarjeta', sub: 'subRachas' }); } catch (e) { console.error('Ir a Rachas:', e); } };
   function rachasAPuntoHTML(t, titulo) {
     let R; try { R = rachasCalc(t); } catch (e) { return ''; }
     if (!R.aPunto.length) return '';
@@ -16361,6 +16396,8 @@
     } else {
       h += `<div class="card"><div class="card-title">⚽ Su último partido</div><div style="font-size:12px; color:#94a3b8;">Aún no ha jugado ningún partido esta temporada.</div></div>`;
     }
+    // v376 · 🔥 Sus rachas (compacta: «A punto de…» si lo hay y una línea de chips; al tocar, se despliega el detalle)
+    try { h += mhRachasHTML(t, j); } catch (e) { console.error('Mi hijo · rachas:', e); }
     // Sus goles en vídeo
     let vids = [];
     try {

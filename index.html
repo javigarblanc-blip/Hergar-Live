@@ -2631,6 +2631,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v368 (visor + app v294) · 🔥 Rachas de verdad: del equipo (victorias, sin perder, marcando, portería a cero) frente a su récord, de cada niño por pestañas (marcando, asistiendo, en verde, sin perder con él y titular, con todos los que llevan racha), los récords de racha y «🔔 A punto de…» (también en la tarjeta del próximo partido y en la Previa IA). Fuera de aquí el balance V/E/D y los goles (ya están en Medias).
   // v367 (visor, sin cambios en la app) · 🗓️ Mapa de calor: botón «Ver toda la temporada en grande» (pantalla completa y en horizontal, como el Modo TV), porque el visor instalado está bloqueado en vertical y no gira solo.
   // v366 (visor, sin cambios en la app) · 🗓️ Mapa de calor por vueltas (1.ª · 2.ª · 3.ª · Toda), abre en la que se está jugando; las casillas se ajustan al ancho del móvil para que quepa una vuelta sin deslizar, y al girar el móvil se ve la temporada entera.
   // v365 (visor, sin cambios en la app) · 🗓️ Mapa de calor con otra cara: historias arriba (racha más larga en verde, partido más coral, el que más ha crecido, el más regular), cada columna con el escudo del rival y el resultado, cada fila con la foto, ⭐ su mejor partido y ⚽ si marcó; se puede tocar una casilla, un niño o un partido. Orden por defecto «Mejor temporada»; «Regularidad» pasa a «En racha».
@@ -13110,6 +13111,8 @@
             <div style="font-size:12px; color:#cbd5e1; margin-bottom:8px;">Opciones de ser campeón y subir a Segunda: <b style="color:#e2e8f0">${pronPct(champ)}%</b> ahora.</div>
             <div class="prox-chips">${chip('Si gana', mio.G)}${chip('Si empata', mio.E)}${chip('Si pierde', mio.P)}</div></div>`;
         }
+        // v368 · 🔔 A punto de… (rachas que se pueden igualar o batir en este partido)
+        if (S.rest[m] === S.nextH) { try { const ap = rachasAPuntoHTML(ultimaTemporada, '🔔 A PUNTO DE… EN ESTE PARTIDO'); if (ap) h += `<div class="prox-sec">${ap}</div>`; } catch (e) { console.error('A punto de:', e); } }
       }
       // Cara a cara
       const ordT = [...Array(NT).keys()].sort((x, y) => S.bp[y] - S.bp[x] || (S.bg[y] - S.bc[y]) - (S.bg[x] - S.bc[x]) || S.bg[y] - S.bg[x]);
@@ -14977,36 +14980,133 @@
     });
     return out;
   }
+  // ── v368 · 🔥 RACHAS de verdad ────────────────────────────────────────────────────────────────────────
+  // Del equipo (victorias, sin perder, marcando, portería a cero) con la de ahora frente al récord de la temporada;
+  // de cada niño (marcando, asistiendo, en verde, sin perder con él, titular) por pestañas, con todos los que llevan
+  // racha; los récords de racha de la temporada; y «🔔 A punto de…»: lo que se puede igualar o batir en el próximo
+  // partido (también en la tarjeta del próximo partido). La titularidad nunca entra en «A punto de» (es cosa del míster).
+  const RA_EQ = [
+    { k: 'v', ic: '✅', nom: 'Victorias seguidas', u: ['victoria seguida', 'victorias seguidas'], si: 'gana', col: '#2ed573', f: p => p.resultado === 'V' },
+    { k: 'sp', ic: '🛡️', nom: 'Sin perder', u: ['partido sin perder', 'partidos sin perder'], si: 'no pierde', col: '#38bdf8', f: p => p.resultado !== 'D' },
+    { k: 'mc', ic: '⚽', nom: 'Marcando', u: ['partido marcando', 'partidos seguidos marcando'], si: 'marca', col: '#f5a623', f: p => (Number(p.golesLocal) || 0) > 0 },
+    { k: 'pc', ic: '🧤', nom: 'Portería a cero', u: ['portería a cero', 'porterías a cero seguidas'], si: 'no encaja', col: '#a78bfa', f: p => (Number(p.golesRival) || 0) === 0 }
+  ];
+  const RA_NI = [
+    { k: 'g', ic: '⚽', tab: 'Marcando', u: ['partido marcando', 'partidos seguidos marcando'], si: 'marca' },
+    { k: 'a', ic: '👟', tab: 'Asistiendo', u: ['partido con asistencia', 'partidos seguidos con asistencia'], si: 'da una asistencia' },
+    { k: 'v', ic: '🗓️', tab: 'En verde', u: ['partido en verde', 'partidos seguidos en verde'], si: 'vuelve a estar en verde' },
+    { k: 'sp', ic: '🛡️', tab: 'Sin perder con él', u: ['partido sin perder', 'partidos sin perder con él'], si: null },
+    { k: 't', ic: '🔥', tab: 'Titular', u: ['partido de titular', 'partidos seguidos de titular'], si: null },
+    { k: 'f', ic: '🔥', tab: null, u: ['partido on fire', 'partidos seguidos on fire'], si: null } // solo para los récords
+  ];
+  // racha de una lista de aciertos (true/false) en orden: la de ahora (al final), el récord y dónde fue
+  function raSecuencia(seq) {
+    let act = 0, max = 0, de = -1, a = -1, cur = 0, ini = 0;
+    seq.forEach((x, k) => { if (x.ok) { if (!cur) ini = k; cur++; if (cur > max) { max = cur; de = seq[ini].i; a = x.i; } } else cur = 0; });
+    act = cur;
+    return { act, max, de, a, sigue: max > 0 && act === max && seq.length && seq[seq.length - 1].i === a };
+  }
+  let raCache = { t: null, n: -1, R: null };
+  function rachasCalc(t) {
+    const ps = (t && t.partidos) || [];
+    if (raCache.t === t && raCache.n === ps.length && raCache.R) return raCache.R;
+    const equipo = RA_EQ.map(d => Object.assign({ d }, raSecuencia(ps.map((p, i) => ({ i, ok: !!d.f(p) })))));
+    const js = Object.values((t && t.jugadores) || {}).filter(j => j && ((j.partidos || 0) > 0 || (j.minutos || 0) > 0 || (j.historial || []).length));
+    let MC = null; try { MC = mc365Datos(t); } catch (e) {}
+    const conTit = ps.map((p, i) => ({ p, i })).filter(x => Array.isArray(x.p.titulares) && x.p.titulares.length);
+    const ninos = {}; RA_NI.forEach(d => { ninos[d.k] = []; });
+    js.forEach(j => {
+      const jug = ps.map((p, i) => ({ p, i, h: pesoHistDe(j, p) })).filter(x => x.h && ((x.h.mins || 0) > 0 || x.h.goles || x.h.asistencias));
+      const seqs = {
+        g: jug.map(x => ({ i: x.i, ok: (x.h.goles || 0) > 0 })),
+        a: jug.map(x => ({ i: x.i, ok: (x.h.asistencias || 0) > 0 })),
+        sp: jug.map(x => ({ i: x.i, ok: x.p.resultado !== 'D' })),
+        t: conTit.map(x => ({ i: x.i, ok: x.p.titulares.map(String).includes(String(j.id)) })),
+        v: [], f: []
+      };
+      try { const F = MC && MC.filas.find(q => String(q.r.j.id) === String(j.id)); if (F) seqs.v = F.val.map(x => ({ i: x.i, ok: x.dif >= 0.5 })); } catch (e) {}
+      try { jug.forEach(x => { const R = ofPartido(x.p); if (R) seqs.f.push({ i: x.i, ok: !!(R.porId[String(j.id)] || []).length }); }); } catch (e) {}
+      if (!conTit.length) { const RT = rachasTitular(t)[j.id] || {}; seqs.t = []; ninos.t.push({ j, act: RT.act || 0, max: RT.max || 0, de: -1, a: -1, sigue: false, ult: [] }); }
+      RA_NI.forEach(d => { if (d.k === 't' && !conTit.length) return; const S = seqs[d.k]; const r = raSecuencia(S); r.ult = S.slice(-8).map(x => x.ok); ninos[d.k].push(Object.assign({ j }, r)); });
+    });
+    // récord de la temporada de cada tipo (entre todos los niños)
+    const recNi = {}; RA_NI.forEach(d => { const b = ninos[d.k].slice().sort((x, y) => y.max - x.max || (y.sigue ? 1 : 0) - (x.sigue ? 1 : 0))[0]; recNi[d.k] = b && b.max > 0 ? b : null; });
+    // 🔔 A punto de…
+    const nom = j => String(j.name || '').split(' ')[0];
+    const ap = [];
+    equipo.forEach(x => { if (x.max >= 2 && x.act >= 1 && (x.act === x.max || x.act === x.max - 1)) { const n = x.act + 1, bate = x.act === x.max; ap.push({ prio: 2 + n / 100, ic: x.d.ic, txt: `Si el Hergar ${x.d.si}, ${bate ? 'bate' : 'iguala'} su récord: <b>${n} ${x.d.u[1]}</b>.`, sub: `Lleva ${x.act} ${x.act === 1 ? x.d.u[0] : x.d.u[1]}.` }); } });
+    RA_NI.filter(d => d.si).forEach(d => {
+      const R = recNi[d.k]; if (!R) return;
+      ninos[d.k].filter(x => x.act >= 2).forEach(x => {
+        if (x.act === R.max) ap.push({ prio: 1 + x.act / 100, ic: d.ic, txt: `<b>${escHtml(nom(x.j))}</b> lleva ${x.act} ${d.u[1]}. Si ${d.si}, ${R.j.id === x.j.id ? 'amplía su' : 'bate el'} récord de la temporada.`, sub: '' });
+        else if (x.act === R.max - 1) ap.push({ prio: 1 + x.act / 100, ic: d.ic, txt: `<b>${escHtml(nom(x.j))}</b> lleva ${x.act} ${d.u[1]}. Si ${d.si}, iguala el récord de la temporada (${R.max}).`, sub: '' });
+        else if (x.act >= 3 && x.act === x.max) ap.push({ prio: 0.5 + x.act / 100, ic: d.ic, txt: `<b>${escHtml(nom(x.j))}</b> lleva ${x.act} ${d.u[1]}. Uno más y bate su récord.`, sub: '' });
+      });
+    });
+    ap.sort((a, b) => b.prio - a.prio);
+    const R = { ps, equipo, ninos, recNi, aPunto: ap.slice(0, 4) };
+    raCache = { t, n: ps.length, R };
+    return R;
+  }
+  const raJ = (i) => i >= 0 ? 'J' + (i + 1) : '';
+  // «🔔 A punto de…» (Rachas y tarjeta del próximo partido)
+  function rachasAPuntoHTML(t, titulo) {
+    let R; try { R = rachasCalc(t); } catch (e) { return ''; }
+    if (!R.aPunto.length) return '';
+    return `<div style="border-radius:16px; padding:13px; margin-bottom:12px; background:linear-gradient(135deg,#7c2d12,#ea580c 60%,#f59e0b); color:#fff; position:relative;">
+      <div style="position:absolute; right:10px; top:8px; font-size:24px;">🔔</div>
+      <div style="font-size:10.5px; font-weight:800; letter-spacing:1px; opacity:.9; padding-right:34px;">${escHtml(titulo || '🔔 A PUNTO DE… EN EL PRÓXIMO PARTIDO')}</div>
+      ${R.aPunto.map((x, k) => `<div style="${k ? 'margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,.25);' : 'margin-top:5px;'} font-size:${k ? 12.5 : 14}px; line-height:1.4; ${k ? '' : "font-family:'Montserrat',sans-serif; font-weight:800; padding-right:30px;"}">${x.ic} ${x.txt}${x.sub ? `<div style="font-family:Inter,sans-serif; font-weight:400; font-size:11.5px; opacity:.9; margin-top:2px;">${x.sub}</div>` : ''}</div>`).join('')}
+    </div>`;
+  }
+  let raTab = 'g';
+  window.raElegir = (k) => { raTab = k; try { pintarRachas(ultimaTemporada); } catch (e) {} };
   function pintarRachas(t) {
     const cont = document.getElementById('rachasLista');
     if (!cont) return;
-    const partidos = t.partidos || [];
+    const partidos = (t && t.partidos) || [];
     if (partidos.length === 0) { cont.innerHTML = '<div class="loader">Sin datos aún</div>'; return; }
-    const V = partidos.filter(p=>p.resultado==='V').length;
-    const E = partidos.filter(p=>p.resultado==='E').length;
-    const D = partidos.filter(p=>p.resultado==='D').length;
-    const GF = partidos.reduce((s,p)=>s+p.golesLocal,0);
-    const GC = partidos.reduce((s,p)=>s+p.golesRival,0);
+    const R = rachasCalc(t), nom = j => escHtml(String(j.name || '').split(' ')[0]);
+    // equipo
+    const eq = R.equipo.map(x => {
+      const esc = Math.max(x.max, x.act, 1) * 1.15, chip = x.act >= 2 && x.act === x.max ? ['🏆 récord en curso', 'rgba(245,197,66,.16)', '#f5c542'] : x.max >= 2 && x.act === x.max - 1 ? ['a 1 del récord', 'rgba(234,88,12,.18)', '#fb923c'] : x.act === 0 && x.max > 0 ? ['cortada', 'rgba(148,163,184,.12)', '#94a3b8'] : null;
+      return `<div style="padding:10px 0; border-top:1px solid rgba(255,255,255,.07);">
+        <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px;"><span style="font-weight:700; font-size:13px; color:#e2e8f0;">${x.d.ic} ${x.d.nom} ${chip ? `<span style="font-size:10px; font-weight:800; padding:2px 7px; border-radius:999px; background:${chip[1]}; color:${chip[2]};">${chip[0]}</span>` : ''}</span><span style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:20px; color:${x.d.col};">${x.act}<small style="font-size:11px; color:#94a3b8;"> / ${x.max}</small></span></div>
+        <div style="position:relative; height:12px; border-radius:6px; background:rgba(255,255,255,.07); margin-top:6px;"><i style="position:absolute; left:0; top:0; bottom:0; border-radius:6px; background:${x.d.col}; width:${x.act / esc * 100}%;"></i>${x.max ? `<span style="position:absolute; top:-4px; bottom:-4px; width:2px; background:#f5c542; left:${x.max / esc * 100}%;"></span>` : ''}</div>
+        <div style="display:flex; justify-content:space-between; font-size:10.5px; color:#94a3b8; margin-top:6px;"><span>Ahora: ${x.act} ${x.act === 1 ? 'partido' : 'partidos'}</span><span>${x.max ? `🏆 Récord: ${x.max}${x.de >= 0 ? ` (${raJ(x.de)}${x.a !== x.de ? '–' + raJ(x.a) : ''})` : ''}` : 'Sin récord todavía'}</span></div></div>`;
+    }).join('');
+    // niños por pestañas
+    const tabs = RA_NI.filter(d => d.tab);
+    if (!tabs.some(d => d.k === raTab)) raTab = 'g';
+    const d = RA_NI.find(x => x.k === raTab), rec = R.recNi[raTab];
+    const lista = R.ninos[raTab].filter(x => x.act >= 1).sort((a, b) => b.act - a.act || b.max - a.max);
+    const filas = lista.map(x => {
+      let foto = ''; try { foto = fotoNinoV(x.j.id); } catch (e) {}
+      const tieneRec = rec && String(rec.j.id) === String(x.j.id);
+      const cuad = (x.ult || []).length ? `<div style="display:flex; gap:3px; margin-top:4px;">${[...Array(Math.max(0, 8 - x.ult.length)).fill(null), ...x.ult].map(o => `<i style="width:10px; height:10px; border-radius:3px; background:${o === null ? 'transparent' : o ? '#f5a623' : 'rgba(255,255,255,.12)'};"></i>`).join('')}</div>` : '';
+      return `<div role="button" tabindex="0" onclick="abrirPerfilJugadorTemporada('${escHtml(String(x.j.id))}')" style="cursor:pointer; display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid rgba(255,255,255,.06);">
+        <span style="width:34px; height:34px; border-radius:50%; background:rgb(180,20,56); border:2px solid #fff; display:flex; align-items:center; justify-content:center; font:900 12px Montserrat,sans-serif; color:#fff; flex:none; overflow:hidden;">${foto ? `<img src="${foto}" alt="" style="width:100%; height:100%; object-fit:cover;">` : escHtml(x.j.dorsal ?? '')}</span>
+        <div style="flex:1; min-width:0; font-size:12.5px; font-weight:700; color:#e2e8f0;">${nom(x.j)}<span style="display:block; font-size:10.5px; color:#94a3b8; font-weight:600;">Su récord: ${x.max}${tieneRec ? ' 🏆' : ''}</span>${cuad}</div>
+        <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:18px; color:#f5a623; white-space:nowrap;">${x.act}<small style="font-size:10px; color:#94a3b8;"> ${x.act === 1 ? 'partido' : 'seguidos'}</small></div></div>`;
+    }).join('');
+    const notaTab = { g: 'Partidos seguidos marcando, contando solo los que ha jugado.', a: 'Partidos seguidos dando al menos una asistencia, contando solo los que ha jugado.', v: 'Partidos seguidos en verde en el Mapa de calor (por encima de sus compañeros del mismo partido).', sp: 'Partidos seguidos que ha jugado sin que el equipo pierda.', t: 'Partidos seguidos saliendo de titular. Se corta en cuanto no sale de titular, esté convocado o no.' }[raTab];
+    // récords
+    const recs = [];
+    R.equipo.forEach(x => { if (x.max > 0) recs.push({ ic: x.d.ic, t: x.d.nom, q: 'Equipo', n: x.max, de: x.de, a: x.a, sigue: x.sigue }); });
+    RA_NI.forEach(d2 => { const r = R.recNi[d2.k]; if (r && r.max >= 2) recs.push({ ic: d2.ic, t: d2.tab ? d2.tab === 'Sin perder con él' ? 'Sin perder con él en el campo' : d2.tab + (d2.k === 't' ? ' seguido' : '') : 'On fire en partidos seguidos', q: nom(r.j), n: r.max, de: r.de, a: r.a, sigue: r.sigue }); });
     const efEq = eficaciaTiroEquipo(t);
-    const RT = rachasTitular(t); // v267
-    let jugadores = Object.values(t.jugadores || {}).filter(j => j.partidos > 0 && (RT[j.id] || {}).act > 0);
-    jugadores.sort((a,b) => RT[b.id].act - RT[a.id].act);
-    const filasJugadores = jugadores.slice(0, 10).map(j => `
-      <div class="rank-row">
-        <div class="rank-name">${(j.name||'').split(' ')[0]}</div>
-        <div class="rank-val">${RT[j.id].act} 🔥</div>
-      </div>`).join('');
-    cont.innerHTML = `
-      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:12px;">
-        <div class="stat-box"><div class="v" style="color:#2ed573;">${V}</div><div class="l">VICTORIAS</div></div>
-        <div class="stat-box"><div class="v" style="color:#f5a623;">${E}</div><div class="l">EMPATES</div></div>
-        <div class="stat-box"><div class="v" style="color:#ff5c7a;">${D}</div><div class="l">DERROTAS</div></div>
-      </div>
-      <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:10px;">${partidos.length} partidos · GF: <strong style="color:#2ed573;">${GF}</strong> · GC: <strong style="color:#ff5c7a;">${GC}</strong></div>
-      ${efEq ? `<div style="font-size:11.5px; color:#cbd5e1; margin-bottom:10px;">Eficacia de tiro: <strong style="color:#2ed573;">${efEq.pct}%</strong> <span style="color:#64748b;">(${efEq.goles} goles de ${efEq.tiros} tiros)</span></div>` : ''}
-      <div class="card-title" style="margin-top:6px;">🔥 Racha de titularidad por jugador</div>
-      <div style="font-size:11px; line-height:1.45; color:#94a3b8; margin:-4px 0 6px;">Partidos seguidos saliendo de titular. Se corta en cuanto no sale de titular, esté en el banquillo o no convocado.</div>
-      ${filasJugadores || '<div class="loader">Ahora mismo nadie lleva racha</div>'}`;
+    cont.innerHTML = `${rachasAPuntoHTML(t)}
+      <div class="card-title" style="margin-top:2px;">🛡️ Las rachas del equipo</div>
+      <div style="font-size:11.5px; color:#94a3b8; margin:-4px 0 2px;">La de ahora, comparada con el récord de la temporada (la rayita amarilla).</div>
+      ${eq}
+      <div class="card-title" style="margin-top:16px;">👦 Las rachas de cada niño</div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px;">${tabs.map(x => `<button type="button" onclick="raElegir('${x.k}')" style="flex:0 0 auto; min-height:34px; padding:0 11px; border-radius:999px; border:1px solid ${x.k === raTab ? '#f5a623' : 'rgba(255,255,255,.1)'}; background:${x.k === raTab ? 'rgba(245,166,35,.1)' : '#0f141b'}; color:${x.k === raTab ? '#f5a623' : '#94a3b8'}; font:800 11px Montserrat,sans-serif;">${x.tab} ${x.ic}</button>`).join('')}</div>
+      <div style="font-size:11px; color:#94a3b8; line-height:1.45; margin-bottom:4px;">${notaTab}${raTab !== 't' ? ' Los cuadritos son sus últimos 8.' : ''}</div>
+      ${filas || `<div class="loader">Ahora mismo nadie lleva esta racha</div>`}
+      ${recs.length ? `<div class="card-title" style="margin-top:16px;">🏆 Los récords de racha de la temporada</div>
+      <div style="font-size:11.5px; color:#94a3b8; margin:-4px 0 2px;">La más larga de cada tipo, aunque ya se haya cortado.</div>
+      ${recs.map(r => `<div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid rgba(255,255,255,.06);"><span style="width:30px; text-align:center; font-size:18px;">${r.ic}</span><div style="flex:1; min-width:0; font-size:12.5px; font-weight:700; color:#e2e8f0;">${escHtml(r.t)}<span style="display:block; font-size:10.5px; color:#94a3b8; font-weight:600;">${r.q}${r.de >= 0 ? ` · ${raJ(r.de)}${r.a !== r.de ? '–' + raJ(r.a) : ''}` : ''}${r.sigue ? ' (sigue)' : ''}</span></div><b style="font-family:'Montserrat',sans-serif; font-size:18px; color:#f5c542;">${r.n}</b></div>`).join('')}` : ''}
+      ${efEq ? `<div style="font-size:11.5px; color:#cbd5e1; margin-top:14px;">🎯 Eficacia de tiro del equipo: <strong style="color:#2ed573;">${efEq.pct}%</strong> <span style="color:#94a3b8;">(${efEq.goles} goles en ${efEq.tiros} tiros)</span></div>` : ''}`;
   }
 
   const COMPARATIVA_STATS = { goles: 'Goles', asistencias: 'Asistencias', minutos: 'Minutos', impactoAcum: 'Impacto', impactoPorPartido: 'Imp. x 70 min', pasesArea: 'Pases al área', pasesClave: 'Pases clave', accionesDef: 'Acc. defensivas', regates: 'Regates', fuerasJuego: 'Fueras de juego', accionesDefClave: 'Acc. def. clave', partidos: 'Partidos', amarillas: 'Amarillas', rojas: 'Rojas' };
@@ -16646,7 +16746,7 @@
       quimica: [qmExplicacionHTML()],
       medias: [P(`Cómo es un partido medio del Hergar frente a sus rivales: goles, tiros, córners, faltas, fueras de juego, tarjetas, impacto medio y la 1.ª parte frente a la 2.ª. Se filtra por temporada, últimos 5, casa o fuera.`, `Cada dato sale solo de los partidos que lo tienen: los cargados a mano solo tienen goles.`)],
       vueltas: [P(`El Hergar de ahora contra el de la 1.ª vuelta: medias por partido en ataque y en defensa, y los partidos de ida y vuelta contra el mismo rival. Tiros, eficacia y defensa solo cuentan los partidos en directo o del delegado.`)],
-      rachas: [P(`El balance de la temporada (victorias, empates y derrotas), los goles a favor y en contra y la <strong>eficacia de tiro</strong> del equipo: goles ÷ tiros totales (los partidos cargados a mano no cuentan).`, `<strong>Racha de titularidad</strong>: partidos seguidos que lleva cada niño saliendo de titular. Se corta en cuanto no sale de titular, esté en el banquillo o no convocado.`)],
+      rachas: [P(`<strong>🔔 A punto de…</strong>: las rachas que se pueden igualar o batir en el próximo partido (sale también en la tarjeta del próximo partido). La titularidad no entra: es cosa del míster.`, `<strong>Rachas del equipo</strong>: victorias seguidas, partidos sin perder, partidos marcando y porterías a cero. La barra es la racha de ahora y la rayita amarilla, el récord de la temporada.`, `<strong>Rachas de cada niño</strong>: marcando, asistiendo, en verde en el Mapa de calor y sin perder con él cuentan solo los partidos que ha jugado. <strong>Titular</strong>: partidos seguidos saliendo de titular; se corta en cuanto no sale de titular, esté convocado o no. Salen todos los que llevan racha.`, `La <strong>eficacia de tiro</strong> del equipo, al final: goles ÷ tiros totales (los partidos cargados a mano no cuentan).`)],
       contexto: [P(`Cómo nos va según las circunstancias de cada partido: dónde se juega, la hora, el césped y el tamaño del campo, la temperatura, la lluvia y el viento, cómo llegábamos (después de ganar o de no ganar) y si el rival es de arriba, de la mitad o de abajo de la clasificación.`, `El tiempo y los campos se rellenan solos con el calendario y los campos de la Liga. Si a un partido le falta un dato, no entra en ese apartado. Tocando una fila se ven sus partidos.`)],
       mapagoles: [P(`Desde dónde y cómo llega cada gol, a favor y en contra, con filtros por origen y por niño.`, `<strong>Jugada</strong>: ataque con el balón en juego. <strong>Robo / contraataque</strong>: gol poco después de recuperar el balón. <strong>Rechace</strong>: gol al segundo intento, tras una parada, un poste o un despeje que vuelve. <strong>Córner · Falta · Penalti</strong>: a balón parado. <strong>Error del rival / Pérdida nuestra</strong>: siempre del equipo, nunca de un niño.`, `<strong>Índice golazo</strong>: lo difícil que era marcar desde el sitio de cada gol, de 0 a 10 (sin penaltis ni goles de falta).`)],
       cadenas: [P(`Quién participa en los goles además del goleador y el asistente: las acciones del Hergar del mismo minuto del gol o del anterior. Es orientativo, porque la cronología va por minutos, no por segundos.`, `Goles y asistencias cuentan toda la temporada; «en la jugada», solo desde el 17 de octubre, cuando la app empezó a guardar el registro de acciones.`)],
@@ -16691,7 +16791,7 @@
     { id: 'quimica', b: 'equ', t: '🔗 Química del once', kw: 'quimica once rodada casi nueva enlaces' },
     { id: 'medias', b: 'equ', t: '📊 Medias por partido', kw: 'medias partido medio' },
     { id: 'vueltas', b: 'equ', t: '🔁 El Hergar de ahora', kw: 'hergar de ahora 1.a vuelta ida y vuelta comparar' },
-    { id: 'rachas', b: 'equ', t: '🔥 Rachas', kw: 'rachas racha titularidad eficacia balance' },
+    { id: 'rachas', b: 'equ', t: '🔥 Rachas', kw: 'rachas racha titularidad eficacia récord a punto de seguidos' },
     { id: 'contexto', b: 'equ', t: '🧭 Contexto', kw: 'contexto casa fuera hora cesped campo temperatura lluvia viento' },
     { id: 'mapagoles', b: 'gol', t: '🎯 Mapa de goles y origen de cada gol', kw: 'mapa goles origen jugada robo rechace corner falta penalti error perdida golazo' },
     { id: 'cadenas', b: 'gol', t: '⛓️ Cadenas de gol', kw: 'cadenas jugada participa goles' },

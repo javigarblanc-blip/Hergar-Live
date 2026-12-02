@@ -1569,8 +1569,8 @@
         <button type="button" class="subtab-btn vs-solo" onclick="showSub(event,'subGoleadores')">⚽ Goleadores</button>
       </div>
       <button type="button" class="tmp-mas" id="tmpMasBtn" onclick="toggleMasTemp()" aria-expanded="false" aria-controls="tmpMasPanel">
-        <span>📊 Más análisis</span><span class="txt" id="tmpMasTxt">21 apartados en 3 bloques ▾</span>
-        <span class="tmp-mas-pv" aria-hidden="true"><i>🎯 Mapa de goles</i><i>🏅 Once ideal</i><i>🔗 Química</i><i>🔥 Rachas</i><i>+17</i></span>
+        <span>📊 Más análisis</span><span class="txt" id="tmpMasTxt">20 apartados en 3 bloques ▾</span>
+        <span class="tmp-mas-pv" aria-hidden="true"><i>🎯 Mapa de goles</i><i>🏅 Once ideal</i><i>🔗 Química</i><i>🔥 Rachas</i><i>+16</i></span>
       </button>
       <div class="tmp-sec" id="tmpMasPanel"><!-- v276 · galería: cada apartado con su adelanto -->
         <div class="tmp-blq"><b>⚽ Goles</b><span>Dónde, cómo y cuándo marcamos</span></div>
@@ -1581,7 +1581,6 @@
         <div class="tmp-blq"><b>👥 Jugadores</b><span>Quién juega, con quién y cómo rinde</span></div>
         <button type="button" class="subtab-btn ma-tile" data-nom="🏅 Once ideal" onclick="showSub(event,'subOnceIdeal')"><span class="e" aria-hidden="true">🏅</span><b>Once ideal</b><small data-pv="once"></small></button>
         <button type="button" class="subtab-btn ma-tile" data-nom="📊 Comparativa" onclick="showSub(event,'subComparativa')"><span class="e" aria-hidden="true">📊</span><b>Comparativa</b><small data-pv="comp"></small></button>
-        <button type="button" class="subtab-btn ma-tile" data-nom="🔗 Sinergias" onclick="showSub(event,'subSinergias')"><span class="e" aria-hidden="true">🔗</span><b>Sinergias</b><small data-pv="sin"></small></button>
         <button type="button" class="subtab-btn ma-tile" data-nom="🔄 Banquillo" onclick="showSub(event,'subBanquillo')"><span class="e" aria-hidden="true">🔄</span><b>Banquillo</b><small data-pv="banq"></small></button>
         <button type="button" class="subtab-btn ma-tile" data-nom="⚡ Prime" onclick="showSub(event,'subPrime')"><span class="e" aria-hidden="true">⚡</span><b>Prime</b><small data-pv="prime"></small></button>
         <button type="button" class="subtab-btn ma-tile" data-nom="🔥 On fire" onclick="showSub(event,'subOnFire')"><span class="e" aria-hidden="true">🔥</span><b>On fire</b><small data-pv="fire"></small></button>
@@ -1660,28 +1659,6 @@
         </div>
       </div>
 
-      <div id="subSinergias" class="sub-panel">
-        <div class="card">
-          <div class="card-title">🔗 Conexiones tácticas — parejas por impacto ponderado</div>
-          <div id="sinergiasLista"><div class="loader">Cargando...</div></div>
-        </div>
-        <div class="card">
-          <div class="card-title">🤝 Sociedades goleadoras</div>
-          <div id="sociedadesLista"><div class="loader">Cargando...</div></div>
-        </div>
-        <div class="card">
-          <div class="card-title">🧱 El muro</div>
-          <div id="muroLista"><div class="loader">Cargando...</div></div>
-        </div>
-        <div class="card">
-          <div class="card-title">🧩 El pegamento</div>
-          <div id="pegamentoLista"><div class="loader">Cargando...</div></div>
-        </div>
-        <div class="card">
-          <div class="card-title">🧲 Hacen mejores a los demás</div>
-          <div id="companerosLista"><div class="loader">Cargando...</div></div>
-        </div>
-      </div>
       <div id="subRachas" class="sub-panel">
         <div class="card">
           <div class="card-title">🔥 Rachas de la temporada</div>
@@ -1740,11 +1717,24 @@
           <div class="card-title">🔗 Química del once, partido a partido</div>
           <div id="quimicaLista"><div class="loader">Cargando...</div></div>
         </div>
+        <details class="card" style="padding-top:12px;"><!-- v364: antes en Sinergias -->
+          <summary style="cursor:pointer; font-family:'Montserrat',sans-serif; font-weight:800; font-size:13px; color:#e2e8f0; list-style:none;">➕ Más datos de parejas <span style="font-size:11px; color:#94a3b8; font-weight:600;">· el muro, el pegamento y hacen mejores a los demás</span></summary>
+          <div class="card-title" style="margin-top:14px;">🧱 El muro</div>
+          <div id="muroLista"><div class="loader">Cargando...</div></div>
+          <div class="card-title" style="margin-top:18px;">🧩 El pegamento</div>
+          <div id="pegamentoLista"><div class="loader">Cargando...</div></div>
+          <div class="card-title" style="margin-top:18px;">🧲 Hacen mejores a los demás</div>
+          <div id="companerosLista"><div class="loader">Cargando...</div></div>
+        </details>
       </div>
       <div id="subCadenas" class="sub-panel">
         <div class="card">
           <div class="card-title">⛓️ Cómo se fabrican los goles</div>
           <div id="cadenasLista"><div class="loader">Cargando...</div></div>
+        </div>
+        <div class="card"><!-- v364: antes en Sinergias -->
+          <div class="card-title">🤝 Sociedades goleadoras</div>
+          <div id="sociedadesLista"><div class="loader">Cargando...</div></div>
         </div>
       </div>
       <div id="subPrime" class="sub-panel">
@@ -2639,6 +2629,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v364 (visor, sin cambios en la app) · Adiós a Sinergias (casi nadie la abría y la lista de «conexiones tácticas» no se entendía): las sociedades goleadoras pasan a Cadenas de gol, y el muro, el pegamento y «hacen mejores a los demás» a Química, plegados en «Más datos de parejas». Más análisis queda con 20 apartados.
   // v363 (visor, sin cambios en la app) · ⏳ El cartel de parón solo sale con 2 fines de semana o más sin partido; con uno solo, «Jornada de descanso».
   // v362 (visor + app v292) · 🔥 On fire: 3 acciones buenas en 10' encienden al niño (llama en el campo de Partido y en el Modo TV, con rótulo); 5 en 15' = ☄️ imparable (llama azul); se enfría a los 8' sin acciones buenas o al salir. Tras el partido, «🔥 On fire» en Último partido y en cada partido; en la temporada, Más análisis → Jugadores → 🔥 On fire, la ficha del niño (Estilo) y Mi hijo. Del 17 oct a la app v292, aproximado (≈) con el registro minuto a minuto.
   // v361 (visor, sin cambios en la app) · 🎉 Otras fechas: fin de año (31 dic – 1 ene: fuegos y «¡Feliz 2027!» en la entrada), Carnaval (de viernes a martes: confeti en la cabecera), última jornada (7 días: confeti y «Gracias por esta temporada» en la entrada) y campeones (7 días desde el partido que lo decide: todo el visor en dorado, confeti dorado y «¡CAMPEONES!»). Se prueban con ?fiesta=anio|carnaval|ultima|campeon.
@@ -15080,7 +15071,7 @@
     btn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
     btn.classList.toggle('sec-activo', secActivo && !abierto);
     const act = panelMas.querySelector('.subtab-btn.active');
-    if (txt) txt.textContent = abierto ? 'ocultar ▴' : (act && act.dataset.nom ? act.dataset.nom.replace(/^\S+\s/, '') + ' · cambiar ▾' : '21 apartados en 3 bloques ▾'); // v282: dice cuál estás viendo
+    if (txt) txt.textContent = abierto ? 'ocultar ▴' : (act && act.dataset.nom ? act.dataset.nom.replace(/^\S+\s/, '') + ' · cambiar ▾' : '20 apartados en 3 bloques ▾'); // v282: dice cuál estás viendo
   }
   // v276 · el adelanto de cada tarjeta de «Más análisis» (una cifra de la temporada o qué vas a ver)
   function maAdelantos() {
@@ -15096,7 +15087,6 @@
       cadenas: () => 'Cómo se fabrica cada gol',
       once: () => 'Los 11 mejores de la temporada',
       comp: () => 'Dos niños, cara a cara',
-      sin: () => 'Parejas y sociedades goleadoras',
       banq: () => 'Qué cambia con los cambios',
       prime: () => 'El tramo en que cada niño rinde más',
       fire: () => { try { const R = ofTemporada(t); const v = Object.values(R.porId).reduce((a, o) => a + o.veces, 0); return v ? cif(v, v === 1 ? 'vez on fire' : 'veces on fire') : 'Quién se enciende en los partidos'; } catch (e) { return 'Quién se enciende en los partidos'; } },
@@ -15667,13 +15657,6 @@
     subSuerte: () => pintarSuerteNivel(),
     subMapaGoles: () => pintarMapaGoles(),
     subVideos: () => pintarGaleriaVideos(),
-    subSinergias: (t) => {
-      pintarSinergias(t);
-      try { document.getElementById('muroLista').innerHTML = muroHTML(t, '#f5a623'); } catch (e) { console.error('Muro:', e); } // v134
-      try { document.getElementById('companerosLista').innerHTML = companerosHTML(t, '#f5a623', true); } catch (e) { console.error('Compañeros:', e); } // v140
-      try { document.getElementById('pegamentoLista').innerHTML = pegamentoHTML(t); } catch (e) { console.error('Pegamento:', e); } // v229
-      try { document.getElementById('sociedadesLista').innerHTML = sociedadesHTML(t); } catch (e) { console.error('Sociedades:', e); }
-    },
     subRachas: (t) => pintarRachas(t),
     subMinutos: (t) => {
       try { document.getElementById('minutosGoles').innerHTML = tramosGolHTML(t, 'vtr'); } catch (e) { console.error('Minutos:', e); }
@@ -15682,7 +15665,7 @@
       try { document.getElementById('marcadorEquipoLista').innerHTML = marcadorEquipoHTML(t, '#f5a623'); document.getElementById('tirosEquipoLista').innerHTML = tirosEquipoHTML(t, '#f5a623'); } catch (e) { console.error('Marcador/tiros:', e); } // v135
     },
     subBanquillo: (t) => { try { document.getElementById('banquilloLista').innerHTML = banquilloHTML(t, '#f5a623', 'bqv'); } catch (e) { console.error('Banquillo:', e); } }, // v137
-    subCadenas: (t) => { try { document.getElementById('cadenasLista').innerHTML = cadenasEquipoHTML(t); } catch (e) { console.error('Cadenas:', e); } }, // v206
+    subCadenas: (t) => { try { document.getElementById('cadenasLista').innerHTML = cadenasEquipoHTML(t); } catch (e) { console.error('Cadenas:', e); } try { document.getElementById('sociedadesLista').innerHTML = sociedadesHTML(t); } catch (e) { console.error('Sociedades:', e); } }, // v206 · v364: + sociedades goleadoras
     subOnFire: (t) => { try { document.getElementById('onFireLista').innerHTML = ofEquipoHTML(t); } catch (e) { console.error('On fire:', e); } }, // v362
     subPrime: (t) => { try { document.getElementById('primeLista').innerHTML = primeEquipoHTML(t); } catch (e) { console.error('Prime:', e); } }, // v206
     subMapaCalor: (t) => { try { document.getElementById('mapaCalorLista').innerHTML = mapaCalorHTML(t); mapaCalorAlFinal(); } catch (e) { console.error('Mapa de calor:', e); } }, // v206 · v208: al final
@@ -15692,7 +15675,12 @@
     subAdn: (t) => { try { document.getElementById('adnLista').innerHTML = adnEquipoHTML(t, 'abrirPerfilJugadorTemporada'); } catch (e) { console.error('ADN:', e); } }, // v150
     subGrandes: (t) => { try { document.getElementById('grandesLista').innerHTML = grandesHTML(t, (typeof ultimaLiga !== 'undefined') ? ultimaLiga : null); } catch (e) { console.error('Grandes:', e); } }, // v222
     subComodines: (t) => { try { document.getElementById('comodinesLista').innerHTML = poliEquipoHTML(t); } catch (e) { console.error('Comodines:', e); } }, // v240
-    subQuimica: (t) => { try { document.getElementById('quimicaLista').innerHTML = quimicaTemporadaHTML(t, (typeof ultimaLiga !== 'undefined') ? ultimaLiga : null); } catch (e) { console.error('Química:', e); } } // v222
+    subQuimica: (t) => { try { document.getElementById('quimicaLista').innerHTML = quimicaTemporadaHTML(t, (typeof ultimaLiga !== 'undefined') ? ultimaLiga : null); } catch (e) { console.error('Química:', e); } // v222
+      // v364 · antes en Sinergias
+      try { document.getElementById('muroLista').innerHTML = muroHTML(t, '#f5a623'); } catch (e) { console.error('Muro:', e); }
+      try { document.getElementById('pegamentoLista').innerHTML = pegamentoHTML(t); } catch (e) { console.error('Pegamento:', e); }
+      try { document.getElementById('companerosLista').innerHTML = companerosHTML(t, '#f5a623', true); } catch (e) { console.error('Compañeros:', e); }
+    }
   };
   let tmpPintado = {}; // apartados ya calculados con los datos actuales
   function tmpPintar(id) {
@@ -16540,7 +16528,6 @@
     { id: 'once', b: 'imp', t: '🏅 Once ideal', kw: 'once ideal mejor once' },
     { id: 'peso', b: 'jug', t: '⚖️ Peso en el equipo y cuota de acciones', kw: 'peso equipo cuota acciones companeros' },
     { id: 'puntos', b: 'jug', t: '💎 Puntos de sus goles · ➕➖ Con él y sin él', kw: 'puntos goles victoria empate con el sin el mas menos' },
-    { id: 'sinergias', b: 'jug', t: '🔗 Sinergias', kw: 'sinergias parejas conexiones' },
     { id: 'pegamento', b: 'jug', t: '🧩 El pegamento', kw: 'pegamento pareja rodada vecinos' },
     { id: 'companeros', b: 'jug', t: '🧲 Hacen mejores a los demás', kw: 'hace mejores demas efecto companeros iman' },
     { id: 'b2b', b: 'jug', t: '📦 Box-to-box', kw: 'box to box llega a todo ataque defensa' },
@@ -18267,7 +18254,7 @@
     if (!ps.length) return B;
     // 🤝 sociedad goleadora
     try { const S = datosSociedades(t); const s = S[0];
-      if (s && s.total >= 3) add({ id: 'soc|' + s.A + '|' + s.B + '|' + s.total, e: '🤝', big: `${s.total} goles`, txt: `<b>${escHtml(s.A)} → ${escHtml(s.B)}</b> es la sociedad goleadora de la temporada.`, ctx: s.doble ? `${escHtml(s.A)} le ha dado ${s.ab} ${s.ab === 1 ? 'asistencia' : 'asistencias'} a ${escHtml(s.B)} y ${escHtml(s.B)} ${s.ba} a ${escHtml(s.A)}.` : `Todas las asistencias de ${escHtml(s.A)} a ${escHtml(s.B)}.`, ir: { tipo: 'tarjeta', sub: 'subSinergias', dentro: 'Sociedades goleadoras' } }); } catch (e) {}
+      if (s && s.total >= 3) add({ id: 'soc|' + s.A + '|' + s.B + '|' + s.total, e: '🤝', big: `${s.total} goles`, txt: `<b>${escHtml(s.A)} → ${escHtml(s.B)}</b> es la sociedad goleadora de la temporada.`, ctx: s.doble ? `${escHtml(s.A)} le ha dado ${s.ab} ${s.ab === 1 ? 'asistencia' : 'asistencias'} a ${escHtml(s.B)} y ${escHtml(s.B)} ${s.ba} a ${escHtml(s.A)}.` : `Todas las asistencias de ${escHtml(s.A)} a ${escHtml(s.B)}.`, ir: { tipo: 'tarjeta', sub: 'subCadenas', dentro: 'Sociedades goleadoras' } }); } catch (e) {}
     // 🔥 rachas vivas y récords
     try { const R = recordsTemporada(t);
       const RT = { 'Victorias seguidas': 'victorias seguidas', 'Partidos sin perder': 'partidos sin perder', 'Partidos seguidos marcando': 'partidos seguidos marcando' };
@@ -18385,7 +18372,7 @@
     // 👥 niños que han jugado / asistentes distintos
     T(() => { const n = js.filter(j => num(j.minutos) > 0).length; if (n >= 10) add({ id: 'usados|' + n, e: '👥', big: `${n} niños`, txt: `Esta temporada han jugado <b>${n} niños distintos</b> con el Hergar.`, ctx: 'Aquí suman todos.', ir: { tipo: 'tarjeta', sub: 'subPlantilla' } }); });
     T(() => { const s = new Set(); ps.forEach(p => nuestros(p).forEach(g => { if (g.asistenteId != null) s.add(String(g.asistenteId)); else if (g.asistente) s.add(String(g.asistente)); }));
-      if (s.size >= 4) add({ id: 'asistentes|' + s.size, e: '🤲', big: `${s.size} asistentes`, txt: `<b>${s.size} niños distintos</b> han dado alguna asistencia de gol esta temporada.`, ctx: 'El gol es cosa de todos.', ir: { tipo: 'tarjeta', sub: 'subSinergias' } }); });
+      if (s.size >= 4) add({ id: 'asistentes|' + s.size, e: '🤲', big: `${s.size} asistentes`, txt: `<b>${s.size} niños distintos</b> han dado alguna asistencia de gol esta temporada.`, ctx: 'El gol es cosa de todos.', ir: { tipo: 'tarjeta', sub: 'subCadenas', dentro: 'Sociedades goleadoras' } }); });
     // 🎉 el partido con más goleadores
     T(() => { let b = null; ps.forEach(p => { const s = new Set(nuestros(p).filter(g => !g.propia && g.origen !== 'propia' && g.jugadorId != null).map(g => String(g.jugadorId))); if (s.size >= 4 && (!b || s.size > b.n)) b = { p, n: s.size }; });
       if (b) add({ id: 'repartido|' + b.p.fecha + '|' + b.n, e: '🎊', big: `${b.n} goleadores`, txt: `Contra ${riv(b.p)} marcaron <b>${b.n} niños distintos</b>: el partido más repartido de la temporada.`, ctx: fec(b.p), ir: { tipo: 'tarjeta', sub: 'subPartidos' } }); });

@@ -2626,6 +2626,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v375 (visor, sin cambios en la app) · Comparativa: por defecto, los dos jugadores de campo con más minutos (el portero no tiene hexágono).
   // v374 (visor, sin cambios en la app) · 🏅 Once ideal: la formación marca los huecos del campo y cada niño va al hueco más cercano a su puesto real (dibujo equilibrado y sin montarse).
   // v373 (visor, sin cambios en la app) · 🏅 Once ideal: cada niño en su puesto exacto (el que más ha jugado dentro de su línea en ese periodo) y solo «Temporada» y «Últimos 5 partidos».
   // v372 (visor, sin cambios en la app) · Rachas: fuera la pestaña «Sin perder con él» (premiaba no haber jugado los partidos difíciles); también sale de los récords.
@@ -14765,6 +14766,7 @@
     let R; try { R = estilosTemporada(t); } catch (e) { return ''; }
     const xa = R[a.id], xb = R[b.id];
     if (!xa || !xb || xa.portero || xb.portero) {
+      if ((xa && xa.portero) || (xb && xb.portero)) return `<div style="font-size:11px; color:#94a3b8; margin:6px 0 10px;">🧤 El portero no tiene hexágono de estilo: elige a dos jugadores de campo para verlo.</div>`;
       const falta = [xa ? null : a, xb ? null : b].filter(Boolean);
       return falta.length ? `<div style="font-size:11px; color:#94a3b8; margin:6px 0 10px;">🎨 El hexágono de estilo sale con ${ESTILO_MIN}' jugados (${falta.map(j => estEsc(estNom(j))).join(' y ')} aún no ${falta.length > 1 ? 'llegan' : 'llega'}).</div>` : '';
     }
@@ -14803,7 +14805,8 @@
   function cvJugadoresHTML(t) {
     const js = Object.values(t.jugadores || {}).filter(j => (j.minutos || 0) > 0 || (j.partidos || 0) > 0).sort((a, b) => (Number(a.dorsal) || 99) - (Number(b.dorsal) || 99));
     if (js.length < 2) return '<div class="loader">Hacen falta al menos dos jugadores con minutos</div>';
-    const porMin = js.slice().sort((x, y) => (y.minutos || 0) - (x.minutos || 0)); // por defecto, los dos con más minutos
+    const esPor = j => { try { return pesoEsPortero(j); } catch (e) { return false; } };
+    const porMin = js.slice().sort((x, y) => (esPor(x) - esPor(y)) || (y.minutos || 0) - (x.minutos || 0)); // por defecto, los dos con más minutos (v375: sin el portero, que no tiene hexágono)
     if (!js.some(j => String(j.id) === String(cvJ1))) cvJ1 = String(porMin[0].id);
     if (!js.some(j => String(j.id) === String(cvJ2)) || String(cvJ2) === String(cvJ1)) cvJ2 = String(porMin.find(j => String(j.id) !== String(cvJ1)).id);
     const ops = js.map(j => ({ v: j.id, t: `#${j.dorsal ?? ''} ${(j.name || '').split(' ')[0]}` }));

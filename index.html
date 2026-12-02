@@ -2631,6 +2631,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v370 (visor, sin cambios en la app) · 📊 Comparativa «Jugador contra jugador»: los dos hexágonos de estilo superpuestos (rosa y azul), su estilo y 2 superpoderes de cada uno, el % de parecido y en qué se diferencian; los números siguen debajo.
   // v369 (visor, sin cambios en la app) · 🏅 Once ideal en un campo con fotos, elegido por el peso en el equipo en cada línea (con 70' de relleno a la media), con periodo Temporada · Esta vuelta · Últimos 5 y «A las puertas» debajo.
   // v368 (visor + app v294) · 🔥 Rachas de verdad: del equipo (victorias, sin perder, marcando, portería a cero) frente a su récord, de cada niño por pestañas (marcando, asistiendo, en verde, sin perder con él y titular, con todos los que llevan racha), los récords de racha y «🔔 A punto de…» (también en la tarjeta del próximo partido y en la Previa IA). Fuera de aquí el balance V/E/D y los goles (ya están en Medias).
   // v367 (visor, sin cambios en la app) · 🗓️ Mapa de calor: botón «Ver toda la temporada en grande» (pantalla completa y en horizontal, como el Modo TV), porque el visor instalado está bloqueado en vertical y no gira solo.
@@ -14678,6 +14679,47 @@
       </div></div>`;
   }
   const cvSel = (id, val, opciones, accion) => `<select id="${id}" onchange="${accion}" style="flex:1; min-width:0; min-height:42px; padding:6px 8px; border-radius:9px; background:#0f172a; color:#e2e8f0; border:1px solid rgba(255,255,255,.12); font-size:12px;">${opciones.map(o => `<option value="${cvEsc(o.v)}" ${String(o.v) === String(val) ? 'selected' : ''}>${cvEsc(o.t)}</option>`).join('')}</select>`;
+  // v370 · Los dos estilos, uno encima del otro: hexágonos superpuestos (colores de la comparativa), su estilo,
+  // 2 superpoderes de cada uno, cuánto se parecen y en qué se diferencian. No sale si alguno es portero o no tiene estilo.
+  function cvEstilosHTML(t, a, b) {
+    let R; try { R = estilosTemporada(t); } catch (e) { return ''; }
+    const xa = R[a.id], xb = R[b.id];
+    if (!xa || !xb || xa.portero || xb.portero) {
+      const falta = [xa ? null : a, xb ? null : b].filter(Boolean);
+      return falta.length ? `<div style="font-size:11px; color:#94a3b8; margin:6px 0 10px;">🎨 El hexágono de estilo sale con ${ESTILO_MIN}' jugados (${falta.map(j => estEsc(estNom(j))).join(' y ')} aún no ${falta.length > 1 ? 'llegan' : 'llega'}).</div>` : '';
+    }
+    const c = 120, r = 88, full = {}, mid = {}; ESTILO_EJES.forEach(e => { full[e.k] = 100; mid[e.k] = 50; });
+    const ejes = ESTILO_EJES.map((e, i) => { const an = -Math.PI / 2 + i * Math.PI / 3; return `<line x1="${c}" y1="${c}" x2="${(c + r * Math.cos(an)).toFixed(1)}" y2="${(c + r * Math.sin(an)).toFixed(1)}" stroke="#232c3b"></line>`; }).join('');
+    const etis = ESTILO_EJES.map((e, i) => {
+      const an = -Math.PI / 2 + i * Math.PI / 3, x = c + (r + 16) * Math.cos(an), y = c + (r + 16) * Math.sin(an) + 4;
+      const anc = Math.abs(Math.cos(an)) < .2 ? 'middle' : (Math.cos(an) > 0 ? 'start' : 'end');
+      const va = xa.pct[e.k] || 0, vb = xb.pct[e.k] || 0, gana = Math.abs(va - vb) >= 10 ? (va > vb ? CV_A : CV_B) : '#94a3b8';
+      return `<text x="${x.toFixed(1)}" y="${(i === 0 ? y - 4 : i === 3 ? y + 6 : y).toFixed(1)}" text-anchor="${anc}" fill="${gana}" font-size="11" font-weight="${gana === '#94a3b8' ? 600 : 800}" font-family="Inter, system-ui, sans-serif">${e.n}</text>`;
+    }).join('');
+    const svg = `<svg viewBox="-62 -6 364 252" width="100%" style="max-width:330px; display:block; margin:0 auto;" role="img" aria-label="Estilos de ${estEsc(estNom(a))} y ${estEsc(estNom(b))}">
+      <polygon points="${estPuntos(full, r, c)}" fill="none" stroke="#2a3446" stroke-width="1.5"></polygon>${ejes}
+      <polygon points="${estPuntos(mid, r, c)}" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4 4"></polygon>
+      <polygon points="${estPuntos(xb.pct, r, c)}" fill="${CV_B}33" stroke="${CV_B}" stroke-width="2.5" stroke-linejoin="round"></polygon>
+      <polygon points="${estPuntos(xa.pct, r, c)}" fill="${CV_A}33" stroke="${CV_A}" stroke-width="2.5" stroke-linejoin="round"></polygon>${etis}</svg>`;
+    const dif = ESTILO_EJES.map(e => ({ e, d: (xa.pct[e.k] || 0) - (xb.pct[e.k] || 0) }));
+    const parecido = Math.max(0, Math.round(100 - dif.reduce((s2, x) => s2 + Math.abs(x.d), 0) / dif.length));
+    const ma = dif.slice().sort((p, q) => q.d - p.d)[0], mb = dif.slice().sort((p, q) => p.d - q.d)[0];
+    const partes = [];
+    if (ma.d >= 10) partes.push(`<b style="color:${CV_A};">${estEsc(estNom(a))}</b> ${ma.e.mas}`);
+    if (mb.d <= -10) partes.push(`<b style="color:${CV_B};">${estEsc(estNom(b))}</b> ${mb.e.mas}`);
+    const frase = partes.length ? partes.join('; ') + '.' : 'Juegan casi igual.';
+    const col = (x, j, cc) => { const E = ESTILOS[x.estilo] || {}; const sp = (x.sp || []).slice(0, 2);
+      return `<div style="flex:1; min-width:0; background:#0f1520; border:1px solid ${cc}55; border-radius:12px; padding:9px 10px;">
+        <div style="font-size:10px; font-weight:800; letter-spacing:1px; color:${cc};">${estEsc(estNom(j)).toUpperCase()}</div>
+        <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:13.5px; color:#fff; margin:2px 0 4px;">${estEsc(E.n || '')}</div>
+        ${sp.length ? sp.map(z => `<div style="font-size:11px; line-height:1.35; color:#cbd5e1; margin-top:3px;"><b style="color:${z.r === 1 ? cc : '#e2e8f0'};">${z.r}.º</b> ${estEsc(String(z.txt || '').replace(/^En /, 'en '))}</div>`).join('') : `<div style="font-size:11px; color:#94a3b8;">${x.fuerte ? 'Su punto fuerte: ' + estEsc(x.fuerte.n) : ''}</div>`}</div>`; };
+    return `<div style="margin:6px 0 12px;">
+      <div style="display:flex; justify-content:center; gap:14px; font-size:11px; font-weight:800; margin-bottom:2px;"><span style="color:${CV_A};">■ ${estEsc(estNom(a))}</span><span style="color:${CV_B};">■ ${estEsc(estNom(b))}</span><span style="color:#64748b; font-weight:600;">┄ mitad del equipo</span></div>
+      ${svg}
+      <div style="text-align:center; margin:2px 0 10px;"><span style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:20px; color:#f5c542;">${parecido} %</span> <span style="font-size:12px; color:#cbd5e1;">de parecido</span><div style="font-size:12px; color:#cbd5e1; margin-top:3px;">${frase}</div></div>
+      <div style="display:flex; gap:8px;">${col(xa, a, CV_A)}${col(xb, b, CV_B)}</div>
+    </div>`;
+  }
   function cvJugadoresHTML(t) {
     const js = Object.values(t.jugadores || {}).filter(j => (j.minutos || 0) > 0 || (j.partidos || 0) > 0).sort((a, b) => (Number(a.dorsal) || 99) - (Number(b.dorsal) || 99));
     if (js.length < 2) return '<div class="loader">Hacen falta al menos dos jugadores con minutos</div>';
@@ -14708,6 +14750,8 @@
     return `<div style="display:flex; gap:8px; align-items:center;">${cvSel('cvJ1', cvJ1, ops, "cvJugSet(1,this.value)")}<span style="color:#64748b; font-size:12px;">vs</span>${cvSel('cvJ2', cvJ2, ops, "cvJugSet(2,this.value)")}</div>
       <div style="display:flex; gap:6px; margin:10px 0;">${boton('tot', 'Totales')}${boton('p70', "Por 70'")}</div>
       <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">${cab(a, CV_A)}<span style="color:#64748b; font-weight:800;">⚔️</span>${cab(b, CV_B)}</div>
+      ${(() => { try { return cvEstilosHTML(t, a, b); } catch (e) { console.error('Comparativa de estilos:', e); return ''; } })()}
+      <div style="font:800 10.5px Montserrat,sans-serif; letter-spacing:.8px; color:#cbd5e1; margin:4px 0 2px;">LOS NÚMEROS</div>
       ${filas.join('')}
       <div style="font-size:10.5px; color:#94a3b8; line-height:1.45; margin-top:8px;">En color, el mejor de los dos en cada fila. «Por 70'» iguala a quien juega más y a quien juega menos. Toca un nombre para abrir su ficha.</div>`;
   }

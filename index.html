@@ -2626,6 +2626,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v373 (visor, sin cambios en la app) · 🏅 Once ideal: cada niño en su puesto exacto (el que más ha jugado dentro de su línea en ese periodo) y solo «Temporada» y «Últimos 5 partidos».
   // v372 (visor, sin cambios en la app) · Rachas: fuera la pestaña «Sin perder con él» (premiaba no haber jugado los partidos difíciles); también sale de los récords.
   // v371 (visor, sin cambios en la app) · ⏱ Minutos en una sola tarjeta: goles por tramos con la franja de cómo iba el marcador en cada tramo (se puede tocar), 4 cajas con los momentos del partido y «Lo que dice el partido tipo»; origen, momentos en detalle y tiempo por marcador quedan plegados.
   // v370 (visor, sin cambios en la app) · 📊 Comparativa «Jugador contra jugador»: los dos hexágonos de estilo superpuestos (rosa y azul), su estilo y 2 superpoderes de cada uno, el % de parecido y en qué se diferencian; los números siguen debajo.
@@ -15401,8 +15402,8 @@
     if (Object.keys(t.jugadores || {}).length === 0 || !ps.length) { cont.innerHTML = '<div class="loader">Sin datos aún</div>'; return; }
     // periodo
     let idx = null, txtP = 'toda la temporada', minO = 70;
-    if (oi369P === 'vuelta') { let VU = []; try { VU = mc365Vueltas(t); } catch (e) {} const vMax = Math.max(1, ...VU); idx = new Set(ps.map((p, i) => i).filter(i => VU[i] === vMax)); txtP = `la ${vMax}.ª vuelta`; minO = 35; }
-    else if (oi369P === 'ult5') { idx = new Set(ps.map((p, i) => i).slice(-5)); txtP = 'los últimos 5 partidos'; minO = 35; }
+    if (oi369P !== 'temp' && oi369P !== 'ult5') oi369P = 'temp'; // v373: sin «Esta vuelta»
+    if (oi369P === 'ult5') { idx = new Set(ps.map((p, i) => i).slice(-5)); txtP = 'los últimos 5 partidos'; minO = 35; }
     const V = oi369Valores(t, idx);
     const { cupos, asignados, candidatosPorJugador } = calcularMejorOnce(t, formacion, V, minO);
     const fmt = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1).replace('.', ',');
@@ -15414,21 +15415,40 @@
         <span style="margin-top:3px; font-size:10.5px; font-weight:800; color:#fff; background:rgba(10,14,20,.78); padding:1px 6px; border-radius:6px; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis;">${escHtml((c.nombre || '').split(' ')[0])}</span>
         <span style="margin-top:2px; font:900 9.5px Montserrat,sans-serif; color:${c.val >= 0 ? '#4ade80' : '#f87171'};">${fmt(c.val)}</span></div>`;
     };
-    // filas del campo: delanteros arriba; los medios se parten como en la formación (p. ej. 4-2-3-1 → 3 arriba y 2 abajo)
-    const esq = formacion.split('-').map(Number);
-    const ordV = a => a.slice().sort((x, y) => y.val - x.val);
-    const medios = ordV(asignados.centrocampista);
-    const filasMed = esq.length === 4 ? [medios.slice(esq[1], esq[1] + esq[2]), medios.slice(0, esq[1])] : [medios];
-    const filas = [ordV(asignados.delantero), ...filasMed, ordV(asignados.defensa), asignados.portero];
+    // v373 · cada niño en su PUESTO EXACTO: el que más minutos ha jugado dentro de su línea en el periodo (si no se sabe, el
+    // de la temporada; y si tampoco, el puesto típico de la línea). Si varios comparten puesto, se abren a los lados.
+    const XY = { POR: [50, 92], LI: [13, 72], DFC: [50, 77], LD: [87, 72], MCD: [50, 60], MC: [50, 44], MI: [13, 40], MD: [87, 40], MP: [50, 29], EI: [15, 15], ED: [85, 15], DC: [50, 10] };
+    const DEF = { portero: 'POR', defensa: 'DFC', centrocampista: 'MC', delantero: 'DC' };
+    const puestoDe = (c) => {
+      const j = (t.jugadores || {})[c.id] || Object.values(t.jugadores || {}).find(x => String(x.id) === String(c.id)); if (!j) return DEF[c.pos];
+      const m = {};
+      (j.historial || []).forEach(h => { const i2 = ps.findIndex(p => p.fecha === h.fecha && p.rival === h.rival); if (i2 < 0 || (idx && !idx.has(i2))) return; Object.keys(h.puestos || {}).forEach(pu => { if (PUESTO_LINEA_V[pu] === c.pos) m[pu] = (m[pu] || 0) + (Number(h.puestos[pu]) || 0); }); });
+      let mejor = null, max = 0; Object.keys(m).forEach(pu => { if (m[pu] > max) { max = m[pu]; mejor = pu; } });
+      if (!mejor) { try { mejor = puestoPrincipalV(j, c.pos); } catch (e) {} }
+      return mejor && XY[mejor] ? mejor : DEF[c.pos];
+    };
+    const items = [];
+    ['delantero', 'centrocampista', 'defensa', 'portero'].forEach(pos => {
+      asignados[pos].forEach(c => items.push({ c, pu: puestoDe(c) }));
+      for (let k = asignados[pos].length; k < cupos[pos]; k++) items.push({ c: null, pu: DEF[pos] });
+    });
+    const grupos = {}; items.forEach(it => { (grupos[it.pu] = grupos[it.pu] || []).push(it); });
+    Object.keys(grupos).forEach(pu => {
+      const g = grupos[pu].sort((a, b) => (a.c ? 0 : 1) - (b.c ? 0 : 1) || ((b.c && b.c.val) || 0) - ((a.c && a.c.val) || 0)), n2 = g.length, [bx, by] = XY[pu];
+      const paso = n2 >= 3 ? 24 : 26;
+      g.forEach((it, k) => {
+        let x = bx + (k - (n2 - 1) / 2) * paso;
+        if (bx < 30) x = bx + k * paso; else if (bx > 70) x = bx - k * paso; // bandas: hacia dentro
+        it.x = Math.max(11, Math.min(89, x)); it.y = by;
+      });
+    });
     const hueco = `<div style="display:flex; flex-direction:column; align-items:center; width:62px; opacity:.5;"><span style="width:40px; height:40px; border-radius:50%; border:2px dashed rgba(255,255,255,.5);"></span><span style="font-size:9.5px; color:#e2e8f0; margin-top:3px;">sin datos</span></div>`;
-    const faltan = { delantero: cupos.delantero - asignados.delantero.length, centrocampista: cupos.centrocampista - asignados.centrocampista.length, defensa: cupos.defensa - asignados.defensa.length, portero: cupos.portero - asignados.portero.length };
-    const posDeFila = [ 'delantero', ...filasMed.map(() => 'centrocampista'), 'defensa', 'portero' ];
-    const campo = `<div style="position:relative; border-radius:14px; overflow:hidden; padding:14px 6px; background:repeating-linear-gradient(0deg,#1e6b35 0 9%,#22753a 9% 18%); border:2px solid rgba(255,255,255,.25); display:flex; flex-direction:column; gap:14px;">
+    const campo = `<div style="position:relative; width:100%; aspect-ratio:68/112; border-radius:14px; overflow:hidden; background:repeating-linear-gradient(0deg,#1e6b35 0 9%,#22753a 9% 18%); border:2px solid rgba(255,255,255,.25);">
       <div style="position:absolute; left:0; right:0; top:50%; border-top:2px solid rgba(255,255,255,.28);"></div>
       <div style="position:absolute; left:50%; top:50%; width:70px; height:70px; margin:-35px 0 0 -35px; border:2px solid rgba(255,255,255,.28); border-radius:50%;"></div>
-      ${filas.map((fl, k) => { const pos = posDeFila[k]; const extra = (k === filas.length - 1 || pos !== 'centrocampista' || k === filasMed.length) ? Math.max(0, faltan[pos]) : 0; if (pos === 'centrocampista' && k !== filasMed.length) { /* el hueco de medios va en la última fila de medios */ }
-        const items = fl.map(c => ficha(c, fl.length >= 4)).concat(Array.from({ length: extra }).map(() => hueco));
-        return items.length ? `<div style="position:relative; display:flex; justify-content:space-evenly; align-items:flex-start;">${items.join('')}</div>` : ''; }).join('')}
+      <div style="position:absolute; left:22%; right:22%; top:0; height:13%; border:2px solid rgba(255,255,255,.28); border-top:none;"></div>
+      <div style="position:absolute; left:22%; right:22%; bottom:0; height:13%; border:2px solid rgba(255,255,255,.28); border-bottom:none;"></div>
+      ${items.map(it => `<div style="position:absolute; left:${it.x}%; top:${it.y}%; transform:translate(-50%,-50%);">${it.c ? ficha(it.c, true) : hueco}${it.c ? `<div style="text-align:center; font:800 8.5px Montserrat,sans-serif; color:rgba(255,255,255,.7); margin-top:1px;">${it.pu}</div>` : ''}</div>`).join('')}
     </div>`;
     // a las puertas: los siguientes de cada línea que no han entrado
     const enOnce = new Set(Object.values(asignados).flat().map(c => String(c.id)));
@@ -15438,7 +15458,7 @@
       return c.length ? `<div style="display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid rgba(255,255,255,.06); font-size:12px;"><span style="width:104px; color:#94a3b8; font-weight:700;">${etiq[pos]}</span><span style="flex:1; color:#e2e8f0;">${c.map(o => `<b>${escHtml((o.nombre || '').split(' ')[0])}</b> <span style="color:${o.val >= 0 ? '#4ade80' : '#f87171'};">${fmt(o.val)}</span>`).join(' · ')}</span></div>` : '';
     }).join('');
     const bo = (p, l) => `<button type="button" onclick="oi369Periodo('${p}')" style="flex:1; min-height:36px; border-radius:9px; border:1px solid ${oi369P === p ? '#f5c542' : 'rgba(255,255,255,.08)'}; background:${oi369P === p ? 'rgba(245,197,66,.12)' : '#0f141b'}; color:${oi369P === p ? '#f5c542' : '#94a3b8'}; font:800 10.5px Montserrat,sans-serif;">${l}</button>`;
-    cont.innerHTML = `<div style="display:flex; gap:6px; margin-bottom:10px;">${bo('temp', 'Temporada')}${bo('vuelta', 'Esta vuelta')}${bo('ult5', 'Últimos 5')}</div>
+    cont.innerHTML = `<div style="display:flex; gap:6px; margin-bottom:10px;">${bo('temp', 'Temporada')}${bo('ult5', 'Últimos 5 partidos')}</div>
       ${campo}
       ${puertas ? `<div class="card-title" style="margin-top:14px;">🚪 A las puertas</div>${puertas}` : ''}
       <div style="font-size:10.5px; color:#94a3b8; line-height:1.45; margin-top:10px;">El mejor once de ${txtP} por su <b>peso en el equipo</b> en cada línea: cómo ha estado cada niño frente a sus compañeros del mismo partido, así que ni las goleadas ni jugar más minutos lo inflan. A quien ha jugado poco se le acerca a la media (70' de relleno). Hace falta haber jugado al menos ${minO}' en esa línea.</div>`;

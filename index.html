@@ -2626,6 +2626,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v374 (visor, sin cambios en la app) · 🏅 Once ideal: la formación marca los huecos del campo y cada niño va al hueco más cercano a su puesto real (dibujo equilibrado y sin montarse).
   // v373 (visor, sin cambios en la app) · 🏅 Once ideal: cada niño en su puesto exacto (el que más ha jugado dentro de su línea en ese periodo) y solo «Temporada» y «Últimos 5 partidos».
   // v372 (visor, sin cambios en la app) · Rachas: fuera la pestaña «Sin perder con él» (premiaba no haber jugado los partidos difíciles); también sale de los récords.
   // v371 (visor, sin cambios en la app) · ⏱ Minutos en una sola tarjeta: goles por tramos con la franja de cómo iba el marcador en cada tramo (se puede tocar), 4 cajas con los momentos del partido y «Lo que dice el partido tipo»; origen, momentos en detalle y tiempo por marcador quedan plegados.
@@ -15427,20 +15428,29 @@
       if (!mejor) { try { mejor = puestoPrincipalV(j, c.pos); } catch (e) {} }
       return mejor && XY[mejor] ? mejor : DEF[c.pos];
     };
+    // v374 · la formación marca los HUECOS del campo y cada niño va al hueco más cercano a donde juega de verdad
+    // (el reparto dentro de cada línea es el que menos los mueve de su sitio). Así el dibujo siempre queda equilibrado.
+    const HUECOS = {
+      '4-2-3-1': [['POR', 50, 92], ['LI', 13, 70], ['DFC', 37, 75], ['DFC', 63, 75], ['LD', 87, 70], ['MCD', 33, 59], ['MCD', 67, 59], ['MI', 13, 39], ['MP', 50, 36], ['MD', 87, 39], ['DC', 50, 12]],
+      '4-3-3': [['POR', 50, 92], ['LI', 13, 70], ['DFC', 37, 75], ['DFC', 63, 75], ['LD', 87, 70], ['MC', 24, 48], ['MCD', 50, 58], ['MC', 76, 48], ['EI', 15, 19], ['DC', 50, 12], ['ED', 85, 19]],
+      '4-4-2': [['POR', 50, 92], ['LI', 13, 70], ['DFC', 37, 75], ['DFC', 63, 75], ['LD', 87, 70], ['MI', 13, 46], ['MC', 37, 53], ['MC', 63, 53], ['MD', 87, 46], ['DC', 34, 15], ['DC', 66, 15]],
+      '3-5-2': [['POR', 50, 92], ['DFC', 22, 73], ['DFC', 50, 76], ['DFC', 78, 73], ['MI', 11, 45], ['MC', 30, 50], ['MCD', 50, 59], ['MC', 70, 50], ['MD', 89, 45], ['DC', 34, 15], ['DC', 66, 15]],
+      '3-4-3': [['POR', 50, 92], ['DFC', 22, 73], ['DFC', 50, 76], ['DFC', 78, 73], ['MI', 13, 49], ['MC', 37, 55], ['MC', 63, 55], ['MD', 87, 49], ['EI', 17, 19], ['DC', 50, 12], ['ED', 83, 19]]
+    };
+    const huecos = (HUECOS[formacion] || HUECOS['4-2-3-1']).map(([pu, x, y]) => ({ pu, x, y, lin: PUESTO_LINEA_V[pu] }));
     const items = [];
+    const permut = (arr) => arr.length <= 1 ? [arr] : arr.flatMap((v, k) => permut(arr.slice(0, k).concat(arr.slice(k + 1))).map(r => [v].concat(r)));
     ['delantero', 'centrocampista', 'defensa', 'portero'].forEach(pos => {
-      asignados[pos].forEach(c => items.push({ c, pu: puestoDe(c) }));
-      for (let k = asignados[pos].length; k < cupos[pos]; k++) items.push({ c: null, pu: DEF[pos] });
-    });
-    const grupos = {}; items.forEach(it => { (grupos[it.pu] = grupos[it.pu] || []).push(it); });
-    Object.keys(grupos).forEach(pu => {
-      const g = grupos[pu].sort((a, b) => (a.c ? 0 : 1) - (b.c ? 0 : 1) || ((b.c && b.c.val) || 0) - ((a.c && a.c.val) || 0)), n2 = g.length, [bx, by] = XY[pu];
-      const paso = n2 >= 3 ? 24 : 26;
-      g.forEach((it, k) => {
-        let x = bx + (k - (n2 - 1) / 2) * paso;
-        if (bx < 30) x = bx + k * paso; else if (bx > 70) x = bx - k * paso; // bandas: hacia dentro
-        it.x = Math.max(11, Math.min(89, x)); it.y = by;
-      });
+      const hs = huecos.filter(h => h.lin === pos), ks = asignados[pos].map(c => { const pu = puestoDe(c); return { c, pu, xy: XY[pu] || XY[DEF[pos]] }; });
+      if (!hs.length) { ks.forEach(k => items.push({ c: k.c, pu: k.pu, x: k.xy[0], y: k.xy[1] })); return; }
+      // el mejor reparto: el que menos mueve a los niños de su sitio (si hay más huecos que niños, quedan libres)
+      const idxH = hs.map((h, k) => k);
+      let mejor = null, coste = Infinity;
+      const cost = (k, h) => (k.pu === h.pu ? 0 : 1) * 40 + Math.hypot(k.xy[0] - h.x, k.xy[1] - h.y);
+      (idxH.length <= 6 ? permut(idxH) : [idxH]).forEach(pm => { let c2 = 0; ks.forEach((k, a) => { c2 += pm[a] != null ? cost(k, hs[pm[a]]) : 999; }); if (c2 < coste) { coste = c2; mejor = pm; } });
+      const usados = new Set();
+      ks.forEach((k, a) => { const h = hs[mejor[a]]; usados.add(mejor[a]); items.push({ c: k.c, pu: k.pu, x: h.x, y: h.y }); });
+      hs.forEach((h, k) => { if (!usados.has(k)) items.push({ c: null, pu: h.pu, x: h.x, y: h.y }); });
     });
     const hueco = `<div style="display:flex; flex-direction:column; align-items:center; width:62px; opacity:.5;"><span style="width:40px; height:40px; border-radius:50%; border:2px dashed rgba(255,255,255,.5);"></span><span style="font-size:9.5px; color:#e2e8f0; margin-top:3px;">sin datos</span></div>`;
     const campo = `<div style="position:relative; width:100%; aspect-ratio:68/112; border-radius:14px; overflow:hidden; background:repeating-linear-gradient(0deg,#1e6b35 0 9%,#22753a 9% 18%); border:2px solid rgba(255,255,255,.25);">

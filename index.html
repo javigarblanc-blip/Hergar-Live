@@ -1026,6 +1026,16 @@
   /* v276 · chips del próximo partido */
   .px-chips { position:sticky; top:0; z-index:20; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin:0 -12px 12px; padding:8px 12px; background:rgba(17,24,39,.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-top:1px solid rgba(255,255,255,.1); border-bottom:1px solid rgba(255,255,255,.1); }
   .px-chips::-webkit-scrollbar { display:none; }
+  /* v377 · próximo partido plegado */
+  .px-dest { margin:0 0 12px; border-radius:12px; padding:10px 12px; background:rgba(245,197,66,.09); border:1px solid rgba(245,197,66,.3); font-size:12.5px; line-height:1.4; color:#e2e8f0; }
+  .px-dest b { color:#f5c542; }
+  .px-idx { display:none; font-family:'Montserrat',sans-serif; font-weight:800; font-size:10px; letter-spacing:1px; color:#94a3b8; margin:2px 0 7px; }
+  .px-boton { display:block; width:100%; min-height:40px; margin:4px 0 2px; border-radius:11px; border:1px solid rgba(46,213,115,.35); background:rgba(46,213,115,.1); color:#2ed573; font:800 12.5px Montserrat,sans-serif; cursor:pointer; }
+  .px-ver, #proximoPartidoCard:not(.px-plegada) .px-dest { display:none; }
+  .px-plegada .px-ver, .px-plegada .px-idx { display:block; }
+  .px-plegada .px-resto { display:none; }
+  .px-plegada .px-chips { position:static; flex-wrap:wrap; overflow:visible; margin:0 0 8px; padding:0; background:none; backdrop-filter:none; -webkit-backdrop-filter:none; border:none; box-shadow:none; }
+  .px-plegada .px-chips button { min-height:34px; font-size:11.5px; }
   .px-chips button { flex:none; min-height:38px; padding:0 12px; border-radius:999px; border:1px solid rgba(255,255,255,.15); background:transparent; color:#cbd5e1; font-family:'Montserrat',sans-serif; font-weight:800; font-size:11.5px; white-space:nowrap; cursor:pointer; }
   .px-chips button.on { background:rgba(180,20,56,.5); border-color:#e11d48; color:#fff; }
   @media (prefers-reduced-motion: reduce) { .hp-pie b i { transition:none; } }
@@ -2626,6 +2636,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v377 (visor, sin cambios en la app) · 📣 Próximo partido plegado: a la vista la cabecera, el 🔮 pronóstico (lo que más se mira), la 🤖 Previa IA y una frase destacada (lo que está en juego o el «A punto de…»); los chips hacen de índice y abren el bloque; «Ver la previa completa» la abre y se recuerda en ese móvil. El día de partido, los convocados también a la vista.
   // v376 (visor, sin cambios en la app) · ⭐ Mi hijo: tarjeta «🔥 Sus rachas» debajo de su último partido (compacta: «A punto de…» si lo hay y chips; «Ver el detalle» despliega las cajitas y sus mejores rachas).
   // v375 (visor, sin cambios en la app) · Comparativa: por defecto, los dos jugadores de campo con más minutos (el portero no tiene hexágono).
   // v374 (visor, sin cambios en la app) · 🏅 Once ideal: la formación marca los huecos del campo y cada niño va al hueco más cercano a su puesto real (dibujo equilibrado y sin montarse).
@@ -13158,8 +13169,9 @@
       if (mg && mg.goles) out.push({ ico: '⚽', t: `Máximo goleador: <b>${nom(mg)}</b>, con ${mg.goles} ${Number(mg.goles) === 1 ? 'gol' : 'goles'}` }); }
     return out.slice(0, 3);
   }
+  let pxDestJuego = '', pxDestAP = ''; // v377 · frase destacada de la tarjeta plegada
   function proxSeccionesHTML(liga, p, esCasa) {
-    proxEstilos(); pronEstilos();
+    proxEstilos(); pronEstilos(); pxDestJuego = ''; pxDestAP = '';
     const HC = '#ff5c7a'; let RC = '#4dabf7';
     try { const eqR = liga.equipos.find(e => e.id === (esCasa ? p.visitante : p.local)), c = colorEquipoV(eqR); if (c) RC = colorTextoV(c); } catch (e) {} // v231
     let h = '';
@@ -13181,7 +13193,7 @@
         const [w, d] = pronGanaEmpata(lamH, lamR), l = Math.max(0, 1 - w - d);
         const pL = esCasa ? w : l, pV = esCasa ? l : w, colL = esCasa ? HC : RC, colV = esCasa ? RC : HC;
         const tx = c => c === HC ? '#fff' : colorSobreV(RC);
-        h += `<div class="prox-sec"><div class="prox-t">🔮 Pronóstico</div>
+        h += `<div class="prox-sec"><div class="prox-t" style="display:flex; justify-content:space-between; align-items:baseline;"><span>🔮 Pronóstico</span><span style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:24px; color:${HC}; line-height:1;">${pronPct(w)}%<small style="font:700 11px Inter,sans-serif; color:#cbd5e1; margin-left:4px;">gana Hergar</small></span></div>
           <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:800; font-family:'Montserrat',sans-serif; margin-bottom:5px;"><span style="color:${colL}">Gana ${pronEsc(nombres[IDX[p.local]])}</span><span style="color:#94a3b8">Empate</span><span style="color:${colV}">Gana ${pronEsc(nombres[IDX[p.visitante]])}</span></div>
           <div class="pron-tri"><div style="width:${pL*100}%; background:${colL}; color:${tx(colL)}">${pL >= .1 ? pronPct(pL) + '%' : ''}</div><div class="d" style="width:${d*100}%">${d >= .1 ? pronPct(d) + '%' : ''}</div><div style="width:${pV*100}%; background:${colV}; color:${tx(colV)}">${pV >= .1 ? pronPct(pV) + '%' : ''}</div></div></div>`;
         // Lo que está en juego (solo si es el siguiente partido de Hergar)
@@ -13191,11 +13203,13 @@
           const mio = esCasa ? { G: c.L, E: c.E, P: c.V } : { G: c.V, E: c.E, P: c.L };
           const chip = (t, x) => { const v = fr(x), dl = Math.round((v - champ) * 100);
             return `<div class="prox-chip"><div class="l">${t}</div><div class="v">${x[1] ? pronPct(v) + '%' : '–'}</div><div class="dl" style="color:${dl > 0 ? '#2ed573' : dl < 0 ? '#ff5c7a' : '#94a3b8'}">${dl > 0 ? '▲ +' + dl : dl < 0 ? '▼ ' + dl : '='}</div></div>`; };
+          try { const vG = fr(mio.G); if (mio.G[1]) pxDestJuego = { dl: Math.round((vG - champ) * 100), html: `🏆 Si gana, sus opciones de ser campeón pasan del <b>${pronPct(champ)}%</b> al <b>${pronPct(vG)}%</b>.` }; } catch (e) {}
           h += `<div class="prox-sec"><div class="prox-t">🏆 Lo que está en juego</div>
             <div style="font-size:12px; color:#cbd5e1; margin-bottom:8px;">Opciones de ser campeón y subir a Segunda: <b style="color:#e2e8f0">${pronPct(champ)}%</b> ahora.</div>
             <div class="prox-chips">${chip('Si gana', mio.G)}${chip('Si empata', mio.E)}${chip('Si pierde', mio.P)}</div></div>`;
         }
         // v368 · 🔔 A punto de… (rachas que se pueden igualar o batir en este partido)
+        if (S.rest[m] === S.nextH) { try { const a0 = rachasCalc(ultimaTemporada).aPunto[0]; if (a0) pxDestAP = `🔔 ${a0.txt}`; } catch (e) {} }
         if (S.rest[m] === S.nextH) { try { const ap = rachasAPuntoHTML(ultimaTemporada, '🔔 A PUNTO DE… EN ESTE PARTIDO'); if (ap) h += `<div class="prox-sec">${ap}</div>`; } catch (e) { console.error('A punto de:', e); } }
       }
       // Cara a cara
@@ -13575,6 +13589,7 @@
     try { pintarNarracion(ultimoMatchData); } catch (e) {} // v193
     colocarRecordsHoy(); // v162
     try { pxMontarChips(card); } catch (e) { console.error('Chips del próximo partido:', e); } // v276
+    try { pxPlegar(card); } catch (e) { console.error('Próximo partido plegado:', e); } // v377
     try { dpArrancar(card, p); } catch (e) { console.error('Día de partido:', e); } // v281
     try { cabFinaPintar(); } catch (e) {} // v279
   }
@@ -13602,6 +13617,7 @@
     const card = document.getElementById('proximoPartidoCard'); if (!card) return;
     const el = k === 'previa' ? card.querySelector('.pv-caja') : card.querySelector('[data-px="📋 Convocados"]');
     if (!el) return;
+    pxAbrirSiOculto(el);
     window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - pxAlto()), behavior: 'smooth' });
   };
   // ── v276 · 🧭 Próximo partido: chips que bajan a cada bloque (se quedan pegados arriba al bajar y se marca el del bloque que ves) ──
@@ -13625,10 +13641,48 @@
   }
   window.pxIr = function (k) {
     const el = pxObjetivos[k]; if (!el) return;
+    pxAbrirSiOculto(el);
     const y = el.getBoundingClientRect().top + window.scrollY - pxAlto();
     window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
     pxMarcar(k);
   };
+  // ── v377 · 📣 Próximo partido plegado: a la vista la cabecera, el pronóstico, la Previa IA y una frase; el resto, a un toque ──
+  const PXP_KEY = 'hergarLive_pxAbierta';
+  function pxPlegar(card) {
+    if (vsS()) return;
+    const chips = card.querySelector('#pxChips'); if (!chips || chips.style.display === 'none') return;
+    const pron = [...card.children].find(el => el.getAttribute('data-px') === '🔮 Pronóstico');
+    const pv = [...card.children].find(el => el.classList.contains('pv-caja'));
+    const ancla = pv || chips;
+    if (pron) card.insertBefore(pron, ancla); // el % de ganar, siempre arriba
+    if (card.querySelector('.cartel.dp')) { // día de partido: los convocados también a la vista
+      const conv = [...card.children].find(el => el.getAttribute('data-px') === '📋 Convocados');
+      if (conv) card.insertBefore(conv, pron || ancla);
+    }
+    // todo lo que va detrás de los chips, a una caja que se pliega
+    const resto = document.createElement('div'); resto.className = 'px-resto';
+    while (chips.nextSibling) resto.appendChild(chips.nextSibling);
+    if (!resto.textContent.trim()) { while (resto.firstChild) card.appendChild(resto.firstChild); return; }
+    card.appendChild(resto);
+    resto.insertAdjacentHTML('beforeend', `<button type="button" class="px-boton" onclick="pxAbrir(false)">▴ Plegar la previa</button>`);
+    // frase destacada: lo que está en juego si es gordo; si no, el «A punto de…»; si no, lo que está en juego
+    const j = pxDestJuego, dest = j && j.dl >= 3 ? j.html : (pxDestAP || (j ? j.html : ''));
+    chips.insertAdjacentHTML('beforebegin', `${dest ? `<div class="px-dest">${dest}</div>` : ''}<div class="px-idx">TODA LA PREVIA</div>`);
+    chips.insertAdjacentHTML('afterend', `<button type="button" class="px-boton px-ver" onclick="pxAbrir(true)">Ver la previa completa ▾</button>`);
+    pxMontarChips(card); // el orden de los bloques ha cambiado
+    let abierta = false; try { abierta = localStorage.getItem(PXP_KEY) === '1'; } catch (e) {}
+    card.classList.toggle('px-plegada', !abierta);
+  }
+  window.pxAbrir = function (abrir) {
+    const card = document.getElementById('proximoPartidoCard'); if (!card) return;
+    card.classList.toggle('px-plegada', !abrir);
+    try { localStorage.setItem(PXP_KEY, abrir ? '1' : '0'); } catch (e) {}
+    if (!abrir) { const y = card.getBoundingClientRect().top + window.scrollY - pxCab() - 8; if (window.scrollY > y) window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }
+  };
+  function pxAbrirSiOculto(el) {
+    const card = el.closest('#proximoPartidoCard');
+    if (card && card.classList.contains('px-plegada') && el.closest('.px-resto')) card.classList.remove('px-plegada'); // abre sin cambiar su preferencia
+  }
   function pxMarcar(forzar) {
     const box = document.getElementById('pxChips'); if (!box || !pxObjetivos.length || !box.offsetParent) return;
     const tp = pxCab() + 'px'; if (box.style.top !== tp) box.style.top = tp; // pegado bajo la cabecera fina si se ve; si no, arriba del todo

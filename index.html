@@ -2630,6 +2630,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v366 (visor, sin cambios en la app) · 🗓️ Mapa de calor por vueltas (1.ª · 2.ª · 3.ª · Toda), abre en la que se está jugando; las casillas se ajustan al ancho del móvil para que quepa una vuelta sin deslizar, y al girar el móvil se ve la temporada entera.
   // v365 (visor, sin cambios en la app) · 🗓️ Mapa de calor con otra cara: historias arriba (racha más larga en verde, partido más coral, el que más ha crecido, el más regular), cada columna con el escudo del rival y el resultado, cada fila con la foto, ⭐ su mejor partido y ⚽ si marcó; se puede tocar una casilla, un niño o un partido. Orden por defecto «Mejor temporada»; «Regularidad» pasa a «En racha».
   // v364 (visor, sin cambios en la app) · Adiós a Sinergias (casi nadie la abría y la lista de «conexiones tácticas» no se entendía): las sociedades goleadoras pasan a Cadenas de gol, y el muro, el pegamento y «hacen mejores a los demás» a Química, plegados en «Más datos de parejas». Más análisis queda con 20 apartados.
   // v363 (visor, sin cambios en la app) · ⏳ El cartel de parón solo sale con 2 fines de semana o más sin partido; con uno solo, «Jornada de descanso».
@@ -7516,7 +7517,17 @@
   function mapaCalorColor(d) { return d >= 1.5 ? '#16a34a' : d >= 0.5 ? '#4ade80' : d > -0.5 ? '#64748b' : d > -1.5 ? '#f87171' : '#b91c1c'; }
   // ── v365 · 🗓️ Mapa de calor con otra cara: historias arriba, columnas con rival y resultado, filas con foto,
   // ⭐ su mejor partido, ⚽ si marcó y todo se puede tocar (casilla, niño, partido). Mismos datos: el peso en el equipo.
-  let mc365 = { n: null, j: null };
+  let mc365 = { n: null, j: null }, mc365V = null; // v366: vuelta elegida (null = la que se está jugando; en horizontal, toda)
+  function mc365Horizontal() { try { return window.matchMedia('(orientation: landscape)').matches && window.innerWidth > 560; } catch (e) { return false; } }
+  // v366 · vuelta de cada partido: la de la Liga (contexto.ligaId) o, si no se sabe, por orden (9 por vuelta)
+  function mc365Vueltas(t) {
+    const liga = ultimaLiga;
+    return ((t && t.partidos) || []).map((p, i) => {
+      let v = null;
+      try { const lp = p.contexto && p.contexto.ligaId != null && liga ? (liga.partidos || []).find(q => q.id === p.contexto.ligaId) : null; if (lp) v = lp.vuelta; } catch (e) {}
+      return v || Math.floor(i / 9) + 1;
+    });
+  }
   function mc365Datos(t) {
     const ps = (t && t.partidos) || [], W = pesoEquipoTemporada(t);
     const filas = Object.values(W).filter(r => r.partidos.length && r.peso !== null).map(r => {
@@ -7556,25 +7567,34 @@
     const filas = D.filas.slice().sort((a, b) => v206MapaOrden === 'dorsal' ? ((a.r.j.dorsal ?? 99) - (b.r.j.dorsal ?? 99)) : v206MapaOrden === 'racha' ? ((b.act - a.act) || (b.r.peso - a.r.peso)) : (b.r.peso - a.r.peso));
     const RM = (() => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
     const resCol = { V: '#2ed573', E: '#f5a623', D: '#ff5c7a' };
-    const cab = ps.map((p, i) => {
+    // v366 · por vueltas: en vertical se ve una vuelta (caben sus 9 jornadas); en horizontal, toda la temporada
+    const VU = mc365Vueltas(t), vMax = Math.max(1, ...VU);
+    const vSel = mc365V != null ? mc365V : (mc365Horizontal() ? 'todo' : vMax);
+    const cols = ps.map((p, i) => i).filter(i => vSel === 'todo' || VU[i] === vSel);
+    const NOMW = 72;
+    let anchoDisp = 330; try { const el = document.getElementById('mapaCalorLista'); if (el && el.clientWidth) anchoDisp = el.clientWidth; } catch (e) {}
+    const CS = Math.max(18, Math.min(32, Math.floor((anchoDisp - NOMW - 24 - 3 * (cols.length + 1)) / Math.max(1, cols.length)))); // lado de cada casilla (con los 3 px de separación y el margen del nombre)
+    const tabsV = vMax >= 2 ? `<div style="display:flex; gap:6px; margin-bottom:8px;">${[...Array(vMax).keys()].map(k => k + 1).concat(['todo']).map(v => { const on = vSel === v; return `<button type="button" onclick="mc365Vuelta('${v}')" style="flex:1; min-height:34px; border-radius:9px; border:1px solid ${on ? '#f5c542' : 'rgba(255,255,255,.08)'}; background:${on ? 'rgba(245,197,66,.12)' : '#0f141b'}; color:${on ? '#f5c542' : '#94a3b8'}; font:800 10.5px Montserrat,sans-serif;">${v === 'todo' ? 'Toda' : v + '.ª vuelta'}</button>`; }).join('')}</div>` : '';
+    const cab = cols.map(i => { const p = ps[i];
       const eq = (() => { try { return equipoLigaPorNombre(p.rival); } catch (e) { return null; } })();
       const src = eq ? escudoSrcVisor(eq) : null;
       const ab = (eq && eq.abrev) ? eq.abrev : (() => { try { return inicialesEquipoViewer(p.rival || ''); } catch (e) { return String(p.rival || '?').slice(0, 3); } })();
-      const esc = src ? `<img src="${src}" alt="" style="width:24px; height:24px; border-radius:50%; object-fit:cover; background:#fff;">` : `<span style="width:24px; height:24px; border-radius:50%; background:#e2e8f0; color:#0b0f14; font:900 8px Montserrat,sans-serif; display:flex; align-items:center; justify-content:center; overflow:hidden;">${escHtml(String(ab).slice(0, 3))}</span>`;
+      const ES = Math.min(24, CS - 4);
+      const esc = src ? `<img src="${src}" alt="" style="width:${ES}px; height:${ES}px; border-radius:50%; object-fit:cover; background:#fff;">` : `<span style="width:${ES}px; height:${ES}px; border-radius:50%; background:#e2e8f0; color:#0b0f14; font:900 8px Montserrat,sans-serif; display:flex; align-items:center; justify-content:center; overflow:hidden;">${escHtml(String(ab).slice(0, 3))}</span>`;
       const sel = mc365.j === i;
-      return `<th style="padding:0; vertical-align:bottom;"><div role="button" tabindex="0" aria-label="J${i + 1} contra ${escHtml(p.rival || '')}" onclick="mc365Partido(${i})" style="cursor:pointer; width:32px; display:flex; flex-direction:column; align-items:center; gap:2px; padding:3px 0; border-radius:8px; ${sel ? 'background:rgba(245,197,66,.18); outline:1.5px solid #f5c542;' : ''}">${esc}<span style="font:800 9px Montserrat,sans-serif; padding:1px 3px; border-radius:4px; color:#0b0f14; background:${resCol[p.resultado] || '#94a3b8'}; white-space:nowrap;">${escHtml(marc352(p))}</span><span style="font-size:8.5px; color:#64748b; font-weight:700;">J${i + 1}</span></div></th>`;
+      return `<th style="padding:0; vertical-align:bottom;"><div role="button" tabindex="0" aria-label="J${i + 1} contra ${escHtml(p.rival || '')}" onclick="mc365Partido(${i})" style="cursor:pointer; width:${CS}px; display:flex; flex-direction:column; align-items:center; gap:2px; padding:3px 0; border-radius:8px; ${sel ? 'background:rgba(245,197,66,.18); outline:1.5px solid #f5c542;' : ''}">${esc}<span style="font:800 ${CS < 27 ? 8 : 9}px Montserrat,sans-serif; padding:1px 2px; border-radius:4px; color:#0b0f14; background:${resCol[p.resultado] || '#94a3b8'}; white-space:nowrap;">${escHtml(marc352(p))}</span><span style="font-size:8.5px; color:#64748b; font-weight:700;">J${i + 1}</span></div></th>`;
     }).join('');
     const FIJO = 'position:sticky; left:0; z-index:6; background:#121821; box-shadow:6px 0 6px -6px rgba(0,0,0,.8);';
     const tb = filas.map(F => {
       const j = F.r.j, id = String(j.id), apag = mc365.n && mc365.n !== id;
       let foto = ''; try { foto = fotoNinoV(j.id); } catch (e) {}
-      const av = `<span style="width:28px; height:28px; border-radius:50%; background:rgb(180,20,56); border:1.5px solid #fff; display:flex; align-items:center; justify-content:center; font:900 10.5px Montserrat,sans-serif; color:#fff; flex:none; overflow:hidden;">${foto ? `<img src="${foto}" alt="" style="width:100%; height:100%; object-fit:cover;">` : escHtml(j.dorsal ?? '')}</span>`;
+      const av = `<span style="width:26px; height:26px; border-radius:50%; background:rgb(180,20,56); border:1.5px solid #fff; display:flex; align-items:center; justify-content:center; font:900 10.5px Montserrat,sans-serif; color:#fff; flex:none; overflow:hidden;">${foto ? `<img src="${foto}" alt="" style="width:100%; height:100%; object-fit:cover;">` : escHtml(j.dorsal ?? '')}</span>`;
       const extra = v206MapaOrden === 'racha' && F.act ? ` · 🔥${F.act}` : '';
-      const nombre = `<td style="${FIJO} padding:0 6px 0 0;"><div role="button" tabindex="0" onclick="mc365Nino('${escHtml(id)}')" style="display:flex; align-items:center; gap:6px; width:98px; cursor:pointer; ${apag ? 'opacity:.3;' : ''}">${av}<span style="min-width:0; font-size:11.5px; font-weight:700; color:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${mc365Nom(j)}<small style="display:block; font-size:9.5px; font-weight:700; color:${F.r.peso >= 0 ? '#4ade80' : '#f87171'};">${(F.r.peso >= 0 ? '+' : '−') + v206Fmt(Math.abs(F.r.peso))}${extra}</small></span></div></td>`;
-      const celdas = ps.map((p, i) => {
+      const nombre = `<td style="${FIJO} padding:0 6px 0 0;"><div role="button" tabindex="0" onclick="mc365Nino('${escHtml(id)}')" style="display:flex; align-items:center; gap:5px; width:${NOMW}px; cursor:pointer; ${apag ? 'opacity:.3;' : ''}">${av}<span style="min-width:0; font-size:11.5px; font-weight:700; color:#e2e8f0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${mc365Nom(j)}<small style="display:block; font-size:9.5px; font-weight:700; color:${F.r.peso >= 0 ? '#4ade80' : '#f87171'};">${(F.r.peso >= 0 ? '+' : '−') + v206Fmt(Math.abs(F.r.peso))}${extra}</small></span></div></td>`;
+      const celdas = cols.map(i => { const p = ps[i];
         const x = F.r.partidos.find(q => q.i === i), cs = mc365.j === i ? 'box-shadow:0 0 0 2px #f5c542;' : '';
-        const anim = RM ? '' : `animation:mc365In .35s ${Math.min(i * 35, 700)}ms backwards cubic-bezier(.2,1.4,.4,1);`;
-        const base = `width:30px; height:30px; border-radius:8px; position:relative; ${anim} ${cs} ${apag ? 'opacity:.25;' : ''}`;
+        const anim = RM ? '' : `animation:mc365In .35s ${Math.min(cols.indexOf(i) * 35, 700)}ms backwards cubic-bezier(.2,1.4,.4,1);`;
+        const base = `width:${CS}px; height:${CS}px; border-radius:${CS < 27 ? 6 : 8}px; position:relative; ${anim} ${cs} ${apag ? 'opacity:.25;' : ''}`;
         if (!x && partidoPorteroDeCampo(j, pesoHistDe(j, p))) return `<td style="padding:0;"><div title="De portero (no cuenta en el peso)" style="${base} border:1px dashed #475569; display:flex; align-items:center; justify-content:center; font-size:12px;">🧤</div></td>`;
         if (!x) return `<td style="padding:0;"><div style="${base} border:1px dashed rgba(255,255,255,.12);"></div></td>`;
         let gol = false; try { const h = pesoHistDe(j, p); gol = !!(h && (h.goles || 0) > 0); } catch (e) {}
@@ -7587,9 +7607,10 @@
     const bo = (o, l) => `<button type="button" onclick="v206MapaOrdenar('${o}')" style="flex:1; min-height:36px; border-radius:9px; border:1px solid ${v206MapaOrden === o ? '#2ed573' : 'rgba(255,255,255,.08)'}; background:#0f141b; color:${v206MapaOrden === o ? '#2ed573' : '#94a3b8'}; font:800 10.5px Montserrat,sans-serif;">${l}</button>`;
     return `${mc365Historias(D)}
       <div style="font-size:12px; color:#cbd5e1; line-height:1.45; margin-bottom:8px;">👆 Toca una casilla, un niño o un partido.</div>
+      ${tabsV}
       <div style="display:flex; gap:6px; margin-bottom:8px;">${bo('peso', 'Mejor temporada')}${bo('racha', 'En racha')}${bo('dorsal', 'Dorsal')}</div>
       <div id="mapaCalorScroll" style="overflow-x:auto; -webkit-overflow-scrolling:touch;"><table style="border-collapse:separate; border-spacing:3px;"><thead><tr><th style="${FIJO}"></th>${cab}</tr></thead><tbody>${tb}</tbody></table></div>
-      ${ps.length > 7 ? `<div style="font-size:10.5px; color:#64748b; margin-top:4px;">← Desliza para ver las primeras jornadas</div>` : ''}
+      ${(CS + 3) * cols.length + NOMW + 25 > anchoDisp ? `<div style="font-size:10.5px; color:#64748b; margin-top:4px;">← Desliza para ver las primeras jornadas${mc365Horizontal() ? '' : ' · 📱↔️ gira el móvil para verla entera'}</div>` : ''}
       <div style="display:flex; align-items:center; gap:6px; font-size:10.5px; color:#94a3b8; margin-top:10px;"><span>Por debajo</span><span style="flex:1; height:10px; border-radius:5px; background:linear-gradient(90deg,#b91c1c,#f87171,#64748b,#4ade80,#16a34a);"></span><span>Por encima</span></div>
       <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:10.5px; color:#94a3b8; margin-top:6px;"><span>⭐ su mejor partido</span><span>⚽ marcó</span><span><i style="display:inline-block; width:10px; height:10px; border:1px dashed #64748b; border-radius:3px; vertical-align:-1px;"></i> jugó poco (no cuenta)</span><span>🧤 de portero</span></div>
       <div id="mc365Det"></div>
@@ -7597,6 +7618,9 @@
   }
   function mc365Repintar() { const el = document.getElementById('mapaCalorLista'); if (el && ultimaTemporada) { const sc = document.getElementById('mapaCalorScroll'), x = sc ? sc.scrollLeft : null; el.innerHTML = mapaCalorHTML(ultimaTemporada).replace(/animation:mc365In[^;]*;/g, ''); const s2 = document.getElementById('mapaCalorScroll'); if (s2 && x != null) s2.scrollLeft = x; } }
   function mc365Det(html) { const d = document.getElementById('mc365Det'); if (!d) return; d.innerHTML = html ? `<div style="margin-top:12px; border-radius:14px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); padding:12px;">${html}</div>` : ''; if (html) try { d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }
+  window.mc365Vuelta = (v) => { mc365V = v === 'todo' ? 'todo' : Number(v); mc365 = { n: null, j: null }; mc365Det(''); mc365Repintar(); };
+  // al girar el móvil, si no se ha elegido vuelta a mano, el mapa se adapta (vertical: la vuelta actual · horizontal: toda)
+  window.addEventListener('resize', (() => { let tt = null, ant = null; return () => { clearTimeout(tt); tt = setTimeout(() => { const h = mc365Horizontal(); if (h === ant) return; ant = h; const sub = document.getElementById('subMapaCalor'); if (sub && sub.classList.contains('active') && mc365V == null) { mc365Repintar(); try { mapaCalorAlFinal(); } catch (e) {} } }, 250); }; })());
   window.mc365Celda = (i, id) => {
     try {
       const t = ultimaTemporada, D = mc365Datos(t), F = D.filas.find(x => String(x.r.j.id) === String(id)), p = D.ps[i]; if (!F || !p) return;

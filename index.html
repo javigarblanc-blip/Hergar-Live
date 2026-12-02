@@ -1669,20 +1669,15 @@
       </div>
       <div id="subMinutos" class="sub-panel">
         <div class="card">
-          <div class="card-title">⏱ Cuándo marcamos y cuándo encajamos</div>
+          <div class="card-title">⏱ Nuestro partido, minuto a minuto</div>
           <div id="minutosGoles"><div class="loader">Cargando...</div></div>
-        </div>
-        <div class="card">
-          <div class="card-title">🧩 Cómo llegan los goles, tramo a tramo</div>
-          <div id="origenTramos"><div class="loader">Cargando...</div></div>
-        </div>
-        <div class="card">
-          <div class="card-title">📈 Momentos del partido</div>
-          <div id="momentosEquipoLista"><div class="loader">Cargando...</div></div>
-        </div>
-        <div class="card">
-          <div class="card-title">⏳ Tiempo por marcador</div>
-          <div id="marcadorEquipoLista"><div class="loader">Cargando...</div></div>
+          <!-- v371: el resto, plegado -->
+          <details style="border-top:1px solid rgba(255,255,255,.08); margin-top:12px;"><summary style="cursor:pointer; padding:11px 2px 4px; font-family:'Montserrat',sans-serif; font-weight:800; font-size:12.5px; color:#cbd5e1; list-style:none;">🧩 Cómo llegan los goles, tramo a tramo ›</summary>
+            <div id="origenTramos" style="margin-top:6px;"><div class="loader">Cargando...</div></div></details>
+          <details style="border-top:1px solid rgba(255,255,255,.08); margin-top:4px;"><summary style="cursor:pointer; padding:11px 2px 4px; font-family:'Montserrat',sans-serif; font-weight:800; font-size:12.5px; color:#cbd5e1; list-style:none;">📈 Momentos del partido, en detalle ›</summary>
+            <div id="momentosEquipoLista" style="margin-top:6px;"><div class="loader">Cargando...</div></div></details>
+          <details style="border-top:1px solid rgba(255,255,255,.08); margin-top:4px;"><summary style="cursor:pointer; padding:11px 2px 4px; font-family:'Montserrat',sans-serif; font-weight:800; font-size:12.5px; color:#cbd5e1; list-style:none;">⏳ Tiempo por marcador, partido a partido ›</summary>
+            <div id="marcadorEquipoLista" style="margin-top:6px;"><div class="loader">Cargando...</div></div></details>
         </div>
         <div class="card">
           <div class="card-title">🎯 Cuota de tiros</div>
@@ -2631,6 +2626,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v371 (visor, sin cambios en la app) · ⏱ Minutos en una sola tarjeta: goles por tramos con la franja de cómo iba el marcador en cada tramo (se puede tocar), 4 cajas con los momentos del partido y «Lo que dice el partido tipo»; origen, momentos en detalle y tiempo por marcador quedan plegados.
   // v370 (visor, sin cambios en la app) · 📊 Comparativa «Jugador contra jugador»: los dos hexágonos de estilo superpuestos (rosa y azul), su estilo y 2 superpoderes de cada uno, el % de parecido y en qué se diferencian; los números siguen debajo.
   // v369 (visor, sin cambios en la app) · 🏅 Once ideal en un campo con fotos, elegido por el peso en el equipo en cada línea (con 70' de relleno a la media), con periodo Temporada · Esta vuelta · Últimos 5 y «A las puertas» debajo.
   // v368 (visor + app v294) · 🔥 Rachas de verdad: del equipo (victorias, sin perder, marcando, portería a cero) frente a su récord, de cada niño por pestañas (marcando, asistiendo, en verde, sin perder con él y titular, con todos los que llevan racha), los récords de racha y «🔔 A punto de…» (también en la tarjeta del próximo partido y en la Previa IA). Fuera de aquí el balance V/E/D y los goles (ya están en Medias).
@@ -10703,6 +10699,87 @@
     if (abrir) el.style.display = 'block';
   }
   window.toggleTramoGol = toggleTramoGol;
+  // ── v371 · ⏱ Minutos en una sola tarjeta: los goles por tramos (arriba a favor, abajo en contra) con una franja en
+  // medio de cómo iba el marcador en ese tramo (ganando / empatando / perdiendo), 4 cajas con los momentos del partido
+  // y una frase con lo más llamativo. El marcador solo sale de partidos con el minuto de todos sus goles.
+  function min371Datos(t) {
+    const D = datosTramosGol(t), TR = tramosGol();
+    const completos = D.ps.filter(p => p.goles.every(g => g.min != null) && p.goles.length === (Number(p.golesLocal) || 0) + (Number(p.golesRival) || 0));
+    const mt = TR.map(() => ({ G: 0, E: 0, P: 0 }));
+    let tot = { G: 0, E: 0, P: 0 }, primero = 0, conGol = 0, remont = 0, perd = 0, golesRiv = 0, respuesta = 0, alDesc = { G: 0, n: 0 };
+    const pts = r => r === 'V' ? 3 : r === 'E' ? 1 : 0;
+    completos.forEach(p => {
+      const gs = p.goles.slice().sort((a, b) => a.min - b.min);
+      const dur = Math.max(ofDur(p), ...gs.map(g => g.min + 1));
+      if (gs.length) { conGol++; if (gs[0].equipo !== 'rival') primero++; }
+      let everL = false, everW = false;
+      for (let m = 0; m < dur; m++) {
+        let d = 0; gs.forEach(g => { if (g.min <= m) d += g.equipo === 'rival' ? -1 : 1; });
+        const st = d > 0 ? 'G' : d < 0 ? 'P' : 'E';
+        if (st === 'P') everL = true; if (st === 'G') everW = true;
+        let k = TR.findIndex(x => m >= x.d && m < x.h); if (k < 0) k = TR.length - 1;
+        mt[k][st]++; tot[st]++;
+        if (m === 34) { alDesc.n++; if (st === 'G') alDesc.G++; }
+      }
+      const fin = pts(p.resultado);
+      if (everL && fin > 0) remont += fin;
+      if (everW && fin < 3) perd += 3 - fin;
+      gs.filter(g => g.equipo === 'rival').forEach(g => { golesRiv++; if (gs.some(h => h.equipo !== 'rival' && h.min > g.min && h.min <= g.min + 10)) respuesta++; });
+    });
+    return { D, TR, completos, mt, tot, primero, conGol, remont, perd, golesRiv, respuesta, alDesc };
+  }
+  let min371K = null;
+  window.min371Sel = (k) => { min371K = min371K === k ? null : k; try { document.getElementById('minutosGoles').innerHTML = min371HTML(ultimaTemporada); } catch (e) { console.error('Minutos:', e); } };
+  function min371HTML(t) {
+    const X = min371Datos(t), D = X.D;
+    if (!D.ps.length) return `<div style="font-size:12px; color:#94a3b8; line-height:1.5; padding:6px 2px;">Aún no hay partidos con el minuto de los goles. Los nuevos se guardan solos; los ya jugados se completan en la app, en Editar partido.</div>`;
+    const maxV = Math.max(1, ...D.tr.map(x => Math.max(x.fav.length, x.con.length))), H = 56;
+    const pct = (o, k) => { const s2 = o.G + o.E + o.P; return s2 ? Math.round(o[k] / s2 * 100) : 0; };
+    const desc = D.tr.findIndex(x => x.d >= 35);
+    const cols = D.tr.map((x, k) => {
+      const o = X.mt[k], hay = o.G + o.E + o.P > 0, sel = min371K === k;
+      return `<button type="button" onclick="min371Sel(${k})" aria-label="Tramo ${x.l}" style="flex:1; min-width:0; background:${sel ? 'rgba(245,197,66,.1)' : 'none'}; outline:${sel ? '1.5px solid rgba(245,197,66,.6)' : 'none'}; border:none; border-radius:8px; padding:2px 0; cursor:pointer; display:flex; flex-direction:column; align-items:center; ${k === desc ? 'border-left:2px dashed rgba(255,255,255,.3) !important; border-radius:0 8px 8px 0;' : ''}">
+        <div style="height:${H + 14}px; width:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center;">${x.fav.length ? `<span style="font:900 11px Montserrat,sans-serif; color:#2ed573;">${x.fav.length}</span>` : ''}<div style="width:66%; height:${Math.round(x.fav.length / maxV * H)}px; background:#2ed573; border-radius:5px 5px 0 0;"></div></div>
+        <div style="width:92%; height:14px; display:flex; border-radius:4px; overflow:hidden; margin:3px 0; background:rgba(255,255,255,.08);">${hay ? `<i style="width:${pct(o, 'G')}%; background:#2ed573;"></i><i style="width:${pct(o, 'E')}%; background:#64748b;"></i><i style="width:${pct(o, 'P')}%; background:#ff5c7a;"></i>` : ''}</div>
+        <div style="font-size:9.5px; font-weight:700; color:#94a3b8; white-space:nowrap;">${x.l}</div>
+        <div style="height:${H + 14}px; width:100%; display:flex; flex-direction:column; justify-content:flex-start; align-items:center;"><div style="width:66%; height:${Math.round(x.con.length / maxV * H)}px; background:#ff5c7a; border-radius:0 0 5px 5px;"></div>${x.con.length ? `<span style="font:900 11px Montserrat,sans-serif; color:#ff5c7a;">${x.con.length}</span>` : ''}</div>
+      </button>`;
+    }).join('');
+    let det = '';
+    if (min371K != null && D.tr[min371K]) {
+      const x = D.tr[min371K], o = X.mt[min371K], lista = x.fav.concat(x.con).sort((a, b) => a.g.min - b.g.min);
+      det = `<div style="margin-top:10px; border-radius:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); padding:10px 12px; font-size:12px; line-height:1.55; color:#cbd5e1;">
+        <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:13px; color:#e2e8f0; margin-bottom:3px;">Del ${x.l.replace('–', "' al ").replace(/'$/, '')}'</div>
+        ⚽ <b style="color:#2ed573;">${x.fav.length}</b> a favor · 🥅 <b style="color:#ff5c7a;">${x.con.length}</b> en contra
+        ${o.G + o.E + o.P ? `<br>En este tramo íbamos <b style="color:#2ed573;">ganando el ${pct(o, 'G')} %</b> del tiempo, empatando el ${pct(o, 'E')} % y perdiendo el ${pct(o, 'P')} %.` : ''}
+        <div style="margin-top:6px;">${lista.length ? lista.map(({ g, p }) => g.equipo === 'rival'
+          ? `<div style="display:flex; gap:8px; color:#94a3b8;"><b style="width:28px; flex-shrink:0;">${g.min}'</b><span>🥅 Gol de ${escGS(p.rival)} · ${fechaGS(p.fecha)}</span></div>`
+          : `<div style="display:flex; gap:8px; color:#e2e8f0;"><b style="width:28px; flex-shrink:0; color:#2ed573;">${g.min}'</b><span>⚽ ${escGS(g.nombre || '¿?')} · vs ${escGS(p.rival)} · ${fechaGS(p.fecha)}</span></div>`).join('') : '<span style="color:#64748b;">Sin goles en este tramo.</span>'}</div></div>`;
+    }
+    // cajas
+    const totM = X.tot.G + X.tot.E + X.tot.P;
+    const caja = (v, c, l) => `<div style="background:rgba(255,255,255,.05); border-radius:12px; padding:10px;"><div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:20px; color:${c};">${v}</div><div style="font-size:11px; color:#cbd5e1; line-height:1.35; margin-top:2px;">${l}</div></div>`;
+    const cajas = X.completos.length ? `<div style="display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px;">
+      ${caja(`${X.primero} de ${X.conGol}`, '#2ed573', '⚡ Partidos en que marcamos primero')}
+      ${caja(`${totM ? Math.round(X.tot.G / totM * 100) : 0} %`, '#f5c542', '⏳ Del tiempo, ganando')}
+      ${caja(`+${X.remont}`, '#2ed573', `🔁 Puntos remontados<br><span style="color:#ff5c7a;">−${X.perd} perdidos yendo por delante</span>`)}
+      ${caja(`${X.respuesta} de ${X.golesRiv}`, '#38bdf8', '💪 Goles en contra a los que respondimos en menos de 10\'')}
+    </div>` : '';
+    // frase
+    const fr = [];
+    const g1 = D.tr.filter(x => x.d < 35).reduce((a, x) => a + x.fav.length, 0), g2 = D.tr.filter(x => x.d >= 35).reduce((a, x) => a + x.fav.length, 0), gT = g1 + g2;
+    if (X.alDesc.n >= 3) fr.push(`al descanso íbamos ganando en el ${Math.round(X.alDesc.G / X.alDesc.n * 100)} % de los partidos`);
+    if (gT >= 6 && g2 / gT >= 0.6) fr.push(`la segunda parte es la nuestra: ${g2} de los ${gT} goles`);
+    else if (gT >= 6 && g1 / gT >= 0.6) fr.push(`salimos a por todas: ${g1} de los ${gT} goles llegan en la primera parte`);
+    const peorC = D.tr.slice().sort((a, b) => b.con.length - a.con.length)[0];
+    if (peorC && peorC.con.length >= 2) fr.push(`el tramo flojo es el ${peorC.l}, donde más encajamos (${peorC.con.length})`);
+    const frase = fr.length ? `<div style="margin-top:10px; border-radius:12px; background:rgba(46,213,115,.08); border:1px solid rgba(46,213,115,.3); padding:10px 12px; font-size:12px; line-height:1.5; color:#cbd5e1;">💡 <b style="color:#e2e8f0;">Lo que dice el partido tipo:</b> ${fr.join('; ').replace(/^./, c => c.toUpperCase())}.</div>` : '';
+    return `<div style="font-size:12px; color:#cbd5e1; margin-bottom:6px;">▲ marcamos · ▼ encajamos · 👆 toca un tramo</div>
+      <div style="display:flex; gap:3px; position:relative;">${cols}</div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:10.5px; color:#94a3b8; margin-top:6px;"><span><i style="display:inline-block; width:12px; height:8px; border-radius:2px; background:#2ed573; vertical-align:middle;"></i> ganando</span><span><i style="display:inline-block; width:12px; height:8px; border-radius:2px; background:#64748b; vertical-align:middle;"></i> empatando</span><span><i style="display:inline-block; width:12px; height:8px; border-radius:2px; background:#ff5c7a; vertical-align:middle;"></i> perdiendo</span><span>┆ descanso</span></div>
+      ${det}${cajas}${frase}
+      <div style="font-size:10.5px; color:#64748b; margin-top:8px; line-height:1.45;">Todos los partidos juntos, de 0' a 70': arriba los goles que marcamos en cada tramo, abajo los que encajamos y en medio cómo iba el marcador en ese tramo. ${D.ps.length} partidos con el minuto de los goles${X.completos.length < D.ps.length ? ` (el marcador sale de los ${X.completos.length} que tienen todos sus goles con minuto)` : ''}.</div>`;
+  }
 
   function datosSociedades(t) {
     const ps = (t && t.partidos) || [], dir = {}, ult = {};
@@ -16010,7 +16087,7 @@
     subVideos: () => pintarGaleriaVideos(),
     subRachas: (t) => pintarRachas(t),
     subMinutos: (t) => {
-      try { document.getElementById('minutosGoles').innerHTML = tramosGolHTML(t, 'vtr'); } catch (e) { console.error('Minutos:', e); }
+      try { document.getElementById('minutosGoles').innerHTML = min371HTML(t); } catch (e) { console.error('Minutos:', e); } // v371
       try { document.getElementById('origenTramos').innerHTML = origenTramosHTML(t); } catch (e) { console.error('Origen por tramos:', e); } // v174
       try { document.getElementById('momentosEquipoLista').innerHTML = momentosEquipoHTML(t, '#f5a623'); } catch (e) { console.error('Momentos:', e); } // v134
       try { document.getElementById('marcadorEquipoLista').innerHTML = marcadorEquipoHTML(t, '#f5a623'); document.getElementById('tirosEquipoLista').innerHTML = tirosEquipoHTML(t, '#f5a623'); } catch (e) { console.error('Marcador/tiros:', e); } // v135

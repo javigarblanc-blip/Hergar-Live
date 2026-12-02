@@ -885,6 +885,7 @@
   .jf-ic.d { left:auto; right:-7px; }
   .jf-ic.alin-gol { display:inline-flex; align-items:center; gap:1px; left:-10px; top:-8px; }
   .jf-ic.alin-gol b { font-family:'Montserrat',sans-serif; font-weight:900; font-size:10px; color:#0a0e14; background:#fff; border-radius:7px; min-width:13px; height:13px; padding:0 3px; display:inline-flex; align-items:center; justify-content:center; margin-left:-3px; }
+  .mc366-full .mc365-hist { display:none !important; } /* v367 */
   @keyframes mc365In { from { transform:scale(.2); opacity:0; } to { transform:scale(1); opacity:1; } } /* v365 · Mapa de calor */
   /* ── v362 · 🔥 ON FIRE en el campo de Partido ── */
   .jf-wrap .of-llama { position:absolute; left:50%; top:-24px; width:62px; height:66px; transform:translateX(-50%); pointer-events:none; z-index:0; }
@@ -2630,6 +2631,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v367 (visor, sin cambios en la app) · 🗓️ Mapa de calor: botón «Ver toda la temporada en grande» (pantalla completa y en horizontal, como el Modo TV), porque el visor instalado está bloqueado en vertical y no gira solo.
   // v366 (visor, sin cambios en la app) · 🗓️ Mapa de calor por vueltas (1.ª · 2.ª · 3.ª · Toda), abre en la que se está jugando; las casillas se ajustan al ancho del móvil para que quepa una vuelta sin deslizar, y al girar el móvil se ve la temporada entera.
   // v365 (visor, sin cambios en la app) · 🗓️ Mapa de calor con otra cara: historias arriba (racha más larga en verde, partido más coral, el que más ha crecido, el más regular), cada columna con el escudo del rival y el resultado, cada fila con la foto, ⭐ su mejor partido y ⚽ si marcó; se puede tocar una casilla, un niño o un partido. Orden por defecto «Mejor temporada»; «Regularidad» pasa a «En racha».
   // v364 (visor, sin cambios en la app) · Adiós a Sinergias (casi nadie la abría y la lista de «conexiones tácticas» no se entendía): las sociedades goleadoras pasan a Cadenas de gol, y el muro, el pegamento y «hacen mejores a los demás» a Química, plegados en «Más datos de parejas». Más análisis queda con 20 apartados.
@@ -7559,7 +7561,7 @@
     if (cr && cr.d >= 0.3) h.push(card('linear-gradient(135deg,#1e3a8a,#3b82f6)', '📈', 'EL QUE MÁS HA CRECIDO', mc365Nom(cr.F.r.j), 'Su segunda mitad de temporada, por encima de la primera.', mc365Tira(cr.F, ps)));
     const rg = filas.filter(F => F.val.length >= 5).map(F => ({ F, q: F.verdes / F.val.length })).sort((a, b) => b.q - a.q || b.F.val.length - a.F.val.length)[0];
     if (rg && rg.q > 0) h.push(card('linear-gradient(135deg,#581c87,#a855f7)', '🎯', 'EL MÁS REGULAR', mc365Nom(rg.F.r.j), `${Math.round(rg.q * 100)} % de sus partidos en verde.`, mc365Tira(rg.F, ps)));
-    return h.length ? `<div style="display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:12px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch;">${h.join('')}</div>` : '';
+    return h.length ? `<div class="mc365-hist" style="display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:12px; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch;">${h.join('')}</div>` : '';
   }
   function mapaCalorHTML(t) {
     const D = mc365Datos(t), ps = D.ps;
@@ -7610,7 +7612,8 @@
       ${tabsV}
       <div style="display:flex; gap:6px; margin-bottom:8px;">${bo('peso', 'Mejor temporada')}${bo('racha', 'En racha')}${bo('dorsal', 'Dorsal')}</div>
       <div id="mapaCalorScroll" style="overflow-x:auto; -webkit-overflow-scrolling:touch;"><table style="border-collapse:separate; border-spacing:3px;"><thead><tr><th style="${FIJO}"></th>${cab}</tr></thead><tbody>${tb}</tbody></table></div>
-      ${(CS + 3) * cols.length + NOMW + 25 > anchoDisp ? `<div style="font-size:10.5px; color:#64748b; margin-top:4px;">← Desliza para ver las primeras jornadas${mc365Horizontal() ? '' : ' · 📱↔️ gira el móvil para verla entera'}</div>` : ''}
+      ${(CS + 3) * cols.length + NOMW + 25 > anchoDisp ? `<div style="font-size:10.5px; color:#64748b; margin-top:4px;">← Desliza para ver las primeras jornadas</div>` : ''}
+      ${mc366On ? '' : `<button type="button" onclick="mc366Grande()" style="margin-top:10px; width:100%; min-height:40px; border-radius:10px; border:1px solid rgba(245,197,66,.4); background:rgba(245,197,66,.08); color:#f5c542; font:800 12px Montserrat,sans-serif;">📱↔️ Ver toda la temporada en grande</button>`}
       <div style="display:flex; align-items:center; gap:6px; font-size:10.5px; color:#94a3b8; margin-top:10px;"><span>Por debajo</span><span style="flex:1; height:10px; border-radius:5px; background:linear-gradient(90deg,#b91c1c,#f87171,#64748b,#4ade80,#16a34a);"></span><span>Por encima</span></div>
       <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:10.5px; color:#94a3b8; margin-top:6px;"><span>⭐ su mejor partido</span><span>⚽ marcó</span><span><i style="display:inline-block; width:10px; height:10px; border:1px dashed #64748b; border-radius:3px; vertical-align:-1px;"></i> jugó poco (no cuenta)</span><span>🧤 de portero</span></div>
       <div id="mc365Det"></div>
@@ -7618,6 +7621,48 @@
   }
   function mc365Repintar() { const el = document.getElementById('mapaCalorLista'); if (el && ultimaTemporada) { const sc = document.getElementById('mapaCalorScroll'), x = sc ? sc.scrollLeft : null; el.innerHTML = mapaCalorHTML(ultimaTemporada).replace(/animation:mc365In[^;]*;/g, ''); const s2 = document.getElementById('mapaCalorScroll'); if (s2 && x != null) s2.scrollLeft = x; } }
   function mc365Det(html) { const d = document.getElementById('mc365Det'); if (!d) return; d.innerHTML = html ? `<div style="margin-top:12px; border-radius:14px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); padding:12px;">${html}</div>` : ''; if (html) try { d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }
+  // ── v367 · Mapa de calor en grande: pantalla completa y en horizontal (el visor instalado está bloqueado en vertical,
+  // como el Modo TV): se lleva el propio mapa a una capa encima de todo, con toda la temporada, y al cerrar vuelve a su sitio.
+  let mc366On = false, mc366Prev = null, mc366Sitio = null;
+  function mc366Capa() {
+    let c = document.getElementById('mc366Capa');
+    if (!c) {
+      c = document.createElement('div'); c.id = 'mc366Capa';
+      c.style.cssText = 'position:fixed; inset:0; z-index:9500; background:#0a0e14; display:none; flex-direction:column;';
+      c.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 14px calc(8px) 14px; padding-top:max(8px, env(safe-area-inset-top)); border-bottom:1px solid rgba(255,255,255,.08);"><span style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; color:#e2e8f0;">🗓️ Mapa de calor · toda la temporada</span><button type="button" onclick="mc366Cerrar()" style="min-height:36px; padding:0 14px; border-radius:10px; border:1px solid rgba(255,255,255,.18); background:#121821; color:#e2e8f0; font:800 12px Montserrat,sans-serif;">✕ Cerrar</button></div><div id="mc366Cuerpo" style="flex:1; overflow:auto; padding:10px 14px max(14px, env(safe-area-inset-bottom)); -webkit-overflow-scrolling:touch; background:#121821;"></div>`;
+      document.body.appendChild(c);
+    }
+    return c;
+  }
+  window.mc366Grande = async () => {
+    try {
+      const lista = document.getElementById('mapaCalorLista'); if (!lista || mc366On) return;
+      const capa = mc366Capa();
+      mc366Sitio = { padre: lista.parentNode, sig: lista.nextSibling }; mc366Prev = mc365V;
+      mc366On = true; mc365V = 'todo'; mc365 = { n: null, j: null };
+      document.getElementById('mc366Cuerpo').appendChild(lista);
+      capa.style.display = 'flex'; capa.classList.add('mc366-full'); document.body.style.overflow = 'hidden';
+      try { if (capa.requestFullscreen) await capa.requestFullscreen({ navigationUI: 'hide' }); else if (capa.webkitRequestFullscreen) capa.webkitRequestFullscreen(); } catch (e) {}
+      try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) {}
+      setTimeout(() => { mc365Repintar(); try { mapaCalorAlFinal(); } catch (e) {} }, 350);
+    } catch (e) { console.error('Mapa de calor en grande:', e); }
+  };
+  window.mc366Cerrar = () => {
+    if (!mc366On) return;
+    mc366On = false;
+    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch (e) {}
+    const capa = document.getElementById('mc366Capa'), lista = document.getElementById('mapaCalorLista');
+    if (lista && mc366Sitio && mc366Sitio.padre) mc366Sitio.padre.insertBefore(lista, mc366Sitio.sig || null);
+    if (capa) { capa.style.display = 'none'; capa.classList.remove('mc366-full'); }
+    document.body.style.overflow = '';
+    mc365V = mc366Prev; mc365 = { n: null, j: null };
+    setTimeout(() => { mc365Repintar(); try { mapaCalorAlFinal(); } catch (e) {} }, 350);
+  };
+  // si se sale de la pantalla completa con el botón de atrás o el gesto, se cierra también la capa
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { if (mc366On && !(document.fullscreenElement || document.webkitFullscreenElement)) mc366Cerrar(); }));
+  // dentro de la capa, al terminar de girar se recalcula el tamaño de las casillas
+  window.addEventListener('resize', (() => { let tt = null; return () => { if (!mc366On) return; clearTimeout(tt); tt = setTimeout(() => { mc365Repintar(); try { mapaCalorAlFinal(); } catch (e) {} }, 250); }; })());
   window.mc365Vuelta = (v) => { mc365V = v === 'todo' ? 'todo' : Number(v); mc365 = { n: null, j: null }; mc365Det(''); mc365Repintar(); };
   // al girar el móvil, si no se ha elegido vuelta a mano, el mapa se adapta (vertical: la vuelta actual · horizontal: toda)
   window.addEventListener('resize', (() => { let tt = null, ant = null; return () => { clearTimeout(tt); tt = setTimeout(() => { const h = mc365Horizontal(); if (h === ant) return; ant = h; const sub = document.getElementById('subMapaCalor'); if (sub && sub.classList.contains('active') && mc365V == null) { mc365Repintar(); try { mapaCalorAlFinal(); } catch (e) {} } }, 250); }; })());

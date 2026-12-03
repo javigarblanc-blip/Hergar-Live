@@ -2698,6 +2698,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v388 (visor, sin cambios en la app) · 🔄 Banquillo, «Cambios que dieron puntos»: ahora cuenta si, quitando todos los goles que marcó o en los que dio el pase tras entrar, el resultado hubiera sido peor (antes solo partidos empatados o ganados por uno, y se escapaban casos como Samuel en el 1-3 de Sporting).
   // v387 (visor, sin cambios en la app) · ⚡ Prime en dos dibujos («¿En qué momento del partido aparece cada uno?» con las caras en 6 tramos, y 💥 Explosivos · 📈 Van a más · 🔋 Diésel · 🧱 Partes enteras), la tabla plegada · 🔄 Comodines con mini campo (un punto por puesto, del color de la línea y más grande con más minutos), «el comodín» arriba y frases en palabras; la lista de siempre plegada.
   // v386 (visor, sin cambios en la app) · 🔄 Banquillo: la 3 pasa a «Cambios que dieron puntos» (el que entra marca o da el pase de un gol en un partido empatado o ganado por uno; las goleadas no cuentan) y la 4 a «Lo que han hecho saliendo del banquillo» (entradas, minutos, goles y asistencias tal cual; fuera la comparación titular/suplente por 70' y la tabla vieja).
   // v385 (visor, sin cambios en la app) · 🍀 Suerte y nivel: el dibujo se ajusta a los datos y la bola ya no tapa los rótulos de las zonas.
@@ -6318,7 +6319,7 @@
                   const sq = (gf + gc === 0) ? [] : momSecuencia(p);
                   if (sq && !sq.some(y => y.min == null)) {
                       alEntrar = { h: sq.filter(y => y.min < e.min && y.equipo === 'hergar').length, r: sq.filter(y => y.min < e.min && y.equipo === 'rival').length };
-                      if (gf - gc === 0 || gf - gc === 1) sq.forEach(y => {
+                      sq.forEach(y => { // v388: todos sus goles y pases de gol tras entrar; luego se mira si sin ellos el resultado sería peor
                           if (y.equipo !== 'hergar' || y.min < e.min) return;
                           const id = String(e.j.id), n1 = String(e.j.name || '').trim().split(' ')[0].toLowerCase(), mismo = v => v != null && String(v).trim().split(' ')[0].toLowerCase() === n1;
                           const autor = y.g.jugadorId != null ? String(y.g.jugadorId) === id : mismo(y.g.nombre), pase = y.g.asistenteId != null ? String(y.g.asistenteId) === id : mismo(y.g.asistente);
@@ -6326,7 +6327,10 @@
                       });
                   }
               } catch (err) {}
-              cambios.push({ i, p, min: e.min, entra: e.j, sale: s ? s.j : null, mins: e.mins, dato: (x && !x.pendiente) ? { gf: x.gf, gc: x.gc } : null, dec, alEntrar, pts: gf - gc === 1 ? 2 : gf === gc ? 1 : 0 });
+              // v388 · ¿dio puntos? se quitan todos los goles en los que participó (marcó o dio el pase) y se mira si el resultado empeora
+              const ptsDe = (a, b) => a > b ? 3 : a === b ? 1 : 0, sin = gf - dec.length, ganados = dec.length ? ptsDe(gf, gc) - ptsDe(sin, gc) : 0;
+              if (ganados <= 0) dec = [];
+              cambios.push({ i, p, min: e.min, entra: e.j, sale: s ? s.j : null, mins: e.mins, dato: (x && !x.pendiente) ? { gf: x.gf, gc: x.gc } : null, dec, alEntrar, ganados, sinEl: { h: sin, r: gc } });
           });
       });
       const por70 = (v, m) => m > 0 ? v / m * 70 : null;
@@ -6486,9 +6490,9 @@
           if (!dec.length) b = `<div style="font-size:12px; color:#94a3b8; line-height:1.5;">Aún ningún cambio ha cambiado un resultado: ningún niño que entrara desde el banquillo ha marcado o dado el pase de un gol que diera puntos.</div>`;
           else b = dec.map((c, k) => `<div style="display:flex; align-items:flex-start; gap:9px; padding:9px 0; ${k ? 'border-top:1px solid rgba(255,255,255,.07);' : ''}">${cara(c.entra, '#2ed573', 36)}<div style="flex:1; min-width:0; font-size:12px; line-height:1.35; color:#e2e8f0;"><b>Entra ${bqNom(c.entra)}</b>${c.sale ? ` por ${bqNom(c.sale)}` : ''} · ${c.min}'
                 <small style="display:block; font-size:10.5px; color:#94a3b8;">J${c.i + 1} vs ${bqEsc(c.p.rival)} (${c.p.golesLocal}-${c.p.golesRival})${c.alEntrar ? ` · al entrar, ${c.alEntrar.h}-${c.alEntrar.r}` : ''}</small>
-                ${c.dec.map(d => `<div style="margin-top:4px; color:#fff;">${d.tipo === 'gol' ? `⚽ Marcó el <b>${d.h}-${d.r}</b>` : `👟 Dio el pase del <b>${d.h}-${d.r}</b> (gol de ${d.autorId != null ? nomId(d.autorId) : bqEsc(String(d.autorNom || 'un compañero').split(' ')[0])})`} en el ${d.min}'</div>`).join('')}</div>
-                <span style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:12px; padding:3px 9px; border-radius:999px; color:#2ed573; background:rgba(46,213,115,.14); white-space:nowrap;">${c.pts === 2 ? 'ganamos' : 'empate'}</span></div>`).join('')
-              + peq('Solo cuentan los goles que dieron puntos: partidos que acabaron empatados o ganados por un gol. Las goleadas no entran.');
+                ${c.dec.length > 1 ? '' : ''}${c.dec.map(d => `<div style="margin-top:4px; color:#fff;">${d.tipo === 'gol' ? `⚽ Marcó el <b>${d.h}-${d.r}</b>` : `👟 Dio el pase del <b>${d.h}-${d.r}</b> (gol de ${d.autorId != null ? nomId(d.autorId) : bqEsc(String(d.autorNom || 'un compañero').split(' ')[0])})`} en el ${d.min}'</div>`).join('')}<div style="margin-top:4px; font-size:10.5px; color:#94a3b8;">Sin esos goles: ${c.sinEl.h}-${c.sinEl.r}${c.sinEl.h === c.sinEl.r ? ' (empate)' : c.sinEl.h < c.sinEl.r ? ' (derrota)' : ''}.</div></div>
+                <span style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:12px; padding:3px 9px; border-radius:999px; color:#2ed573; background:rgba(46,213,115,.14); white-space:nowrap;">+${c.ganados} ${c.ganados === 1 ? 'punto' : 'puntos'}</span></div>`).join('')
+              + peq('Entra un cambio si, quitando los goles que marcó o en los que dio el pase después de entrar, el resultado hubiera sido peor. El número: los puntos que sumó así. Las goleadas no entran.');
           b += plg('Ver todos los cambios, partido a partido', cambiosH);
           h += card('3 · Cambios que dieron puntos', b);
       }

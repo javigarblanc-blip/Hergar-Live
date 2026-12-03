@@ -267,6 +267,20 @@ h2{font:900 19px Montserrat;margin-bottom:4px}
   </div>
 </section>
 
+<!-- v295 · RELEVO: Javi sigue el partido en su app -->
+<section class="scr" id="sRel">
+  <div class="card" style="text-align:center;border-color:rgba(93,173,226,.45)">
+    <div style="font-size:44px">🔁</div>
+    <h2 style="margin-top:6px">Javi ha tomado el relevo</h2>
+    <div class="mont" style="font-weight:900;font-size:34px;margin:6px 0"><span style="color:var(--redL)" id="rlGl">0</span> – <span id="rlGr">0</span></div>
+    <div class="sm mute" id="rlTxt" style="line-height:1.5"></div>
+    <div class="ok si" id="rlOk" style="text-align:left"></div>
+    <div class="ok no" id="rlAviso" style="text-align:left;display:none">⚠️ Estabas apuntando algo justo cuando Javi tomó el relevo: eso no se ha guardado. Díselo a Javi para que lo apunte él.</div>
+    <a class="big ghost" id="rlVisor" href="./" style="display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:48px">📺 Seguir el partido en el visor</a>
+  </div>
+  <div class="hint">Ya no hace falta que apuntes nada. ¡Gracias por la ayuda!</div>
+</section>
+
 <!-- FINAL -->
 <section class="scr" id="sFin">
   <div class="card" style="text-align:center">
@@ -329,6 +343,7 @@ let J = {};        // jugadores por id
 let hist = [];     // para deshacer
 let selA = null, swapSel = null;
 let soloLectura = false; // Javi ya cargó el partido en su app: aquí ya no se envía nada
+let relevo = null; // v295 · { ts, min }: Javi tomó el relevo y sigue el partido en su app
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
@@ -723,8 +738,10 @@ async function cargar() {
   catch (e) { remoto = null; }
   let local = null; try { local = JSON.parse(localStorage.getItem(LKEY) || 'null'); } catch (e) {}
   let Dloc = null; try { Dloc = JSON.parse(localStorage.getItem(LKEY + '_cfg') || 'null'); } catch (e) {}
+  if (remoto && remoto.relevo && remoto.relevo.ts && !remoto.relevo.devuelto) { relevo = { ts: remoto.relevo.ts, min: remoto.relevo.min }; soloLectura = true; } // v295
   if (remoto && remoto.delegado) { D = Object.assign({}, remoto.delegado); delete D.st; try { localStorage.setItem(LKEY + '_cfg', JSON.stringify(D)); } catch (e) {} }
   else if (Dloc) { D = Dloc; if (remoto && local && local.fase && local.fase !== 'alineacion') soloLectura = true; }
+  if (!D && relevo) { $('loadTxt').innerHTML = '🔁 Javi ha tomado el relevo de este partido y lo apunta él.<br><br><a href="./" style="color:#5dade2;font-weight:800">📺 Seguirlo en el visor</a>'; return; } // v295
   if (!D) { $('loadTxt').innerHTML = navigator.onLine ? 'No hay ningún partido preparado con este enlace.<br>Pídele a Javi que pulse «📲 Pasar al delegado» y te mande el enlace.' : 'Sin cobertura. Abre el enlace cuando tengas conexión la primera vez.'; return; }
   J = {}; (D.convocados || []).forEach(p => { J[p.id] = p; });
   const rem = remoto && remoto.delegado && remoto.delegado.st;
@@ -757,6 +774,7 @@ function nuevoEstado() {
   S.banco = Object.keys(J).map(Number).filter(id => !S.slots.includes(id)).sort((a, b) => (J[a].dorsal || 99) - (J[b].dorsal || 99));
 }
 function entrar() {
+  if (relevo) { pantalla('sRel'); pintarRelevo(false); return; } // v295
   if (soloLectura) { S.fase = 'final'; pantalla('sFin'); pintarFinal(); $('bReabrir').style.display = 'none'; return; }
   if (!S) nuevoEstado();
   if (S.fase === 'alineacion') { pantalla('sAli'); pintarA(); if (S.convVisorPend) publicarConvVisor(); }
@@ -1345,12 +1363,56 @@ function pintarFinal() {
   pintarSync();
 }
 
+// ── v295 · 🔁 RELEVO ─────────────────────────────────────────────────
+// Javi pulsa «Tomar el relevo» en su app: escribe relevo { ts, min } en el partido. Este móvil hace un último envío con
+// todo lo que lleva y el acuse (ack), y se bloquea. La app de Javi carga ese último envío y sigue en el mismo código.
+// Si algo falla en la app, escribe { devuelto: true } y aquí se sigue apuntando como si nada.
+function aplicarRelevo(r) {
+  if (!r || !r.ts) return;
+  if (r.devuelto) {
+    if (relevo && relevo.ts === r.ts && S && S.fase === 'directo') {
+      relevo = null; soloLectura = false; delete S.relevo; guardarLocal();
+      pantalla('sDir'); pintarTodo(); publicar(true); toast('↩ Javi no pudo tomar el relevo: sigue apuntando tú');
+    }
+    return;
+  }
+  if (relevo && relevo.ts === r.ts) return;
+  if (!S || !D) return;
+  const abierta = $('sheet').classList.contains('on');
+  cerrar(); clearTimeout(pubTimer); swapSel = null; selA = null;
+  relevo = { ts: r.ts, min: r.min };
+  if (S.fase === 'directo' && !r.tomado && !r.ack) {
+    procesarTiempo();
+    S.relevo = relevo; S.rev = (S.rev || 0) + 1; guardarLocal();
+    const p = payloadVisor();
+    p.relevo = { ts: r.ts, min: r.min == null ? null : r.min, ack: Date.now() };
+    set(ref(db, 'matches/' + CODE), p).catch(() => {});
+  } else { S.relevo = relevo; guardarLocal(); }
+  soloLectura = true;
+  pantalla('sRel'); pintarRelevo(abierta);
+}
+function pintarRelevo(abierta) {
+  const s = S || {};
+  $('rlGl').textContent = s.gl || 0; $('rlGr').textContent = s.gr || 0;
+  const min = relevo && relevo.min != null ? relevo.min : (S ? minAhora() : null);
+  $('rlTxt').textContent = (min != null ? `Desde el minuto ${min} apunta él en su app. ` : 'Ahora apunta él en su app. ') + 'Todo lo tuyo está guardado y ya lo tiene.';
+  const ev = Array.isArray(s.ev) ? s.ev : [];
+  const n = k => ev.filter(e => e.k === k).length;
+  const acc = ev.filter(e => !['sub', 'swap', 'form'].includes(e.k)).length;
+  const gol = n('gol') + n('golP') + n('penFG');
+  $('rlOk').textContent = `✔ Enviado: ${acc} ${acc === 1 ? 'apunte' : 'apuntes'}${gol ? `, ${gol} ${gol === 1 ? 'gol' : 'goles'}` : ''}${n('sub') ? `, ${n('sub')} ${n('sub') === 1 ? 'cambio' : 'cambios'}` : ''}. ¡Gracias!`;
+  $('rlAviso').style.display = abierta ? '' : 'none';
+  $('rlVisor').style.display = (PRUEBA || s.prueba) ? 'none' : '';
+}
+
 // Si otro móvil ha seguido el partido, se actualiza (solo si es más nuevo)
 cargar().then(() => {
   if (!CODE || !D) return;
   if (!PRUEBA) onValue(ref(db, 'lastMatchCode'), snap => { const v = snap.val(); visorCode = v && v.code ? String(v.code) : null; pintarSync(); if (visorCode !== CODE) ponerVisorAqui(); }, () => {}); // v272
+  onValue(ref(db, 'matches/' + CODE + '/relevo'), snap => aplicarRelevo(snap.val()), () => {}); // v295
   onValue(ref(db, 'matches/' + CODE + '/delegado/st'), snap => {
     const r = snap.val();
+    if (relevo) return; // v295
     if (!r || !S || (r.rev || 0) <= (S.rev || 0)) return;
     S = r; normalizar(); aplicarConv(); hist = []; guardarHist(); guardarLocal();
     if (S.fase === 'directo') { pantalla('sDir'); pintarTodo(); } else if (S.fase === 'final') { pantalla('sFin'); pintarFinal(); }

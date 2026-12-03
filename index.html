@@ -2658,6 +2658,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v379 (visor, sin cambios en la app) · 🧬 ADN del equipo renovado: arriba «Nuestro ADN» (la frase que define al equipo, la barra con cuántos niños hay de cada estilo y el que escasea); cada estilo con las caras de sus niños (👑 al que más lo es, y «como…»); los gemelos de estilo en su tarjeta, con las dos caras, el % y en qué se parecen.
   // v378 (visor, sin cambios en la app) · 🏆 Temporada como portada: cabecera, buscador, «Lo principal» (Partidos, Plantilla, Ranking, Récords) y todos los apartados a la vista en cuadrícula por bloques (🏟️ Equipo · 👥 Jugadores · ⚽ Goles, sin «+16»); cada apartado se abre en su pantalla con «← Volver», y el «atrás» del móvil o tocar Temporada vuelven a la portada.
   // v377 (visor, sin cambios en la app) · 📣 Próximo partido plegado: a la vista la cabecera, el 🔮 pronóstico (lo que más se mira), la 🤖 Previa IA y una frase destacada (lo que está en juego o el «A punto de…»); los chips hacen de índice y abren el bloque; «Ver la previa completa» la abre y se recuerda en ese móvil. El día de partido, los convocados también a la vista.
   // v376 (visor, sin cambios en la app) · ⭐ Mi hijo: tarjeta «🔥 Sus rachas» debajo de su último partido (compacta: «A punto de…» si lo hay y chips; «Ver el detalle» despliega las cajitas y sus mejores rachas).
@@ -7742,34 +7743,69 @@
   function adnEquipoHTML(t, abrir) {
     const R = estilosTemporada(t), lista = Object.values(R);
     if (!lista.length) return `<div style="font-size:12px; color:#94a3b8;">Aún no hay niños con ${ESTILO_MIN}' jugados.</div>`;
-    const orden = ['fra', 'pis', 'cer', 'mag', 'mur', 'tod', 'gua'];
+    const orden = ['mur', 'fra', 'pis', 'mag', 'cer', 'tod', 'gua'];
     const fuerza = (x) => x.portero ? 0 : (x.fam[0] ? x.fam[0].s : 0);
-    let h = `<div style="font-size:11.5px; color:#94a3b8; line-height:1.45; margin-bottom:10px;">Cada niño, por lo que más le distingue de sus compañeros (mínimo ${ESTILO_MIN}'). Toca uno para ver su carta.</div>`;
-    orden.forEach(k => {
-      const g = lista.filter(x => x.estilo === k).sort((a, b) => fuerza(b) - fuerza(a));
-      if (!g.length) return;
-      const E = ESTILOS[k];
-      h += `<div style="background:rgba(255,255,255,.06); border:1px solid ${E.col}55; border-radius:14px; padding:10px 12px; margin-bottom:10px;">
-        <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:4px;"><span style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:15px; letter-spacing:.5px; color:${E.col};">${E.pl}</span><span style="font-size:10.5px; color:#94a3b8; text-align:right;">${E.frase}</span></div>
-        ${g.map(x => {
-          const s = x.sp && x.sp[0];
-          const chip = x.portero ? '' : (s ? `<span style="font-size:10.5px; font-weight:800; white-space:nowrap; border-radius:6px; padding:3px 7px; ${s.r === 1 ? `background:${E.col}; color:#0a0e14;` : 'background:#1e2633; color:#cbd5e1;'}">${s.r === 1 ? '1.º' : s.r + '.º'} ${estEsc(ESTILO_EJES.find(e => e.k === s.k).n.toLowerCase())}</span>` : '');
-          return `<div onclick="${abrir}(${JSON.stringify(x.j.id).replace(/"/g, '&quot;')})" style="display:grid; grid-template-columns:28px minmax(0,1fr) auto; gap:10px; align-items:center; min-height:44px; border-top:1px solid rgba(255,255,255,.1); cursor:pointer;">
-            <span style="width:28px; height:28px; border-radius:50%; background:#1e2633; display:flex; align-items:center; justify-content:center; font-family:'Montserrat',sans-serif; font-weight:800; font-size:11px; color:#e2e8f0;">${estEsc(x.j.dorsal ?? '')}</span>
-            <span style="min-width:0;"><span style="font-size:13px; font-weight:700; color:#e2e8f0;">${estEsc(estNom(x.j))}</span>${(() => { const jc = juegaComo(x), sub = [x.cola, jc ? 'como ' + jc[0] : ''].filter(Boolean).join(' · '); return sub ? `<br><span style="font-size:10.5px; color:#94a3b8;">${estEsc(sub)}</span>` : ''; })()}</span>${chip}</div>`;
-        }).join('')}</div>`;
+    const idq = (x) => JSON.stringify(x.j.id).replace(/"/g, '&quot;');
+    // v379 · cara del niño (su dibujo o, si no hay, su dorsal)
+    const cara = (x, col, tam) => { const f = fotoNinoV(x.j.id); return f ? `<img src="${f}" alt="" style="width:${tam}px; height:${tam}px; border-radius:50%; object-fit:cover; border:2px solid ${col}; background:#1e2633; display:block;">` : `<span style="width:${tam}px; height:${tam}px; border-radius:50%; border:2px solid ${col}; background:${col}22; display:flex; align-items:center; justify-content:center; font-family:'Montserrat',sans-serif; font-weight:900; font-size:${Math.round(tam * 0.32)}px; color:#fff;">${estEsc(estNom(x.j).charAt(0))}</span>`; };
+    const grupos = orden.map(k => ({ k, E: ESTILOS[k], g: lista.filter(x => x.estilo === k).sort((a, b) => fuerza(b) - fuerza(a)) })).filter(G => G.g.length);
+    const N = lista.length, pl = (k) => ESTILOS[k].pl.toLowerCase();
+    // ── 1 · Nuestro ADN: el estilo que domina, la barra de estilos y lo que escasea ──
+    let h = '';
+    try {
+      const porN = grupos.filter(G => G.k !== 'gua').slice().sort((a, b) => b.g.length - a.g.length || orden.indexOf(a.k) - orden.indexOf(b.k));
+      const g1 = porN[0], g2 = porN[1];
+      let tit = '', frase = '';
+      if (g1) {
+        const dos = g2 && g2.g.length >= 2 && g2.g.length >= g1.g.length - 1;
+        tit = dos ? `Un equipo de <span style="color:${g1.E.col};">${pl(g1.k)}</span> y <span style="color:${g2.E.col};">${pl(g2.k)}</span>` : `Un equipo de <span style="color:${g1.E.col};">${pl(g1.k)}</span>`;
+        const n12 = g1.g.length + (dos ? g2.g.length : 0);
+        frase = `${n12} de los ${N} niños ${dos ? 'son de estos dos estilos' : 'son ' + pl(g1.k)}.`;
+        const falta = ESTILO_ORDEN.map(k => ({ k, g: (grupos.find(G => G.k === k) || { g: [] }).g })).filter(o => o.g.length <= 1).sort((a, b) => a.g.length - b.g.length)[0];
+        if (falta) frase += falta.g.length ? ` Escasean los ${pl(falta.k)}: solo ${estEsc(estNom(falta.g[0].j))} es ${ESTILOS[falta.k].n.toLowerCase()}.` : ` No tenemos ningún ${ESTILOS[falta.k].n.toLowerCase()}.`;
+      }
+      const barra = grupos.slice().sort((a, b) => b.g.length - a.g.length).map(G => `<div style="width:${(G.g.length / N * 100).toFixed(1)}%; background:${G.E.col};"></div>`).join('');
+      const ley = grupos.slice().sort((a, b) => b.g.length - a.g.length).map(G => `<span style="white-space:nowrap;"><i style="display:inline-block; width:8px; height:8px; border-radius:2px; background:${G.E.col}; margin-right:4px;"></i>${G.E.pl.charAt(0) + G.E.pl.slice(1).toLowerCase()} ${G.g.length}</span>`).join('');
+      h += `<div style="border-radius:16px; padding:14px; margin-bottom:12px; background:radial-gradient(120% 90% at 100% 0%, ${(g1 ? g1.E.col : '#4dabf7')}33, transparent 60%), linear-gradient(160deg,#1a2133,#121826); border:1px solid rgba(255,255,255,.08);">
+        <div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:10px; letter-spacing:1px; color:#94a3b8;">🧬 NUESTRO ADN</div>
+        ${tit ? `<div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:20px; line-height:1.15; color:#fff; margin:4px 0 6px;">${tit}</div>` : ''}
+        ${frase ? `<div style="font-size:12.5px; color:#cbd5e1; line-height:1.45;">${frase}</div>` : ''}
+        <div style="display:flex; height:16px; border-radius:8px; overflow:hidden; margin:12px 0 7px;">${barra}</div>
+        <div style="display:flex; flex-wrap:wrap; gap:4px 11px; font-size:10.5px; color:#cbd5e1;">${ley}</div></div>`;
+    } catch (e) { console.error('ADN · resumen:', e); }
+    // ── 2 · cada estilo, con las caras de sus niños (👑 al que más lo es) ──
+    h += `<div style="font-size:11px; color:#94a3b8; line-height:1.45; margin:0 2px 8px;">Cada niño, por lo que más le distingue de sus compañeros (mínimo ${ESTILO_MIN}'). Toca una cara para ver su carta.</div>`;
+    grupos.forEach(({ k, E, g }) => {
+      h += `<div style="border-radius:16px; padding:11px 12px 8px; margin-bottom:10px; border:1px solid ${E.col}66; background:linear-gradient(160deg, ${E.col}1c, ${E.col}05);">
+        <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px;"><span style="min-width:0;"><span style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; letter-spacing:.5px; color:${E.col};">${E.pl}</span> <span style="font-size:11px; color:#cbd5e1;">· ${E.frase.replace(/\.$/, '')}</span></span><b style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:18px; color:${E.col};">${g.length}</b></div>
+        <div style="display:flex; gap:8px; overflow-x:auto; padding:10px 2px 4px; scrollbar-width:none;">${g.map((x, i) => {
+          const jc = juegaComo(x);
+          return `<div onclick="${abrir}(${idq(x)})" style="flex:0 0 74px; text-align:center; cursor:pointer;">
+            <div style="position:relative; width:56px; height:56px; margin:0 auto 5px;">${cara(x, E.col, 56)}${i === 0 && g.length > 1 ? '<span style="position:absolute; top:-8px; left:-5px; font-size:16px;">👑</span>' : ''}<span style="position:absolute; bottom:-4px; right:-4px; background:#0b0f17; border:1px solid rgba(255,255,255,.2); border-radius:999px; font:800 9.5px Montserrat,sans-serif; color:#e2e8f0; padding:1px 5px;">${estEsc(x.j.dorsal ?? '')}</span></div>
+            <b style="display:block; font-family:'Montserrat',sans-serif; font-weight:800; font-size:11.5px; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${estEsc(estNom(x.j))}</b>
+            ${jc ? `<small style="display:block; font-size:9.5px; color:#94a3b8; line-height:1.25; margin-top:1px;">como ${estEsc(jc[0])}</small>` : ''}</div>`;
+        }).join('')}</div></div>`;
     });
     h += oportunistaAdnHTML(t); // v174
-  // gemelos: parejas que se eligen mutuamente o con más parecido
+  // ── 3 · gemelos de estilo: parejas que se eligen mutuamente o con más parecido ──
     const vistos = new Set(), pares = [];
     lista.filter(x => x.gemelo).sort((a, b) => b.gemelo.sim - a.gemelo.sim).forEach(x => {
       const a = String(x.j.id), b = String(x.gemelo.o.id), key = [a, b].sort().join('_');
       if (vistos.has(a) || vistos.has(b) || vistos.has(key)) return;
       vistos.add(a); vistos.add(b); vistos.add(key); pares.push(x);
     });
-    if (pares.length) h += `<div style="background:rgba(90,176,255,.06); border:1px solid rgba(90,176,255,.35); border-radius:14px; padding:10px 12px;">
-      <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:13px; color:#5ab0ff; margin-bottom:4px;">GEMELOS DE ESTILO</div>
-      <div style="font-size:12px; color:#cbd5e1; line-height:1.65;">${pares.slice(0, 6).map(x => `${estEsc(estNom(x.j))} y ${estEsc(estNom(x.gemelo.o))} <b style="color:#5ab0ff;">${x.gemelo.sim} %</b>`).join(' · ')}</div></div>`;
+    if (pares.length) h += `<div style="background:#141a24; border:1px solid rgba(90,176,255,.35); border-radius:16px; padding:11px 12px; margin-top:2px;">
+      <div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:10.5px; letter-spacing:1px; color:#5ab0ff; margin-bottom:2px;">👯 GEMELOS DE ESTILO</div>
+      ${pares.slice(0, 5).map((x, i) => {
+        const y = R[String(x.gemelo.o.id)] || lista.find(z => String(z.j.id) === String(x.gemelo.o.id));
+        let en = '';
+        try { if (y) { const com = ESTILO_EJES.filter(e => (x.pct[e.k] || 0) >= 60 && (y.pct[e.k] || 0) >= 60).sort((p, q) => ((y.pct[q.k] || 0) + (x.pct[q.k] || 0)) - ((y.pct[p.k] || 0) + (x.pct[p.k] || 0))).slice(0, 2).map(e => e.n.toLowerCase()); en = com.length ? `Los dos destacan en ${com.join(' y ')}` : 'Juegan de forma muy parecida'; } } catch (e) {}
+        const cx = ESTILOS[x.estilo] ? ESTILOS[x.estilo].col : '#5ab0ff', cy = y && ESTILOS[y.estilo] ? ESTILOS[y.estilo].col : '#5ab0ff';
+        return `<div style="display:flex; align-items:center; gap:10px; padding:9px 0; ${i ? 'border-top:1px solid rgba(255,255,255,.07);' : ''}">
+          <span style="display:flex; flex:0 0 auto;"><span onclick="${abrir}(${idq(x)})" style="cursor:pointer;">${cara(x, cx, 40)}</span><span onclick="${abrir}(${JSON.stringify(x.gemelo.o.id).replace(/"/g, '&quot;')})" style="margin-left:-10px; cursor:pointer;">${y ? cara(y, cy, 40) : ''}</span></span>
+          <span style="flex:1; min-width:0; font-size:12px; line-height:1.35;"><b style="color:#fff;">${estEsc(estNom(x.j))} y ${estEsc(estNom(x.gemelo.o))}</b>${en ? `<br><span style="color:#94a3b8;">${en}</span>` : ''}</span>
+          <b style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:18px; color:#5ab0ff;">${x.gemelo.sim}%</b></div>`;
+      }).join('')}</div>`;
     h += `<div style="font-size:10.5px; color:#94a3b8; line-height:1.45; margin-top:10px;">Los ejes: Puntería (goles por tiro, mínimo ${ESTILO_MIN_TIROS} tiros), Disparo, Último pase (asistencias y pases clave), Pase al área, Regate (con penaltis provocados) y Defensa (las clave cuentan doble), todo por 70'. Cada uno puntúa según a cuántos compañeros supera. Nada resta.</div>`;
     return h;
   }

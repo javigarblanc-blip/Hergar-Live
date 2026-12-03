@@ -2698,6 +2698,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v390 (visor, sin cambios en la app) · ⚡ Prime con otro estilo: el partido como una línea de tiempo vertical (cada tramo una fila con pastillas cara + nombre; los tramos vacíos, finos) y los tipos (💥 📈 🔋 🧱) en filas con las mismas pastillas.
   // v389 (visor, sin cambios en la app) · 🔥 On fire más vistoso: los dos niveles explicados arriba, «El que más arde» destacado con su dibujo, «El on fire más largo» con la barra del partido, la lista con dibujos y chips 🔥 / ☄️, y los 5 más largos con su barra.
   // v388 (visor, sin cambios en la app) · 🔄 Banquillo, «Cambios que dieron puntos»: ahora cuenta si, quitando todos los goles que marcó o en los que dio el pase tras entrar, el resultado hubiera sido peor (antes solo partidos empatados o ganados por uno, y se escapaban casos como Samuel en el 1-3 de Sporting).
   // v387 (visor, sin cambios en la app) · ⚡ Prime en dos dibujos («¿En qué momento del partido aparece cada uno?» con las caras en 6 tramos, y 💥 Explosivos · 📈 Van a más · 🔋 Diésel · 🧱 Partes enteras), la tabla plegada · 🔄 Comodines con mini campo (un punto por puesto, del color de la línea y más grande con más minutos), «el comodín» arriba y frases en palabras; la lista de siempre plegada.
@@ -7714,32 +7715,37 @@
     if (!js.length) return tabla;
     const nom = j => escHtml((j.name || '').split(' ')[0]);
     const ab = j => `v206AbrirEstilo('${escHtml(j.id)}')`;
-    // 1 · el reloj del partido
+    // v390 · 1 · el partido como una línea de tiempo vertical: cada tramo, una fila con los niños en «pastillas» (cara + nombre)
     const cols = PRIME_Q.map(() => []), sinM = [];
     js.forEach(j => { const R = P[j.id]; if (R.primeQ >= 0) cols[R.primeQ].push(j); else sinM.push(j); });
-    const max = Math.max(1, ...cols.map(c => c.length));
-    const celda = (c, i) => `<div style="border-radius:9px; background:${c.length === max && c.length > 1 ? 'rgba(245,166,35,.09)' : 'rgba(255,255,255,.04)'}; padding:6px 2px 8px; min-height:96px; display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0;">
-        <span style="font:800 9px Montserrat,sans-serif; color:#94a3b8;">${PRIME_Q[i][3]}</span>
-        ${c.map(j => `${cara387(j, '#f5a623', 28, ab(j))}<small style="font-size:8.5px; color:#cbd5e1; margin-top:-2px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${nom(j)}</small>`).join('')}</div>`;
+    const pill = (j, col) => `<span role="button" onclick="${ab(j)}" style="display:inline-flex; align-items:center; gap:6px; padding:3px 10px 3px 3px; border-radius:999px; background:${col}1f; border:1px solid ${col}55; cursor:pointer; max-width:100%;">${cara387(j, col, 26)}<span style="font-size:12px; font-weight:700; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${nom(j)}</span></span>`;
+    const rango = i => { const [d, hh] = PRIME_Q[i]; const a = i % 3 === 2 ? (i < 3 ? 35 : 70) : hh; return `${d}'–${a}'`; };
+    const fila = (i) => { const c = cols[i], hay = c.length > 0, col = '#f5a623';
+      return `<div style="display:grid; grid-template-columns:64px 14px 1fr; gap:8px; align-items:${hay ? 'start' : 'center'}; min-height:${hay ? 40 : 26}px;">
+        <div style="text-align:right; padding-top:${hay ? 5 : 0}px;"><b style="display:block; font:800 11.5px Montserrat,sans-serif; color:${hay ? '#fff' : '#64748b'};">${PRIME_Q[i][3]}</b><small style="font-size:9.5px; color:#64748b;">${rango(i)}</small></div>
+        <div style="position:relative; align-self:stretch; display:flex; justify-content:center;"><span style="position:absolute; top:0; bottom:0; width:2px; background:rgba(255,255,255,.1);"></span><span style="position:relative; margin-top:${hay ? 10 : 0}px; ${hay ? '' : 'align-self:center;'} width:${hay ? 12 : 8}px; height:${hay ? 12 : 8}px; border-radius:50%; background:${hay ? col : '#334155'}; ${hay ? `box-shadow:0 0 0 3px ${col}33;` : ''}"></span></div>
+        <div style="display:flex; flex-wrap:wrap; gap:5px; padding:2px 0 8px; min-width:0;">${hay ? c.map(j => pill(j, col)).join('') : '<span style="font-size:11px; color:#475569;">—</span>'}</div></div>`; };
+    const parte = (t1) => `<div style="font:800 10px Montserrat,sans-serif; letter-spacing:1px; color:#94a3b8; margin:4px 0 6px;">${t1}</div>`;
     let h = `<div data-n340-no style="background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:13px; margin-bottom:10px;">
       <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; color:#fff;">🕐 ¿En qué momento del partido aparece cada uno?</div>
-      <div style="font-size:11px; color:#94a3b8; margin:3px 0 10px; line-height:1.4;">Cada niño, en el tramo donde más hace (comparado con él mismo). Toca una cara para ver su ficha.</div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:3px; margin-bottom:3px;"><span style="text-align:center; font:800 9.5px Montserrat,sans-serif; letter-spacing:.5px; color:#64748b; border-bottom:2px solid #334155; padding-bottom:3px;">1.ª PARTE</span><span style="text-align:center; font:800 9.5px Montserrat,sans-serif; letter-spacing:.5px; color:#64748b; border-bottom:2px solid #334155; padding-bottom:3px;">2.ª PARTE</span></div>
-      <div style="display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:3px;">${cols.map(celda).join('')}</div>
-      ${sinM.length ? `<div style="font-size:10.5px; color:#94a3b8; margin-top:8px; line-height:1.4;">Sin un momento claro (rinden igual todo el partido): ${sinM.map(nom).join(', ')}.</div>` : ''}</div>`;
-    // 2 · tipos según lo que lleva en el campo
+      <div style="font-size:11px; color:#94a3b8; margin:3px 0 10px; line-height:1.4;">Cada niño, en el tramo del partido en el que más hace (comparado con él mismo). Toca uno para ver su ficha.</div>
+      ${parte('1.ª PARTE')}${[0, 1, 2].map(fila).join('')}
+      <div style="display:flex; align-items:center; gap:8px; margin:2px 0 8px;"><span style="flex:1; border-top:1px dashed rgba(255,255,255,.15);"></span><span style="font-size:10px; color:#64748b;">☕ descanso</span><span style="flex:1; border-top:1px dashed rgba(255,255,255,.15);"></span></div>
+      ${parte('2.ª PARTE')}${[3, 4, 5].map(fila).join('')}
+      ${sinM.length ? `<div style="font-size:10.5px; color:#94a3b8; margin-top:6px; line-height:1.4;">Sin un momento claro (rinden igual todo el partido): ${sinM.map(nom).join(', ')}.</div>` : ''}</div>`;
+    // 2 · tipos según lo que lleva en el campo: una fila por tipo, con las mismas pastillas
     const T = [
-      { k: 'exp', t: '💥 Explosivos', d: "Lo mejor, en sus primeros 10'. Buenos para entrar al final.", c: '#ff5c7a', f: R => !R.enteras && R.primeE === 0 },
-      { k: 'mas', t: '📈 Van a más', d: "Mejoran del 10' al 30'. Necesitan un rato para entrar.", c: '#2ed573', f: R => !R.enteras && (R.primeE === 1 || R.primeE === 2) },
-      { k: 'die', t: '🔋 Diésel', d: "Rinden más a partir de los 30' seguidos.", c: '#4dabf7', f: R => !R.enteras && R.primeE === 3 },
-      { k: 'ent', t: '🧱 Partes enteras', d: 'Casi siempre juegan la parte completa.', c: '#94a3b8', f: R => R.enteras }];
+      { t: '💥 Explosivos', d: "Lo mejor, en sus primeros 10'. Buenos para entrar al final.", c: '#ff5c7a', f: R => !R.enteras && R.primeE === 0 },
+      { t: '📈 Van a más', d: "Mejoran del 10' al 30'. Necesitan un rato para entrar.", c: '#2ed573', f: R => !R.enteras && (R.primeE === 1 || R.primeE === 2) },
+      { t: '🔋 Diésel', d: "Rinden más a partir de los 30' seguidos.", c: '#4dabf7', f: R => !R.enteras && R.primeE === 3 },
+      { t: '🧱 Partes enteras', d: 'Casi siempre juegan la parte completa.', c: '#94a3b8', f: R => R.enteras }];
     const grupos = T.map(x => ({ x, g: js.filter(j => x.f(P[j.id])) })).filter(o => o.g.length);
     const igual = js.filter(j => !T.some(x => x.f(P[j.id])));
     if (grupos.length) h += `<div data-n340-no style="background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:13px; margin-bottom:10px;">
       <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; color:#fff;">⏱ ¿Cómo rinde según lo que lleva en el campo?</div>
-      <div style="font-size:11px; color:#94a3b8; margin:3px 0 10px; line-height:1.4;">Útil para saber a quién meter y cuánto tiempo.</div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">${grupos.map(({ x, g }) => `<div style="border-radius:12px; padding:10px; border:1px solid ${x.c}66; background:${x.c}12;"><b style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:13px; color:${x.c}; display:block;">${x.t}</b><small style="font-size:10.5px; color:#cbd5e1; display:block; margin:2px 0 8px; line-height:1.3;">${x.d}</small><div style="display:flex; flex-wrap:wrap; gap:4px;">${g.map(j => cara387(j, x.c, 30, ab(j))).join('')}</div></div>`).join('')}</div>
-      ${igual.length ? `<div style="font-size:10.5px; color:#94a3b8; margin-top:8px; line-height:1.4;">Rinden parecido todo el rato: ${igual.map(nom).join(', ')}.</div>` : ''}</div>`;
+      <div style="font-size:11px; color:#94a3b8; margin:3px 0 6px; line-height:1.4;">Útil para saber a quién meter y cuánto tiempo.</div>
+      ${grupos.map(({ x, g }, k) => `<div style="padding:10px 0 4px; ${k ? 'border-top:1px solid rgba(255,255,255,.07);' : ''}"><div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;"><b style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:13px; color:${x.c};">${x.t}</b><span style="font-size:10.5px; color:#94a3b8;">${x.d}</span></div><div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:7px;">${g.map(j => pill(j, x.c)).join('')}</div></div>`).join('')}
+      ${igual.length ? `<div style="font-size:10.5px; color:#94a3b8; margin-top:8px; line-height:1.4; border-top:1px solid rgba(255,255,255,.07); padding-top:8px;">Rinden parecido todo el rato: ${igual.map(nom).join(', ')}.</div>` : ''}</div>`;
     h += `<details style="margin-top:2px;"><summary style="list-style:none; cursor:pointer; display:flex; justify-content:space-between; border-radius:11px; background:rgba(255,255,255,.05); padding:10px 12px; font-size:12px; font-weight:700; color:#cbd5e1;"><span>Ver la tabla de todos</span><span>▾</span></summary><div style="padding-top:10px;">${tabla}</div></details>`;
     return h;
   }

@@ -2698,6 +2698,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v393 (visor, sin cambios en la app) · ⚡ Prime: los que no destacan en ningún tramo pasan a ser «🎯 Constantes» (rinden igual de bien todo el rato).
   // v392 (visor, sin cambios en la app) · ⚡ Prime: vuelven los tipos y ahora entran todos, también los que juegan la parte o el partido entero (desde el inicio de la parte); fuera «Partes enteras».
   // v391 (visor, sin cambios en la app) · ⚡ Prime: fuera el bloque de tipos (Explosivos, Van a más, Diésel, Partes enteras); queda la línea de tiempo del partido, que vale para todos.
   // v390 (visor, sin cambios en la app) · ⚡ Prime con otro estilo: el partido como una línea de tiempo vertical (cada tramo una fila con pastillas cara + nombre; los tramos vacíos, finos) y los tipos (💥 📈 🔋 🧱) en filas con las mismas pastillas.
@@ -7740,14 +7741,15 @@
     const T = [
       { t: '💥 Explosivos', d: "Lo mejor, en sus primeros 10' en el campo (o de cada parte).", c: '#ff5c7a', f: R => R.primeE === 0 },
       { t: '📈 Van a más', d: "Mejoran del 10' al 30'. Necesitan un rato para entrar.", c: '#2ed573', f: R => R.primeE === 1 || R.primeE === 2 },
-      { t: '🔋 Diésel', d: "Rinden más a partir de los 30' seguidos.", c: '#4dabf7', f: R => R.primeE === 3 }];
+      { t: '🔋 Diésel', d: "Rinden más a partir de los 30' seguidos.", c: '#4dabf7', f: R => R.primeE === 3 },
+      { t: '🎯 Constantes', d: 'Rinden igual de bien todo el rato: siempre se puede contar con ellos.', c: '#c084fc', f: R => R.primeE < 0 && R.e.filter(x => x.pct != null).length >= 3 }]; // v393 (con datos en 3 tramos o más)
     const grupos = T.map(x => ({ x, g: js.filter(j => x.f(P[j.id])) })).filter(o => o.g.length);
     const igual = js.filter(j => !T.some(x => x.f(P[j.id])));
     if (grupos.length) h += `<div data-n340-no style="background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:13px; margin-bottom:10px;">
       <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; color:#fff;">⏱ ¿Cómo rinde según lo que lleva en el campo?</div>
       <div style="font-size:11px; color:#94a3b8; margin:3px 0 6px; line-height:1.4;">Desde que entra al campo, o desde que empieza la parte si la juega entera.</div>
       ${grupos.map(({ x, g }, k) => `<div style="padding:10px 0 4px; ${k ? 'border-top:1px solid rgba(255,255,255,.07);' : ''}"><div style="display:flex; align-items:baseline; gap:8px; flex-wrap:wrap;"><b style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:13px; color:${x.c};">${x.t}</b><span style="font-size:10.5px; color:#94a3b8;">${x.d}</span></div><div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:7px;">${g.map(j => pill(j, x.c)).join('')}</div></div>`).join('')}
-      ${igual.length ? `<div style="font-size:10.5px; color:#94a3b8; margin-top:8px; line-height:1.4; border-top:1px solid rgba(255,255,255,.07); padding-top:8px;">Rinden parecido todo el rato: ${igual.map(nom).join(', ')}.</div>` : ''}</div>`;
+</div>`;
     h += `<details style="margin-top:2px;"><summary style="list-style:none; cursor:pointer; display:flex; justify-content:space-between; border-radius:11px; background:rgba(255,255,255,.05); padding:10px 12px; font-size:12px; font-weight:700; color:#cbd5e1;"><span>Ver la tabla de todos</span><span>▾</span></summary><div style="padding-top:10px;">${tabla}</div></details>`;
     return h;
   }

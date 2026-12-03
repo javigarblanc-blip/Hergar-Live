@@ -2658,6 +2658,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v382 (visor, sin cambios en la app) · 🔄 Banquillo en 4 preguntas sin pestañas: ¿mejoramos con los cambios? («marcamos 1 cada 37'», con la base real y un mínimo de 150' por tramo), ¿cuánto aporta el banquillo? (minutos frente a impacto), los 3 cambios que mejor salieron (el resto plegado) y el revulsivo con la tabla titular ▲▼ suplente.
   // v381 (visor, sin cambios en la app) · 🧭 Contexto: «El partido ideal del Hergar» y «Lo que más nos cuesta» en chips, «Lo más curioso» y las 9 situaciones en cuadrícula (al tocar, su detalle) · 🍀 Suerte y nivel: «¿Merecemos lo que tenemos?» en un dibujo de 4 zonas con el camino del Hergar cada 4 partidos, el veredicto en una frase y las listas plegadas.
   // v380 (visor, sin cambios en la app) · 📊 Medias comparadas con la Liga: titular («El mejor ataque y la 2.ª mejor defensa…»), y goles a favor, en contra y puntos por partido, cada uno con su puesto, una regla (el Hergar, el resto y la media) y una frase; en Casa, Fuera y Últimos 5 se compara con lo mismo de los demás. Un solo «Cómo se lee» por tarjeta. Fuera el «(v137)» del Banquillo.
   // v379 (visor, sin cambios en la app) · 🧬 ADN del equipo renovado: arriba «Nuestro ADN» (la frase que define al equipo, la barra con cuántos niños hay de cada estilo y el que escasea); cada estilo con las caras de sus niños (👑 al que más lo es, y «como…»); los gemelos de estilo en su tarjeta, con las dos caras, el % y en qué se parecen.
@@ -6372,8 +6373,83 @@
       if (rev) ninos += sub('💥 REVULSIVO DE LA TEMPORADA') + `<div style="font-size:12.5px; line-height:1.55; color:#e2e8f0;"><b style="color:${acento};">${bqNom(rev.j)}</b>: ${rev.mmS != null ? `${bqSig(rev.mmS)} de más/menos por 70' saliendo desde el banquillo` : `${bqSig(rev.impS)} de impacto por 70' saliendo desde el banquillo`}${(rev.gBanq + rev.aBanq) ? ` y ${rev.gBanq} ${rev.gBanq === 1 ? 'gol' : 'goles'} + ${rev.aBanq} ${rev.aBanq === 1 ? 'asistencia' : 'asistencias'}` : ''} en ${rev.entradas} ${rev.entradas === 1 ? 'entrada' : 'entradas'}.</div>`;
       // pestañas
       const tab = (k, txt, on) => `<button type="button" class="${pref}-tb" data-k="${k}" data-ac="${acento}" onclick="bqTab('${pref}','${k}')" style="flex:1; min-height:40px; border-radius:10px; font-family:'Montserrat',sans-serif; font-weight:800; font-size:12px; cursor:pointer; border:1px solid ${on ? acento : 'rgba(255,255,255,.08)'}; background:${on ? acento : 'rgba(255,255,255,.04)'}; color:${on ? '#0a0e14' : '#94a3b8'};">${txt}</button>`;
+      // ── v382 · el Banquillo en 4 preguntas, una debajo de otra (sin pestañas) ──
+      try { return avisoTit + bq382HTML(B, cambiosH, ninos, pref); } catch (err) { console.error('Banquillo 382:', err); }
       return avisoTit + `<div style="display:flex; gap:6px; margin-bottom:12px;">${tab('eq', 'Equipo', true)}${tab('ca', 'Cambios', false)}${tab('ni', 'Tit. / Sup.', false)}</div>`
           + `<div class="${pref}-tp" data-k="eq">${equipo}</div><div class="${pref}-tp" data-k="ca" style="display:none;">${cambiosH}</div><div class="${pref}-tp" data-k="ni" style="display:none;">${ninos}</div>`;
+  }
+  const BQ_MIN_TRAMO = 150; // v382 · minutos mínimos en cada tramo (antes / después del primer cambio) para comparar
+  function bq382HTML(B, cambiosH, ninos, pref) {
+      const e = B.eq, ap = B.ap;
+      const cara = (j, col, tam) => { const f = (typeof fotoNinoV === 'function') ? fotoNinoV(j.id) : null; return f ? `<img src="${f}" alt="" style="width:${tam}px; height:${tam}px; border-radius:50%; object-fit:cover; border:2px solid ${col}; flex:0 0 auto; background:#1e2633;">` : `<span style="width:${tam}px; height:${tam}px; border-radius:50%; border:2px solid ${col}; background:${col}22; display:flex; align-items:center; justify-content:center; flex:0 0 auto; font-family:'Montserrat',sans-serif; font-weight:900; font-size:${Math.round(tam * .34)}px; color:#fff;">${bqEsc(((j.name || '?').trim()[0] || '?').toUpperCase())}</span>`; };
+      const card = (q, body) => `<div data-n340-no style="background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:13px; margin-bottom:10px;"><div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; color:#fff; margin-bottom:10px;">${q}</div>${body}</div>`;
+      const ver = (txt, bien) => `<div style="border-radius:12px; padding:10px 12px; font-size:12.5px; line-height:1.45; margin-top:10px; color:#e2e8f0; background:${bien === true ? 'rgba(46,213,115,.1)' : bien === false ? 'rgba(255,92,122,.1)' : 'rgba(245,166,35,.1)'}; border:1px solid ${bien === true ? 'rgba(46,213,115,.3)' : bien === false ? 'rgba(255,92,122,.3)' : 'rgba(245,166,35,.3)'};">${txt}</div>`;
+      const peq = (txt) => `<div style="font-size:10.5px; color:#94a3b8; line-height:1.45; margin-top:8px;">${txt}</div>`;
+      const plg = (tit, x) => `<details style="margin-top:10px;"><summary style="list-style:none; cursor:pointer; display:flex; justify-content:space-between; border-radius:11px; background:rgba(255,255,255,.05); padding:10px 12px; font-size:12px; font-weight:700; color:#cbd5e1;"><span>${tit}</span><span>▾</span></summary><div style="padding-top:8px;">${x}</div></details>`;
+      const cada = (g, m) => g > 0 ? `1 cada ${Math.round(m / g)}'` : `ninguno en ${m}'`;
+      let h = '';
+      // 1 · ¿Mejoramos con los cambios?
+      {
+          let b = '';
+          if (e.partidos && e.minA >= BQ_MIN_TRAMO && e.minD >= BQ_MIN_TRAMO) {
+              const caja = (tit, g, c, m, dest) => `<div style="border-radius:12px; padding:10px 8px; text-align:center; background:${dest ? 'rgba(46,213,115,.1)' : 'rgba(255,255,255,.05)'};"><div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:9.5px; letter-spacing:.6px; color:#94a3b8;">${tit}</div>
+                  <div style="font-size:10.5px; color:#cbd5e1; margin-top:6px;">⚽ marcamos</div><div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:19px; color:#fff; line-height:1.15;">${cada(g, m)}</div>
+                  <div style="font-size:10.5px; color:#cbd5e1; margin-top:5px;">🥅 nos marcan</div><div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:15px; color:#cbd5e1; line-height:1.15;">${cada(c, m)}</div>
+                  <div style="font-size:9.5px; color:#64748b; margin-top:6px;">${g} a favor y ${c} en contra en ${m}'</div></div>`;
+              const rA = e.gfA / e.minA, rD = e.gfD / e.minD, cA = e.gcA / e.minA, cD = e.gcD / e.minD;
+              const difA = (rA - cA) * 70, difD = (rD - cD) * 70, mejor = difD - difA;
+              b += `<div style="display:grid; grid-template-columns:1fr 22px 1fr; align-items:center; gap:4px;">${caja('HASTA EL 1.<sup>er</sup> CAMBIO', e.gfA, e.gcA, e.minA, false)}<div style="text-align:center; font-size:18px; color:${mejor > 0.3 ? '#2ed573' : mejor < -0.3 ? '#ff5c7a' : '#f5a623'};">➜</div>${caja('DESDE LOS CAMBIOS', e.gfD, e.gcD, e.minD, mejor > 0.3)}</div>`;
+              const fA = rD > rA * 1.1 ? 'marcamos más a menudo' : rD < rA * 0.9 ? 'marcamos menos a menudo' : 'marcamos parecido';
+              const fC = (cD > cA * 1.1 && e.gcD - e.gcA * e.minD / e.minA >= 1) ? 'nos marcan más' : (cD < cA * 0.9 && e.gcA * e.minD / e.minA - e.gcD >= 1) ? 'nos marcan menos' : 'nos marcan parecido';
+              b += Math.abs(mejor) < 0.3 ? ver(`⚖️ <b>Con los cambios el equipo se mantiene</b>: ${fA} y ${fC}.`, null) : mejor > 0 ? ver(`✅ <b>Con los cambios mejoramos</b>: ${fA} y ${fC}.`, true) : ver(`⚠️ <b>Con los cambios bajamos</b>: ${fA} y ${fC}.`, false);
+              const T = e.tiros;
+              if (T && T.partidos && (T.nA + T.rA) && (T.nD + T.rD)) { const ca = T.nA / (T.nA + T.rA), cd = T.nD / (T.nD + T.rD); b += peq(`🎯 De los tiros del partido, nuestros: <b style="color:#e2e8f0;">${Math.round(ca * 100)} %</b> hasta el primer cambio y <b style="color:#e2e8f0;">${Math.round(cd * 100)} %</b> después (${T.partidos} ${T.partidos === 1 ? 'partido' : 'partidos'}).`); }
+              b += peq(`Suma de toda la temporada (${e.partidos} ${e.partidos === 1 ? 'partido' : 'partidos'}). Ojo: al final de los partidos los rivales están más cansados y a veces el partido ya está decidido, así que parte de la diferencia puede venir de ahí.`);
+          } else b += `<div style="font-size:12px; color:#94a3b8; line-height:1.5;">Aún hay pocos minutos para saberlo: hacen falta ${BQ_MIN_TRAMO}' en cada tramo (llevamos ${e.minA || 0}' hasta el primer cambio y ${e.minD || 0}' después).</div>`;
+          h += card('1 · ¿Mejoramos con los cambios?', b);
+      }
+      // 2 · ¿Cuánto aporta el banquillo?
+      {
+          const pMin = ap.minsTot > 0 ? ap.mins / ap.minsTot : null, pImp = ap.impTot > 0 ? ap.imp / ap.impTot : null;
+          const barra = (txt, p, col) => `<div style="margin-top:8px;"><div style="display:flex; justify-content:space-between; font-size:11.5px; color:#cbd5e1; margin-bottom:4px;"><span>${txt}</span><b style="color:#fff;">${p == null ? '—' : Math.round(p * 100) + ' %'}</b></div><div style="height:12px; border-radius:6px; background:rgba(255,255,255,.07); overflow:hidden;"><i style="display:block; height:100%; width:${p == null ? 0 : Math.max(2, Math.round(p * 100))}%; border-radius:6px; background:${col};"></i></div></div>`;
+          let b = barra('⏱ Minutos que juegan los suplentes', pMin, '#64748b') + barra('⭐ Impacto que aportan', pImp, '#2ed573');
+          b += `<div style="display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:10px;"><div style="border-radius:10px; background:rgba(255,255,255,.05); padding:8px; text-align:center; font-size:10.5px; color:#cbd5e1;"><b style="display:block; font-family:'Montserrat',sans-serif; font-weight:900; font-size:17px; color:#fff;">${ap.goles} de ${ap.golesTot}</b>goles</div><div style="border-radius:10px; background:rgba(255,255,255,.05); padding:8px; text-align:center; font-size:10.5px; color:#cbd5e1;"><b style="display:block; font-family:'Montserrat',sans-serif; font-weight:900; font-size:17px; color:#fff;">${ap.asist} de ${ap.asistTot}</b>asistencias</div></div>`;
+          if (pMin != null && pImp != null) b += pImp > pMin + 0.03 ? ver('💪 <b>El banquillo rinde por encima de lo que juega</b>: aporta más de lo que juega.', true) : pImp < pMin - 0.03 ? ver('🪑 <b>El banquillo aporta algo menos de lo que juega</b>.', false) : ver('⚖️ <b>El banquillo aporta en proporción a lo que juega</b>.', null);
+          h += card('2 · ¿Cuánto aporta el banquillo?', b);
+      }
+      // 3 · Los cambios que mejor salieron
+      {
+          const con = B.cambios.filter(c => c.dato).sort((a, b) => ((b.dato.gf - b.dato.gc) - (a.dato.gf - a.dato.gc)) || (b.dato.gf - a.dato.gf));
+          let b = '';
+          if (!con.length) b = `<div style="font-size:12px; color:#94a3b8;">Aún no hay cambios con datos.</div>`;
+          else {
+              b = con.slice(0, 3).map((c, k) => { const bal = c.dato.gf - c.dato.gc, col = bal > 0 ? '#2ed573' : bal < 0 ? '#ff5c7a' : '#94a3b8';
+                  return `<div style="display:flex; align-items:center; gap:9px; padding:9px 0; ${k ? 'border-top:1px solid rgba(255,255,255,.07);' : ''}">${cara(c.entra, col, 34)}<div style="flex:1; min-width:0; font-size:12px; line-height:1.3; color:#e2e8f0;"><b>Entra ${bqNom(c.entra)}</b>${c.sale ? ` por ${bqNom(c.sale)}` : ''} · ${c.min}'<small style="display:block; font-size:10.5px; color:#94a3b8;">J${c.i + 1} vs ${bqEsc(c.p.rival)} (${c.p.golesLocal}-${c.p.golesRival}) · con él: ${c.dato.gf}-${c.dato.gc}</small></div><span style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:13px; padding:3px 9px; border-radius:999px; color:${col}; background:${col}22;">${bal > 0 ? '+' : bal < 0 ? '−' : ''}${Math.abs(bal)}</span></div>`; }).join('');
+              b += peq('El número: goles a favor menos en contra mientras estuvo en el campo el que entró.');
+              b += plg('Ver todos los cambios, partido a partido', cambiosH);
+          }
+          h += card('3 · Los cambios que mejor salieron', b);
+      }
+      // 4 · ¿Quién rinde más saliendo del banquillo?
+      {
+          const L = Object.values(B.jug).filter(r => r.entradas > 0);
+          const cmp = L.filter(r => r.mmT != null && r.mmS != null).sort((a, b) => (b.mmS - b.mmT) - (a.mmS - a.mmT));
+          const rev = L.filter(r => r.mmS != null).sort((a, b) => b.mmS - a.mmS || (b.gBanq + b.aBanq) - (a.gBanq + a.aBanq))[0];
+          let b = '';
+          if (rev) {
+              const extra = [rev.gBanq ? `${rev.gBanq} ${rev.gBanq === 1 ? 'gol' : 'goles'}` : '', rev.aBanq ? `${rev.aBanq} ${rev.aBanq === 1 ? 'asistencia' : 'asistencias'}` : ''].filter(Boolean).join(', ');
+              b += `<div style="display:flex; gap:12px; align-items:center; border-radius:14px; padding:12px; background:linear-gradient(150deg,#3a2310,#1f1408); margin-bottom:8px;">${cara(rev.j, '#f5a623', 54)}<div style="min-width:0;"><b style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:15px; color:#fff; display:block;">💥 ${bqNom(rev.j)}, el revulsivo</b><span style="font-size:11.5px; color:#fde68a; line-height:1.35; display:block; margin-top:2px;">De suplente rinde al ritmo de <b>${bqSig(rev.mmS)}</b> por partido${rev.mmT != null ? `; de titular, ${bqSig(rev.mmT)}` : ''}.<br>(en ${rev.entradas} ${rev.entradas === 1 ? 'entrada' : 'entradas'}${extra ? ': ' + extra : ''})</span></div></div>`;
+          }
+          if (cmp.length) {
+              b += `<div style="display:grid; grid-template-columns:1fr 58px 18px 58px; gap:6px; font-family:'Montserrat',sans-serif; font-weight:800; font-size:9.5px; letter-spacing:.6px; color:#64748b;"><span>NIÑO</span><span style="text-align:center;">TITULAR</span><span></span><span style="text-align:center;">SUPLENTE</span></div>`
+                + cmp.slice(0, 6).map(r => { const up = r.mmS >= r.mmT, col = up ? '#2ed573' : '#ff5c7a';
+                    return `<div style="display:grid; grid-template-columns:1fr 58px 18px 58px; gap:6px; align-items:center; padding:7px 0; border-top:1px solid rgba(255,255,255,.07); font-size:12px;"><span style="display:flex; align-items:center; gap:7px; font-weight:700; color:#e2e8f0; min-width:0;">${cara(r.j, '#94a3b8', 26)}<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${bqNom(r.j)}</span></span><span style="text-align:center; border-radius:8px; padding:4px 0; font-family:'Montserrat',sans-serif; font-weight:800; background:rgba(255,255,255,.05); color:#e2e8f0;">${bqSig(r.mmT)}</span><span style="text-align:center; color:${col};">${up ? '▲' : '▼'}</span><span style="text-align:center; border-radius:8px; padding:4px 0; font-family:'Montserrat',sans-serif; font-weight:800; color:${col}; background:${col}1f;">${bqSig(r.mmS)}</span></div>`; }).join('')
+                + peq(`Diferencia de goles con él en el campo, al ritmo de un partido entero, de titular y saliendo del banquillo. Hace falta ${BQ_MIN_ROL}' en cada papel para salir aquí.${cmp.length > 6 ? ` Los ${cmp.length - 6} restantes, en la tabla completa.` : ''}`);
+          } else if (!rev) b += `<div style="font-size:12px; color:#94a3b8;">Aún no hay niños con ${BQ_MIN_ROL}' de titular y de suplente para comparar.</div>`;
+          b += plg('Ver la tabla completa (impacto y más/menos)', ninos);
+          h += card('4 · ¿Quién rinde más saliendo del banquillo?', b);
+      }
+      return h;
   }
   function bqTab(pref, k) {
       document.querySelectorAll('.' + pref + '-tp').forEach(el => { el.style.display = el.dataset.k === k ? '' : 'none'; });

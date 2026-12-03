@@ -2480,6 +2480,32 @@
   .card-title::before { content:''; flex:none; width:3px; height:13px; border-radius:2px; background:#e11d48; }
   .card { border-radius:14px; padding:12px; margin-bottom:10px; }
   .rank-row { align-items:baseline; }
+  /* v383 · Ranking más moderno: posición en círculo (oro, plata y bronce) y barra suave de fondo */
+  .rank-row.rk383 { position:relative; align-items:center; gap:10px; padding:8px 8px; margin-bottom:3px; border-bottom:none; border-radius:11px; background:rgba(255,255,255,.025); overflow:hidden; }
+  .rank-row.rk383 > * { position:relative; }
+  .rank-row.rk383 > .rk383-f { position:absolute; left:0; top:0; bottom:0; background:rgba(255,255,255,.045); border-radius:11px; pointer-events:none; }
+  .rank-row.rk383 .rank-pos { width:28px; height:28px; flex:0 0 28px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#1e2633; color:#cbd5e1; font-size:11.5px; }
+  .rank-row.rk383 .rank-name { font-size:13.5px; }
+  .rank-row.rk383-o1 .rank-pos { background:linear-gradient(135deg,#fde68a,#d97706); color:#1a1205; }
+  .rank-row.rk383-o2 .rank-pos { background:linear-gradient(135deg,#f1f5f9,#94a3b8); color:#0f172a; }
+  .rank-row.rk383-o3 .rank-pos { background:linear-gradient(135deg,#fdba74,#b45309); color:#1a0d05; }
+  .rank-row.rk383-o1 { background:rgba(245,197,66,.07); }
+  .rk383-chips { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:5px; margin-bottom:8px; }
+  .rk383-chips button { min-width:0; min-height:50px; border-radius:12px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.05); color:#cbd5e1; font:800 10.5px Montserrat,sans-serif; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:4px 2px; }
+  .rk383-chips button span { font-size:16px; line-height:1; }
+  .rk383-chips button.on { background:#b5173a; border-color:#ff5c7a; color:#fff; }
+  .rk383-todos { flex:1; min-width:0; min-height:40px; border-radius:11px; border:1px dashed rgba(255,255,255,.2); background:transparent; color:#cbd5e1; font:700 12px Inter,sans-serif; cursor:pointer; text-align:left; padding:0 12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rk383-todos.on { border-style:solid; border-color:#ff5c7a; color:#fff; background:rgba(255,92,122,.1); }
+  .rk383-que { font-size:11px; color:#94a3b8; line-height:1.4; margin:0 0 10px; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.03); }
+  .rk383-que b { color:#e2e8f0; }
+  #rk383Hoja { position:fixed; inset:0; z-index:9000; display:none; background:rgba(0,0,0,.55); }
+  #rk383Hoja.ver { display:block; }
+  #rk383Hoja .cj { position:absolute; left:0; right:0; bottom:0; max-height:80vh; overflow:auto; border-radius:18px 18px 0 0; background:#111722; border-top:1px solid rgba(255,255,255,.1); padding:10px 14px calc(18px + env(safe-area-inset-bottom)); }
+  #rk383Hoja .asa { width:38px; height:4px; border-radius:2px; background:rgba(255,255,255,.2); margin:0 auto 10px; }
+  #rk383Hoja .g { font:800 10px Montserrat,sans-serif; letter-spacing:1px; color:#94a3b8; margin:12px 0 6px; }
+  #rk383Hoja .ch { display:flex; flex-wrap:wrap; gap:6px; }
+  #rk383Hoja .ch button { font:700 12px Inter,sans-serif; padding:8px 11px; border-radius:10px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); color:#cbd5e1; cursor:pointer; }
+  #rk383Hoja .ch button.on { border-color:#ff5c7a; color:#ff5c7a; background:rgba(255,92,122,.1); }
   @media (prefers-reduced-motion: reduce) { .tl269 .ahora { animation:none; } .cab269 { transition:none; } }
 
   /* ══ v272 · iconos de eventos animados ══ */
@@ -2658,6 +2684,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v383 (visor, sin cambios en la app) · 📈 Ranking más moderno: fuera el desplegable, 5 chips (MVP, Minutos, Goles, Asistencias, Impacto) y «☰ Todos» abre una hoja con los 28 por grupos; una línea dice qué mide; la lista sigue con todos, con la posición en círculo (oro, plata y bronce) y una barra suave de fondo.
   // v382 (visor, sin cambios en la app) · 🔄 Banquillo en 4 preguntas sin pestañas: ¿mejoramos con los cambios? («marcamos 1 cada 37'», con la base real y un mínimo de 150' por tramo), ¿cuánto aporta el banquillo? (minutos frente a impacto), los 3 cambios que mejor salieron (el resto plegado) y el revulsivo con la tabla titular ▲▼ suplente.
   // v381 (visor, sin cambios en la app) · 🧭 Contexto: «El partido ideal del Hergar» y «Lo que más nos cuesta» en chips, «Lo más curioso» y las 9 situaciones en cuadrícula (al tocar, su detalle) · 🍀 Suerte y nivel: «¿Merecemos lo que tenemos?» en un dibujo de 4 zonas con el camino del Hergar cada 4 partidos, el veredicto en una frase y las listas plegadas.
   // v380 (visor, sin cambios en la app) · 📊 Medias comparadas con la Liga: titular («El mejor ataque y la 2.ª mejor defensa…»), y goles a favor, en contra y puntos por partido, cada uno con su puesto, una regla (el Hergar, el resto y la media) y una frase; en Casa, Fuera y Últimos 5 se compara con lo mismo de los demás. Un solo «Cómo se lee» por tarjeta. Fuera el «(v137)» del Banquillo.
@@ -14323,9 +14350,14 @@
     const getEtiqueta = etiquetaVal[criterio] || etiquetaVal.pond;
     // v347 · la cifra de algunos rankings abre su desglose partido a partido (el resto de la fila sigue abriendo la ficha)
     const dk347 = { pond: 'imp', goles: 'goles', asistencias: 'asis', minutos: 'min', partidos: 'min', pasesClave: 'pc', pasesArea: 'pa', regates: 'reg', accionesDef: 'def', accionesDefClave: 'defC', paradas: 'par', peso: 'peso' }[criterio || 'pond'];
+    // v383 · barra suave de fondo (lo cerca que está del primero) en los rankings de una cifra simple
+    const num383 = { minutos: j => j.minutos || 0, partidos: j => j.partidos || 0, goles: j => j.goles || 0, asistencias: j => j.asistencias || 0, pond: j => j._pond || 0 };
+    RK_ACC.forEach(k => { num383[k] = j => Number(j[k]) || 0; });
+    const nf383 = num383[criterio], max383 = nf383 ? Math.max(0, ...lista.map(nf383)) : 0;
+    const fondo383 = j => nf383 && max383 > 0 ? `<span class="rk383-f" style="width:${Math.max(0, Math.min(100, nf383(j) / max383 * 100)).toFixed(1)}%;"></span>` : '';
     cont.innerHTML = lista.map((j, i) => `
-      <div class="rank-row" onclick="${esMvp ? `rkMvpVer('${j.id}')` : `abrirPerfilJugadorTemporada('${j.id}')`}" style="cursor:pointer;">
-        <div class="rank-pos">${i+1}</div>
+      <div class="rank-row rk383${i < 3 ? ' rk383-o' + (i + 1) : ''}" onclick="${esMvp ? `rkMvpVer('${j.id}')` : `abrirPerfilJugadorTemporada('${j.id}')`}" style="cursor:pointer;">
+        ${fondo383(j)}<div class="rank-pos">${i+1}</div>
         <div class="rank-name">${(j.name||'').split(' ')[0]}</div>
         ${esImpacto ? `<div style="font-size:10px; color:#64748b; margin-right:6px;">${j.minutos || 0}'</div>` : ''}
         <div class="rank-val${dk347 ? ' d347-rk' : ''}"${dk347 ? ` ${d347Attr(j.id, dk347)}` : ''}>${getEtiqueta(j)}</div>
@@ -17450,7 +17482,52 @@
 
   window.rerenderComparativa = () => { if (ultimaTemporada) pintarComparativa(ultimaTemporada); };
   window.rerenderOnceIdeal = () => { if (ultimaTemporada) pintarOnceIdeal(ultimaTemporada); };
-  window.rerenderRanking = () => { if (ultimaTemporada) pintarRanking(ultimaTemporada); };
+  window.rerenderRanking = () => { if (ultimaTemporada) pintarRanking(ultimaTemporada); try { rk383Sync(); } catch (e) {} };
+  // ── v383 · Ranking: fuera el desplegable; 5 chips (MVP, Minutos, Goles, Asistencias, Impacto) y «☰ Todos» en una hoja por grupos ──
+  const RK383_RAPIDOS = [['mvp', '🏅', 'MVP'], ['minutos', '⏱', 'Minutos'], ['goles', '⚽', 'Goles'], ['asistencias', '👟', 'Asist.'], ['pond', '⭐', 'Impacto']];
+  const RK383_QUE = {
+    mvp: 'lo que suma con sus acciones en todos los partidos; ⭐ = veces que fue el MVP.', pond: 'su impacto en el juego por cada 70 minutos (hace falta un mínimo de minutos).',
+    goles: 'goles marcados en la temporada.', asistencias: 'pases de gol.', minutos: 'minutos jugados en toda la temporada.', partidos: 'partidos en los que ha jugado.',
+    pasesClave: 'pases que dejan a un compañero en situación de tirar.', pasesArea: 'balones que mete al área.', regates: 'veces que se va de su par con el balón.',
+    accionesDef: 'balones que recupera, corta o roba.', accionesDefClave: 'acciones defensivas que evitan una ocasión clara.', paradas: 'paradas del portero.', tarjetas: 'amarillas y rojas.',
+    puntosGol: 'los puntos que han dado sus goles (un gol que decide vale más).', clave: 'goles y asistencias en los momentos que deciden el partido.', wpa: 'las victorias que ha sumado al equipo con sus goles.',
+    peso: 'cómo está el equipo con él frente a sus compañeros, sin premiar las goleadas.', cuota: 'qué parte de las acciones del equipo son suyas mientras juega.',
+    masmenos: 'diferencia de goles del equipo con él en el campo frente a sin él.', tirosCampo: 'qué parte de los tiros del partido son nuestros con él en el campo.',
+    companeros: 'cuánto mejoran sus compañeros cuando juegan con él.', echa: 'cómo le va al equipo los días que él no juega.', b2b: 'jugadas en las que defiende atrás y llega hasta el área rival.'
+  };
+  function rk383Sel() { return document.getElementById('rankingCriterioSelect'); }
+  function rk383Montar() {
+    const sel = rk383Sel(); if (!sel || document.getElementById('rk383Chips')) return;
+    const fila = sel.parentNode;
+    sel.style.display = 'none';
+    const chips = document.createElement('div'); chips.id = 'rk383Chips'; chips.className = 'rk383-chips';
+    chips.innerHTML = RK383_RAPIDOS.map(([k, ic, t]) => `<button type="button" data-k="${k}" onclick="rk383Elegir('${k}')"><span>${ic}</span>${t}</button>`).join('');
+    fila.parentNode.insertBefore(chips, fila);
+    const todos = document.createElement('button'); todos.type = 'button'; todos.id = 'rk383Todos'; todos.className = 'rk383-todos'; todos.onclick = () => rk383Hoja(true);
+    fila.insertBefore(todos, sel);
+    const que = document.createElement('div'); que.id = 'rk383Que'; que.className = 'rk383-que'; que.setAttribute('data-n340-no', '');
+    fila.parentNode.insertBefore(que, fila.nextSibling);
+    const hoja = document.createElement('div'); hoja.id = 'rk383Hoja'; hoja.onclick = (e) => { if (e.target === hoja) rk383Hoja(false); };
+    document.body.appendChild(hoja);
+    rk383Sync();
+  }
+  function rk383Sync() {
+    const sel = rk383Sel(); if (!sel) return;
+    const v = sel.value, op = sel.options[sel.selectedIndex], nom = op ? op.textContent.trim() : '';
+    const rap = RK383_RAPIDOS.some(r => r[0] === v);
+    document.querySelectorAll('#rk383Chips button').forEach(b => b.classList.toggle('on', b.dataset.k === v));
+    const td = document.getElementById('rk383Todos'); if (td) { td.classList.toggle('on', !rap); td.textContent = rap ? `☰ Todos los rankings (${sel.options.length}) ▾` : `☰ ${nom} · cambiar ▾`; }
+    const q = document.getElementById('rk383Que'); if (q) q.innerHTML = RK383_QUE[v] ? `<b>${escHtml(nom.replace(/^Ranking\s+/, ''))}:</b> ${RK383_QUE[v]}` : '';
+  }
+  window.rk383Elegir = (k) => { const sel = rk383Sel(); if (!sel) return; sel.value = k; rk383Hoja(false); rerenderRanking(); };
+  function rk383Hoja(abrir) {
+    const h = document.getElementById('rk383Hoja'), sel = rk383Sel(); if (!h || !sel) return;
+    if (abrir) {
+      h.innerHTML = `<div class="cj"><div class="asa"></div>${[...sel.querySelectorAll('optgroup')].map(g => `<div class="g">${escHtml(g.label.toUpperCase())}</div><div class="ch">${[...g.querySelectorAll('option')].map(o => `<button type="button" class="${o.value === sel.value ? 'on' : ''}" onclick="rk383Elegir('${o.value}')">${escHtml(o.textContent.trim())}</button>`).join('')}</div>`).join('')}</div>`;
+    }
+    h.classList.toggle('ver', !!abrir);
+  }
+  try { rk383Montar(); } catch (e) { console.error('Ranking 383:', e); }
 
     // ── v89 · PRONÓSTICO DE LA LIGA (v90: el partido que interesa pesa lo probable de cada resultado · v91: lo que necesitas, calendario y nivel) (mismo código en app y visor) ──
     // Nivel de ataque/defensa de cada equipo a partir de los resultados (ajustado por rival,

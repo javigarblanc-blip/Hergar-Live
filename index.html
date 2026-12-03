@@ -2698,6 +2698,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v387 (visor, sin cambios en la app) · ⚡ Prime en dos dibujos («¿En qué momento del partido aparece cada uno?» con las caras en 6 tramos, y 💥 Explosivos · 📈 Van a más · 🔋 Diésel · 🧱 Partes enteras), la tabla plegada · 🔄 Comodines con mini campo (un punto por puesto, del color de la línea y más grande con más minutos), «el comodín» arriba y frases en palabras; la lista de siempre plegada.
   // v386 (visor, sin cambios en la app) · 🔄 Banquillo: la 3 pasa a «Cambios que dieron puntos» (el que entra marca o da el pase de un gol en un partido empatado o ganado por uno; las goleadas no cuentan) y la 4 a «Lo que han hecho saliendo del banquillo» (entradas, minutos, goles y asistencias tal cual; fuera la comparación titular/suplente por 70' y la tabla vieja).
   // v385 (visor, sin cambios en la app) · 🍀 Suerte y nivel: el dibujo se ajusta a los datos y la bola ya no tapa los rótulos de las zonas.
   // v384 (visor, sin cambios en la app) · 📈 Ranking: cada fila con el dibujo del niño y su dorsal (borde oro, plata y bronce en los 3 primeros); la hoja «Todos los rankings» más clara: cabecera con ✕, grupos con su color y cada ranking con su explicación corta.
@@ -7674,7 +7675,48 @@
       <div style="margin-top:10px; font-size:12.5px; line-height:1.5; background:rgba(255,255,255,.07); border-radius:10px; padding:9px 11px; color:#e2e8f0;">⚡ ${primeFrase(R)}</div>
       <div style="font-size:10.5px; color:#94a3b8; margin-top:8px; line-height:1.45;">100 % = su nivel normal. Compara al niño consigo mismo: un 130 % no quiere decir que haga más que otro, sino cuándo rinde mejor él. Tramos con menos de ${PRIME_MIN_TRAMO}' medidos: —.${hayCero ? ' 0 %: en ese tramo no hizo nada o tuvo más fallos que aciertos.' : ''} ${R.mins}' medidos${R.provisional ? ` · <b style="color:#ff5c7a;">⏳ provisional</b> hasta los ${PRIME_MIN_TOTAL}'` : ''}.</div>`);
   }
+  // v387 · ⚡ Prime en dos dibujos: el momento del partido en que aparece cada uno y qué tipo es según lo que lleva en el campo
+  function cara387(j, col, tam, click) {
+    const f = fotoNinoV(j.id), ini = escHtml(((j.name || '?').trim()[0] || '?').toUpperCase());
+    return `<span ${click ? `onclick="${click}" role="button"` : ''} style="width:${tam}px; height:${tam}px; flex:0 0 ${tam}px; border-radius:50%; border:2px solid ${col}; background:${col}22; display:inline-flex; align-items:center; justify-content:center; overflow:hidden; ${click ? 'cursor:pointer;' : ''}">${f ? `<img src="${f}" alt="" style="width:100%; height:100%; object-fit:cover;">` : `<b style="font:900 ${Math.round(tam * .36)}px Montserrat,sans-serif; color:#fff;">${ini}</b>`}</span>`;
+  }
   function primeEquipoHTML(t) {
+    let tabla = ''; try { tabla = primeEquipoTablaHTML(t); } catch (e) {}
+    const P = primeTemporada(t);
+    const js = Object.values((t && t.jugadores) || {}).filter(j => !pesoEsPortero(j) && P[j.id] && !P[j.id].sinDatos && P[j.id].mins >= 30);
+    if (!js.length) return tabla;
+    const nom = j => escHtml((j.name || '').split(' ')[0]);
+    const ab = j => `v206AbrirEstilo('${escHtml(j.id)}')`;
+    // 1 · el reloj del partido
+    const cols = PRIME_Q.map(() => []), sinM = [];
+    js.forEach(j => { const R = P[j.id]; if (R.primeQ >= 0) cols[R.primeQ].push(j); else sinM.push(j); });
+    const max = Math.max(1, ...cols.map(c => c.length));
+    const celda = (c, i) => `<div style="border-radius:9px; background:${c.length === max && c.length > 1 ? 'rgba(245,166,35,.09)' : 'rgba(255,255,255,.04)'}; padding:6px 2px 8px; min-height:96px; display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0;">
+        <span style="font:800 9px Montserrat,sans-serif; color:#94a3b8;">${PRIME_Q[i][3]}</span>
+        ${c.map(j => `${cara387(j, '#f5a623', 28, ab(j))}<small style="font-size:8.5px; color:#cbd5e1; margin-top:-2px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${nom(j)}</small>`).join('')}</div>`;
+    let h = `<div data-n340-no style="background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:13px; margin-bottom:10px;">
+      <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; color:#fff;">🕐 ¿En qué momento del partido aparece cada uno?</div>
+      <div style="font-size:11px; color:#94a3b8; margin:3px 0 10px; line-height:1.4;">Cada niño, en el tramo donde más hace (comparado con él mismo). Toca una cara para ver su ficha.</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:3px; margin-bottom:3px;"><span style="text-align:center; font:800 9.5px Montserrat,sans-serif; letter-spacing:.5px; color:#64748b; border-bottom:2px solid #334155; padding-bottom:3px;">1.ª PARTE</span><span style="text-align:center; font:800 9.5px Montserrat,sans-serif; letter-spacing:.5px; color:#64748b; border-bottom:2px solid #334155; padding-bottom:3px;">2.ª PARTE</span></div>
+      <div style="display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:3px;">${cols.map(celda).join('')}</div>
+      ${sinM.length ? `<div style="font-size:10.5px; color:#94a3b8; margin-top:8px; line-height:1.4;">Sin un momento claro (rinden igual todo el partido): ${sinM.map(nom).join(', ')}.</div>` : ''}</div>`;
+    // 2 · tipos según lo que lleva en el campo
+    const T = [
+      { k: 'exp', t: '💥 Explosivos', d: "Lo mejor, en sus primeros 10'. Buenos para entrar al final.", c: '#ff5c7a', f: R => !R.enteras && R.primeE === 0 },
+      { k: 'mas', t: '📈 Van a más', d: "Mejoran del 10' al 30'. Necesitan un rato para entrar.", c: '#2ed573', f: R => !R.enteras && (R.primeE === 1 || R.primeE === 2) },
+      { k: 'die', t: '🔋 Diésel', d: "Rinden más a partir de los 30' seguidos.", c: '#4dabf7', f: R => !R.enteras && R.primeE === 3 },
+      { k: 'ent', t: '🧱 Partes enteras', d: 'Casi siempre juegan la parte completa.', c: '#94a3b8', f: R => R.enteras }];
+    const grupos = T.map(x => ({ x, g: js.filter(j => x.f(P[j.id])) })).filter(o => o.g.length);
+    const igual = js.filter(j => !T.some(x => x.f(P[j.id])));
+    if (grupos.length) h += `<div data-n340-no style="background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:13px; margin-bottom:10px;">
+      <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; color:#fff;">⏱ ¿Cómo rinde según lo que lleva en el campo?</div>
+      <div style="font-size:11px; color:#94a3b8; margin:3px 0 10px; line-height:1.4;">Útil para saber a quién meter y cuánto tiempo.</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">${grupos.map(({ x, g }) => `<div style="border-radius:12px; padding:10px; border:1px solid ${x.c}66; background:${x.c}12;"><b style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:13px; color:${x.c}; display:block;">${x.t}</b><small style="font-size:10.5px; color:#cbd5e1; display:block; margin:2px 0 8px; line-height:1.3;">${x.d}</small><div style="display:flex; flex-wrap:wrap; gap:4px;">${g.map(j => cara387(j, x.c, 30, ab(j))).join('')}</div></div>`).join('')}</div>
+      ${igual.length ? `<div style="font-size:10.5px; color:#94a3b8; margin-top:8px; line-height:1.4;">Rinden parecido todo el rato: ${igual.map(nom).join(', ')}.</div>` : ''}</div>`;
+    h += `<details style="margin-top:2px;"><summary style="list-style:none; cursor:pointer; display:flex; justify-content:space-between; border-radius:11px; background:rgba(255,255,255,.05); padding:10px 12px; font-size:12px; font-weight:700; color:#cbd5e1;"><span>Ver la tabla de todos</span><span>▾</span></summary><div style="padding-top:10px;">${tabla}</div></details>`;
+    return h;
+  }
+  function primeEquipoTablaHTML(t) {
     const P = primeTemporada(t);
     const js = Object.values((t && t.jugadores) || {}).filter(j => !pesoEsPortero(j) && P[j.id] && !P[j.id].sinDatos && P[j.id].mins >= 30)
       .sort((a, b) => (a.dorsal ?? 99) - (b.dorsal ?? 99));
@@ -9830,7 +9872,47 @@
     const x = poliJugador(j); if (!x.ok) return '';
     return `<span style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:10.5px; padding:4px 8px; border-radius:8px; white-space:nowrap; color:#5dade2; background:rgba(93,173,226,.14);">🔄 Polivalente · ${poliTxt(x)}</span>`;
   }
+  // v387 · 🔄 Comodines con mini campo: un punto por puesto (color de la línea, más grande con más minutos)
+  const POLI_XY = { POR: [50, 90], LI: [16, 70], DFC: [50, 75], LD: [84, 70], MCD: [50, 59], MC: [50, 46], MI: [16, 42], MD: [84, 42], MP: [50, 32], EI: [18, 18], ED: [82, 18], DC: [50, 12] };
+  const POLI_LXY = { portero: [50, 90], defensa: [50, 73], centrocampista: [50, 46], delantero: [50, 14] };
+  const POLI_LNOM = { portero: 'portería', defensa: 'defensa', centrocampista: 'medio', delantero: 'ataque' };
+  function poliCampo(x, w, hh) {
+    const tot = Math.max(1, ...x.pus.map(pu => x.mpu[pu] || 0), ...x.lin.map(l => x.mp[l] || 0));
+    const conPu = new Set(x.pus.map(pu => PUESTO_LINEA_V[pu]));
+    const pts = x.pus.map(pu => ({ xy: POLI_XY[pu], m: x.mpu[pu] || 0, c: LINEA_COLOR_V[PUESTO_LINEA_V[pu]] }))
+      .concat(x.lin.filter(l => !conPu.has(l)).map(l => ({ xy: POLI_LXY[l], m: x.mp[l] || 0, c: LINEA_COLOR_V[l] })));
+    const tam = m => Math.round((w > 45 ? 9 : 6) + Math.sqrt(m / tot) * (w > 45 ? 10 : 7));
+    return `<span style="position:relative; display:inline-block; width:${w}px; height:${hh}px; flex:0 0 ${w}px; border-radius:8px; background:linear-gradient(#166534,#14532d); border:1.5px solid rgba(255,255,255,.35); overflow:hidden;"><span style="position:absolute; left:0; right:0; top:50%; border-top:1px solid rgba(255,255,255,.3);"></span>${pts.filter(p => p.xy).map(p => `<span style="position:absolute; left:${p.xy[0]}%; top:${p.xy[1]}%; width:${tam(p.m)}px; height:${tam(p.m)}px; transform:translate(-50%,-50%); border-radius:50%; background:${p.c}; border:1.5px solid #fff;"></span>`).join('')}</span>`;
+  }
+  function poliEnPalabras(x) {
+    const lin = LINEAS_ORDEN_V.filter(l => x.lin.includes(l)).map(l => POLI_LNOM[l] || l);
+    const y = lin.length > 1 ? lin.slice(0, -1).join(', ') + ' y ' + lin[lin.length - 1] : (lin[0] || '');
+    return `${x.np} ${x.np === 1 ? 'puesto' : 'puestos'} · ${y}`;
+  }
   function poliEquipoHTML(t) {
+    let viejo = ''; try { viejo = poliEquipoListaHTML(t); } catch (e) {}
+    const js = Object.values((t && t.jugadores) || {}).filter(j => (Number(j.minutos) || 0) > 0);
+    if (!js.length) return viejo;
+    const R = js.map(poliJugador).sort((a, b) => b.nl - a.nl || b.np - a.np || b.mins - a.mins);
+    const ok = R.filter(x => x.ok), cerca = R.filter(x => !x.ok && x.nl >= 2).slice(0, 4);
+    const nom = x => escHtml((x.j.name || '').split(' ')[0]);
+    const ab = x => `abrirPerfilJugadorTemporada('${escHtml(x.j.id)}')`;
+    let h = '';
+    if (ok.length) {
+      const c = ok[0], pus = c.pus.map(pu => (PUESTO_LARGO_V[pu] || pu).toLowerCase());
+      h += `<div role="button" onclick="${ab(c)}" style="display:flex; gap:12px; align-items:center; border-radius:14px; padding:12px; background:linear-gradient(150deg,#123049,#0b1a29); border:1px solid rgba(93,173,226,.35); margin-bottom:10px; cursor:pointer;">${poliCampo(c, 60, 86)}
+        <div style="min-width:0;"><div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:10px; letter-spacing:1px; color:#74c0fc;">🃏 EL COMODÍN</div><div style="display:flex; align-items:center; gap:7px; margin-top:4px;">${cara387(c.j, '#5dade2', 30)}<b style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:16px; color:#fff;">${nom(c)}</b></div>
+        <div style="font-size:12px; color:#cbd5e1; margin-top:5px; line-height:1.4;">Ha jugado en <b style="color:#fff;">${c.np} puestos de ${c.nl} líneas</b>${pus.length ? ': ' + escHtml(pus.length > 1 ? pus.slice(0, -1).join(', ') + ' y ' + pus[pus.length - 1] : pus[0]) : ''}.</div></div></div>`;
+      const resto = ok.slice(1, 7);
+      if (resto.length) h += `<div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:10px; letter-spacing:1px; color:#94a3b8; margin:4px 0 2px;">LOS POLIVALENTES</div>` + resto.map(x => `<div role="button" onclick="${ab(x)}" style="display:flex; gap:10px; align-items:center; padding:9px 0; border-top:1px solid rgba(255,255,255,.07); cursor:pointer;">${cara387(x.j, '#5dade2', 34)}<div style="flex:1; min-width:0;"><b style="font-size:13px; color:#fff;">${nom(x)}</b><small style="display:block; font-size:10.5px; color:#94a3b8; margin-top:2px;">${poliEnPalabras(x)}</small></div>${poliCampo(x, 38, 54)}</div>`).join('');
+    } else h += `<div style="font-size:12.5px; line-height:1.5; color:#cbd5e1; margin-bottom:6px;">Aún nadie llega. Para ser polivalente hace falta jugar <b>35' o más</b> en <b>3 puestos de 2 líneas distintas</b>, o en 3 líneas.</div>`;
+    if (cerca.length) h += `<div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:10px; letter-spacing:1px; color:#94a3b8; margin:14px 0 2px;">A UN PASO</div>` + cerca.map(x => `<div role="button" onclick="${ab(x)}" style="display:flex; gap:10px; align-items:center; padding:9px 0; border-top:1px solid rgba(255,255,255,.07); cursor:pointer;">${cara387(x.j, '#64748b', 30)}<div style="flex:1; min-width:0;"><b style="font-size:13px; color:#fff;">${nom(x)}</b><small style="display:block; font-size:10.5px; color:#94a3b8; margin-top:2px;">${poliEnPalabras(x)} · le falta ${x.nl >= 2 ? 'un puesto más' : 'otra línea'}</small></div>${poliCampo(x, 38, 54)}</div>`).join('');
+    h += `<div style="display:flex; gap:10px; flex-wrap:wrap; font-size:10px; color:#94a3b8; margin-top:10px;">${['portero', 'defensa', 'centrocampista', 'delantero'].map(l => `<span><i style="display:inline-block; width:8px; height:8px; border-radius:50%; background:${LINEA_COLOR_V[l]}; margin-right:4px; vertical-align:middle;"></i>${POLI_LNOM[l].charAt(0).toUpperCase() + POLI_LNOM[l].slice(1)}</span>`).join('')}<span>· más grande = más minutos</span></div>`;
+    h += `<div style="font-size:10.5px; color:#94a3b8; line-height:1.45; margin-top:8px;">Un puesto cuenta con 35' o más jugados ahí en la temporada. Polivalente: 3 puestos en 2 líneas distintas, o 3 líneas.</div>`;
+    h += `<details style="margin-top:10px;"><summary style="list-style:none; cursor:pointer; display:flex; justify-content:space-between; border-radius:11px; background:rgba(255,255,255,.05); padding:10px 12px; font-size:12px; font-weight:700; color:#cbd5e1;"><span>Ver los puestos con minutos</span><span>▾</span></summary><div style="padding-top:6px;">${viejo}</div></details>`;
+    return h;
+  }
+  function poliEquipoListaHTML(t) {
     const js = Object.values((t && t.jugadores) || {}).filter(j => (Number(j.minutos) || 0) > 0);
     if (!js.length) return `<div style="font-size:12px; color:#94a3b8;">Aún no hay partidos.</div>`;
     const R = js.map(poliJugador).sort((a, b) => b.nl - a.nl || b.np - a.np || b.mins - a.mins);

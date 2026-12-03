@@ -2698,6 +2698,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v394 (visor, sin cambios en la app) · ⚡ Prime: «desde que entra» pasa a 3 tramos (0-10' explosivo, 10-22' van a más, +22' diésel), porque las partes son de 35' y «+30'» dejaba solo los últimos 5'.
   // v393 (visor, sin cambios en la app) · ⚡ Prime: los que no destacan en ningún tramo pasan a ser «🎯 Constantes» (rinden igual de bien todo el rato).
   // v392 (visor, sin cambios en la app) · ⚡ Prime: vuelven los tipos y ahora entran todos, también los que juegan la parte o el partido entero (desde el inicio de la parte); fuera «Partes enteras».
   // v391 (visor, sin cambios en la app) · ⚡ Prime: fuera el bloque de tipos (Explosivos, Van a más, Diésel, Partes enteras); queda la línea de tiempo del partido, que vale para todos.
@@ -7599,7 +7600,8 @@
   // segundos en el campo y puntos de sus ACCIONES en cada minuto, sin la parte de equipo), los goles con minuto y
   // el peso en el equipo (comparado con los compañeros del mismo partido, así las goleadas no influyen).
   const PRIME_MIN_TOTAL = 150, PRIME_MIN_TRAMO = 20, PRIME_UMBRAL = 110;
-  const PRIME_E = [[0, 10, "0-10'", "en sus primeros 10' en el campo"], [10, 20, "10-20'", "del 10' al 20' desde que entra"], [20, 30, "20-30'", "del 20' al 30' desde que entra"], [30, 999, "+30'", "a partir de los 30' seguidos"]];
+  // v394 · 3 tramos (las partes son de 35'): 0-10' explosivo, 10-22' va a más, +22' diésel
+  const PRIME_E = [[0, 10, "0-10'", "en sus primeros 10' en el campo"], [10, 22, "10-22'", "del 10' al 22' desde que entra"], [22, 999, "+22'", "a partir de los 22' seguidos"]];
   const PRIME_Q = [[0, 12, 1, 'Inicio', 'al empezar la 1.ª parte'], [12, 24, 1, 'Medio', 'a mitad de la 1.ª parte'], [24, 35, 1, 'Final', 'al final de la 1.ª parte'],
     [35, 47, 2, 'Inicio', 'al empezar la 2.ª parte'], [47, 59, 2, 'Medio', 'a mitad de la 2.ª parte'], [59, 999, 2, 'Final', 'en el final del partido']];
   let v206PrimeModo = 'pct';
@@ -7740,9 +7742,9 @@
     // en ellos «desde que entra» es desde el inicio de la parte, así que el que rinde más al principio es explosivo)
     const T = [
       { t: '💥 Explosivos', d: "Lo mejor, en sus primeros 10' en el campo (o de cada parte).", c: '#ff5c7a', f: R => R.primeE === 0 },
-      { t: '📈 Van a más', d: "Mejoran del 10' al 30'. Necesitan un rato para entrar.", c: '#2ed573', f: R => R.primeE === 1 || R.primeE === 2 },
-      { t: '🔋 Diésel', d: "Rinden más a partir de los 30' seguidos.", c: '#4dabf7', f: R => R.primeE === 3 },
-      { t: '🎯 Constantes', d: 'Rinden igual de bien todo el rato: siempre se puede contar con ellos.', c: '#c084fc', f: R => R.primeE < 0 && R.e.filter(x => x.pct != null).length >= 3 }]; // v393 (con datos en 3 tramos o más)
+      { t: '📈 Van a más', d: "Mejoran del 10' al 22'. Necesitan un rato para entrar.", c: '#2ed573', f: R => R.primeE === 1 },
+      { t: '🔋 Diésel', d: "Rinden más a partir de los 22' seguidos.", c: '#4dabf7', f: R => R.primeE === 2 },
+      { t: '🎯 Constantes', d: 'Rinden igual de bien todo el rato: siempre se puede contar con ellos.', c: '#c084fc', f: R => R.primeE < 0 && R.e.filter(x => x.pct != null).length >= 3 }]; // v393/v394 (con datos en los 3 tramos)
     const grupos = T.map(x => ({ x, g: js.filter(j => x.f(P[j.id])) })).filter(o => o.g.length);
     const igual = js.filter(j => !T.some(x => x.f(P[j.id])));
     if (grupos.length) h += `<div data-n340-no style="background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:13px; margin-bottom:10px;">

@@ -2698,6 +2698,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v385 (visor, sin cambios en la app) · 🍀 Suerte y nivel: el dibujo se ajusta a los datos y la bola ya no tapa los rótulos de las zonas.
   // v384 (visor, sin cambios en la app) · 📈 Ranking: cada fila con el dibujo del niño y su dorsal (borde oro, plata y bronce en los 3 primeros); la hoja «Todos los rankings» más clara: cabecera con ✕, grupos con su color y cada ranking con su explicación corta.
   // v383 (visor, sin cambios en la app) · 📈 Ranking más moderno: fuera el desplegable, 5 chips (MVP, Minutos, Goles, Asistencias, Impacto) y «☰ Todos» abre una hoja con los 28 por grupos; una línea dice qué mide; la lista sigue con todos, con la posición en círculo (oro, plata y bronce) y una barra suave de fondo.
   // v382 (visor, sin cambios en la app) · 🔄 Banquillo en 4 preguntas sin pestañas: ¿mejoramos con los cambios? («marcamos 1 cada 37'», con la base real y un mínimo de 150' por tramo), ¿cuánto aporta el banquillo? (minutos frente a impacto), los 3 cambios que mejor salieron (el resto plegado) y el revulsivo con la tabla titular ▲▼ suplente.
@@ -5782,7 +5783,7 @@
     function snResumenHTML(C, t) {
         const S = C.S, N = C.N;
         if (S.v == null || N.mt == null || !S.partidos.length || !N.partidos.length) return '';
-        const px = v => Math.max(6, Math.min(94, 50 + (v - 100) / 30 * 44)), py = m => Math.max(6, Math.min(94, 50 - m / 2 * 44));
+        let px = v => 50, py = m => 50; // v385 · se ajusta a los datos y la bola nunca tapa los rótulos de las zonas
         // el camino: cómo estaba la cosa cada 4 partidos (acumulado hasta entonces)
         const n = ((t && t.partidos) || []).length, cam = [];
         for (let c = 4; c < n; c += 4) {
@@ -5791,6 +5792,8 @@
             if (sI >= 0 && nI >= 0) cam.push({ j: c, v: S.acum[sI], m: N.acumA[nI] + N.acumD[nI] });
         }
         const todos = cam.concat([{ j: n, v: S.v, m: N.mt, hoy: true }]);
+        { const sx = Math.max(30, ...todos.map(o => Math.abs(o.v - 100))), sy = Math.max(2, ...todos.map(o => Math.abs(o.m)));
+          px = v => 50 + (v - 100) / sx * 38; py = m => 50 - m / sy * 25; } // horizontal 12–88 %, vertical 25–75 % (los rótulos van arriba y abajo)
         const line = todos.length > 1 ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"><polyline points="${todos.map(o => px(o.v).toFixed(1) + ',' + py(o.m).toFixed(1)).join(' ')}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="0.8" stroke-dasharray="2 1.5" vector-effect="non-scaling-stroke"/></svg>` : '';
         const puntos = cam.map((o, k) => `<span onclick="this.querySelector('em').style.display = this.querySelector('em').style.display === 'block' ? 'none' : 'block'" style="position:absolute; left:${px(o.v).toFixed(1)}%; top:${py(o.m).toFixed(1)}%; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:rgba(255,255,255,${(0.25 + 0.45 * (k + 1) / (cam.length + 1)).toFixed(2)}); cursor:pointer;"><em style="display:none; position:absolute; bottom:15px; left:50%; transform:translateX(-50%); white-space:nowrap; font:700 10px Inter,sans-serif; font-style:normal; background:#0b0f17; border:1px solid rgba(255,255,255,.2); border-radius:6px; padding:2px 6px; color:#fff;">J${o.j}: aquí estábamos</em></span>`).join('');
         const zona = (tit, sub, bg, col, st) => `<div style="padding:9px; background:${bg}; color:${col}; font-family:'Montserrat',sans-serif; font-weight:800; font-size:10.5px; line-height:1.25; ${st || ''}">${tit}<small style="display:block; font:600 9.5px Inter,sans-serif; opacity:.8; margin-top:2px;">${sub}</small></div>`;

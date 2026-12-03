@@ -238,6 +238,26 @@
   /* v177 · bloques de «Más análisis» y buscador */
   .tmp-blq { grid-column:1 / -1; display:flex; align-items:baseline; gap:8px; margin:6px 2px 0; }
   .tmp-blq:first-child { margin-top:0; }
+  /* v378 · Temporada como portada: todo a la vista y cada apartado en su pantalla, con ← Volver */
+  .tmp-plab { margin:4px 2px 8px; }
+  .tmp-volver { display:none; align-items:center; gap:10px; margin:2px 0 10px; }
+  .tmp-volver button { width:38px; height:38px; flex:0 0 38px; border-radius:50%; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.07); color:#fff; font:800 18px Montserrat,sans-serif; cursor:pointer; }
+  .tmp-volver b { font-family:'Montserrat',sans-serif; font-weight:900; font-size:17px; color:#fff; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #temporada.tmp-dentro .tmp-volver { display:flex; }
+  #temporada.tmp-dentro > .tmp-hero, #temporada.tmp-dentro > #pmCardTemp, #temporada.tmp-dentro > .tmp-busca, #temporada.tmp-dentro > #tmpBuscaRes,
+  #temporada.tmp-dentro > .tmp-plab, #temporada.tmp-dentro > .tmp-main, #temporada.tmp-dentro > #tmpMasBtn, #temporada.tmp-dentro > #tmpMasPanel { display:none !important; }
+  #temporada.tmp-portada .sub-panel { display:none !important; }
+  #temporada.tmp-portada #tmpMasBtn { display:none; }
+  #temporada.tmp-portada .tmp-main .subtab-btn { background:linear-gradient(135deg,#7a1023,#3d0b16); border-color:rgba(255,92,122,.3); color:#fff; }
+  #temporada.tmp-portada #tmpMasPanel { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:7px; margin-top:6px; }
+  #temporada.tmp-portada #tmpMasPanel .tmp-blq { margin:12px 2px 1px; }
+  #temporada.tmp-portada #tmpMasPanel .ma-tile { align-items:center; justify-content:center; text-align:center; min-height:76px; padding:10px 5px; gap:5px; }
+  #temporada.tmp-portada #tmpMasPanel .ma-tile .e { font-size:22px; }
+  #temporada.tmp-portada #tmpMasPanel .ma-tile b { font-size:11.5px; }
+  #temporada.tmp-portada #tmpMasPanel .ma-tile small { display:none; }
+  #temporada.tmp-portada #tmpMasPanel .ma-tile.active { background:rgba(255,255,255,.05); border-color:rgba(255,255,255,.08); }
+  #temporada.tmp-portada #tmpMasPanel .ma-tile.active b { color:#fff; }
+  body.sencillo #temporada #tmpMasPanel { display:none !important; }
   .tmp-blq b { font-family:'Montserrat',sans-serif; font-weight:800; font-size:12px; color:#e2e8f0; }
   .tmp-blq span { font-size:10.5px; color:#64748b; }
   .tmp-busca { display:flex; align-items:center; gap:8px; background:#0f141b; border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:0 12px; min-height:46px; margin-bottom:8px; }
@@ -1572,6 +1592,7 @@
       <div class="tmp-busca"><span aria-hidden="true">🔎</span><input id="tmpBuscaIn" type="text" enterkeyhint="search" autocomplete="off" placeholder="Buscar: gol lejano, portero, un niño…" aria-label="Buscar en Temporada y Liga"><button type="button" id="tmpBuscaX" aria-label="Borrar búsqueda" style="display:none;">✕</button></div>
       <div class="tmp-res" id="tmpBuscaRes" style="display:none;" aria-live="polite"></div>
       <!-- Menú de Temporada: 4 principales arriba y el resto en "Más análisis" (v177: en tres bloques) -->
+      <div class="tmp-blq tmp-plab"><b>⭐ Lo principal</b></div>
       <div class="tmp-main">
         <button type="button" class="subtab-btn active" onclick="showSub(event,'subPartidos')">📅 Partidos</button>
         <button type="button" class="subtab-btn" onclick="showSub(event,'subPlantilla')">👥 Plantilla</button>
@@ -1585,32 +1606,33 @@
         <span class="tmp-mas-pv" aria-hidden="true"><i>🎯 Mapa de goles</i><i>🏅 Once ideal</i><i>🔗 Química</i><i>🔥 Rachas</i><i>+16</i></span>
       </button>
       <div class="tmp-sec" id="tmpMasPanel"><!-- v276 · galería: cada apartado con su adelanto -->
-        <div class="tmp-blq"><b>⚽ Goles</b><span>Dónde, cómo y cuándo marcamos</span></div>
-        <button type="button" class="subtab-btn ma-tile" data-nom="🎯 Mapa de goles" onclick="showSub(event,'subMapaGoles')"><span class="e" aria-hidden="true">🎯</span><b>Mapa de goles</b><small data-pv="mapa"></small></button>
-        <button type="button" class="subtab-btn ma-tile" data-nom="🎥 Goles en vídeo" onclick="showSub(event,'subVideos')"><span class="e" aria-hidden="true">🎥</span><b>Goles en vídeo</b><small data-pv="videos"></small></button>
-        <button type="button" class="subtab-btn ma-tile" data-nom="⏱ Minutos" onclick="showSub(event,'subMinutos')"><span class="e" aria-hidden="true">⏱</span><b>Minutos</b><small data-pv="minutos"></small></button>
-        <button type="button" class="subtab-btn ma-tile" data-nom="⛓️ Cadenas de gol" onclick="showSub(event,'subCadenas')"><span class="e" aria-hidden="true">⛓️</span><b>Cadenas de gol</b><small data-pv="cadenas"></small></button>
+        <div class="tmp-blq"><b>🏟️ Equipo</b><span>Cómo es el equipo y cómo va</span></div>
+        <button type="button" class="subtab-btn ma-tile" data-nom="🔥 Rachas" onclick="showSub(event,'subRachas')"><span class="e" aria-hidden="true">🔥</span><b>Rachas</b><small data-pv="rachas"></small></button>
+        <button type="button" class="subtab-btn ma-tile" data-nom="🔗 Química" onclick="showSub(event,'subQuimica')"><span class="e" aria-hidden="true">🔗</span><b>Química</b><small data-pv="quim"></small></button>
+        <button type="button" class="subtab-btn ma-tile" data-nom="🧭 Contexto" onclick="showSub(event,'subContexto')"><span class="e" aria-hidden="true">🧭</span><b>Contexto</b><small data-pv="ctx"></small></button>
+        <button type="button" class="subtab-btn ma-tile" data-nom="🧬 ADN del equipo" onclick="showSub(event,'subAdn')"><span class="e" aria-hidden="true">🧬</span><b>ADN del equipo</b><small data-pv="adn"></small></button>
+        <button type="button" class="subtab-btn ma-tile" data-nom="🍀 Suerte y nivel" onclick="showSub(event,'subSuerte')"><span class="e" aria-hidden="true">🍀</span><b>Suerte y nivel</b><small data-pv="suerte"></small></button>
+        <button type="button" class="subtab-btn ma-tile" data-nom="📊 Medias" onclick="showSub(event,'subMedias')"><span class="e" aria-hidden="true">📊</span><b>Medias</b><small data-pv="medias"></small></button>
+        <button type="button" class="subtab-btn ma-tile" data-nom="🔁 El Hergar de ahora" id="vtBtn" style="display:none;" onclick="showSub(event,'subVueltas')"><span class="e" aria-hidden="true">🔁</span><b>El Hergar de ahora</b><small data-pv="vueltas"></small></button>
+        <button type="button" class="subtab-btn ma-tile" data-nom="🖼️ Pósteres" id="pstBtnEquipo" style="display:none;" onclick="pstAbrir()"><span class="e" aria-hidden="true">🖼️</span><b>Pósteres</b><small data-pv="poster"></small></button>
+        <button type="button" class="subtab-btn ma-tile" data-nom="🏆 Premios" id="pmBtnEquipo" style="display:none;" onclick="pmAbrir()"><span class="e" aria-hidden="true">🏆</span><b>Premios</b><small data-pv="premios"></small></button>
         <div class="tmp-blq"><b>👥 Jugadores</b><span>Quién juega, con quién y cómo rinde</span></div>
         <button type="button" class="subtab-btn ma-tile" data-nom="🏅 Once ideal" onclick="showSub(event,'subOnceIdeal')"><span class="e" aria-hidden="true">🏅</span><b>Once ideal</b><small data-pv="once"></small></button>
         <button type="button" class="subtab-btn ma-tile" data-nom="📊 Comparativa" onclick="showSub(event,'subComparativa')"><span class="e" aria-hidden="true">📊</span><b>Comparativa</b><small data-pv="comp"></small></button>
-        <button type="button" class="subtab-btn ma-tile" data-nom="🔄 Banquillo" onclick="showSub(event,'subBanquillo')"><span class="e" aria-hidden="true">🔄</span><b>Banquillo</b><small data-pv="banq"></small></button>
-        <button type="button" class="subtab-btn ma-tile" data-nom="⚡ Prime" onclick="showSub(event,'subPrime')"><span class="e" aria-hidden="true">⚡</span><b>Prime</b><small data-pv="prime"></small></button>
         <button type="button" class="subtab-btn ma-tile" data-nom="🔥 On fire" onclick="showSub(event,'subOnFire')"><span class="e" aria-hidden="true">🔥</span><b>On fire</b><small data-pv="fire"></small></button>
         <button type="button" class="subtab-btn ma-tile" data-nom="🗓️ Mapa de calor" onclick="showSub(event,'subMapaCalor')"><span class="e" aria-hidden="true">🗓️</span><b>Mapa de calor</b><small data-pv="calor"></small></button>
+        <button type="button" class="subtab-btn ma-tile" data-nom="⚡ Prime" onclick="showSub(event,'subPrime')"><span class="e" aria-hidden="true">⚡</span><b>Prime</b><small data-pv="prime"></small></button>
+        <button type="button" class="subtab-btn ma-tile" data-nom="🔄 Banquillo" onclick="showSub(event,'subBanquillo')"><span class="e" aria-hidden="true">🔄</span><b>Banquillo</b><small data-pv="banq"></small></button>
         <button type="button" class="subtab-btn ma-tile" data-nom="🏟️ Grandes" onclick="showSub(event,'subGrandes')"><span class="e" aria-hidden="true">🏟️</span><b>Grandes</b><small data-pv="grandes"></small></button>
         <button type="button" class="subtab-btn ma-tile" data-nom="🔄 Los comodines" onclick="showSub(event,'subComodines')"><span class="e" aria-hidden="true">🔄</span><b>Los comodines</b><small data-pv="comod"></small></button>
-        <div class="tmp-blq"><b>🏟️ Equipo</b><span>Cómo es el equipo y cómo va</span></div>
-        <button type="button" class="subtab-btn ma-tile" data-nom="📊 Medias" onclick="showSub(event,'subMedias')"><span class="e" aria-hidden="true">📊</span><b>Medias</b><small data-pv="medias"></small></button>
-        <button type="button" class="subtab-btn ma-tile" data-nom="🔁 El Hergar de ahora" id="vtBtn" style="display:none;" onclick="showSub(event,'subVueltas')"><span class="e" aria-hidden="true">🔁</span><b>El Hergar de ahora</b><small data-pv="vueltas"></small></button>
-        <button type="button" class="subtab-btn ma-tile" data-nom="🔥 Rachas" onclick="showSub(event,'subRachas')"><span class="e" aria-hidden="true">🔥</span><b>Rachas</b><small data-pv="rachas"></small></button>
-        <button type="button" class="subtab-btn ma-tile" data-nom="🧭 Contexto" onclick="showSub(event,'subContexto')"><span class="e" aria-hidden="true">🧭</span><b>Contexto</b><small data-pv="ctx"></small></button>
-        <button type="button" class="subtab-btn ma-tile" data-nom="🍀 Suerte y nivel" onclick="showSub(event,'subSuerte')"><span class="e" aria-hidden="true">🍀</span><b>Suerte y nivel</b><small data-pv="suerte"></small></button>
-        <button type="button" class="subtab-btn ma-tile" data-nom="🧬 ADN del equipo" onclick="showSub(event,'subAdn')"><span class="e" aria-hidden="true">🧬</span><b>ADN del equipo</b><small data-pv="adn"></small></button>
-        <button type="button" class="subtab-btn ma-tile" data-nom="🔗 Química" onclick="showSub(event,'subQuimica')"><span class="e" aria-hidden="true">🔗</span><b>Química</b><small data-pv="quim"></small></button>
-        <button type="button" class="subtab-btn ma-tile" data-nom="🖼️ Pósteres" id="pstBtnEquipo" style="display:none;" onclick="pstAbrir()"><span class="e" aria-hidden="true">🖼️</span><b>Pósteres</b><small data-pv="poster"></small></button>
-        <button type="button" class="subtab-btn ma-tile" data-nom="🏆 Premios" id="pmBtnEquipo" style="display:none;" onclick="pmAbrir()"><span class="e" aria-hidden="true">🏆</span><b>Premios</b><small data-pv="premios"></small></button>
+        <div class="tmp-blq"><b>⚽ Goles</b><span>Dónde, cómo y cuándo marcamos</span></div>
+        <button type="button" class="subtab-btn ma-tile" data-nom="🎯 Mapa de goles" onclick="showSub(event,'subMapaGoles')"><span class="e" aria-hidden="true">🎯</span><b>Mapa de goles</b><small data-pv="mapa"></small></button>
+        <button type="button" class="subtab-btn ma-tile" data-nom="⏱ Minutos" onclick="showSub(event,'subMinutos')"><span class="e" aria-hidden="true">⏱</span><b>Minutos</b><small data-pv="minutos"></small></button>
+        <button type="button" class="subtab-btn ma-tile" data-nom="⛓️ Cadenas de gol" onclick="showSub(event,'subCadenas')"><span class="e" aria-hidden="true">⛓️</span><b>Cadenas de gol</b><small data-pv="cadenas"></small></button>
+        <button type="button" class="subtab-btn ma-tile" data-nom="🎥 Goles en vídeo" onclick="showSub(event,'subVideos')"><span class="e" aria-hidden="true">🎥</span><b>Goles en vídeo</b><small data-pv="videos"></small></button>
       </div>
 
+      <div class="tmp-volver" id="tmpVolver"><button type="button" onclick="tmpVolver()" aria-label="Volver a Temporada">←</button><b id="tmpVolverTit">Temporada</b></div><!-- v378 · cada apartado en su pantalla -->
       <div id="subRanking" class="sub-panel">
         <div class="card">
           <div class="card-title">Ranking de temporada</div>
@@ -2636,6 +2658,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v378 (visor, sin cambios en la app) · 🏆 Temporada como portada: cabecera, buscador, «Lo principal» (Partidos, Plantilla, Ranking, Récords) y todos los apartados a la vista en cuadrícula por bloques (🏟️ Equipo · 👥 Jugadores · ⚽ Goles, sin «+16»); cada apartado se abre en su pantalla con «← Volver», y el «atrás» del móvil o tocar Temporada vuelven a la portada.
   // v377 (visor, sin cambios en la app) · 📣 Próximo partido plegado: a la vista la cabecera, el 🔮 pronóstico (lo que más se mira), la 🤖 Previa IA y una frase destacada (lo que está en juego o el «A punto de…»); los chips hacen de índice y abren el bloque; «Ver la previa completa» la abre y se recuerda en ese móvil. El día de partido, los convocados también a la vista.
   // v376 (visor, sin cambios en la app) · ⭐ Mi hijo: tarjeta «🔥 Sus rachas» debajo de su último partido (compacta: «A punto de…» si lo hay y chips; «Ver el detalle» despliega las cajitas y sus mejores rachas).
   // v375 (visor, sin cambios en la app) · Comparativa: por defecto, los dos jugadores de campo con más minutos (el portero no tiene hexágono).
@@ -15575,6 +15598,8 @@
     document.querySelectorAll('.bottom-tab').forEach(b=>b.classList.toggle('active', b.dataset.t===id)); // v176: por nombre (hay una 5.ª pestaña opcional)
     if (id === 'mihijo') { try { mhPintarPagina(); } catch (e) { console.error('Mi hijo:', e); } }
     if (id === 'partido') { try { if (tv322EnDirecto(ultimoMatchData)) setTimeout(() => tv322Aviso(), 300); } catch (e) {} } // v322
+    if (v260Prev === 'temporada' && id === 'temporada') { try { if (document.getElementById('temporada').classList.contains('tmp-dentro')) { tmpVolver(); return; } } catch (e) {} } // v378: tocar Temporada estando dentro vuelve a la portada
+    if (v260Prev === 'temporada' && id !== 'temporada') { try { if (document.getElementById('temporada').classList.contains('tmp-dentro')) { tmpIrPortada(true); if (history.state && history.state.tmpSub) history.back(); } } catch (e) {} } // v378: al volver, se ve la portada
     if (v260Prev === 'temporada' && id !== 'temporada') { // v275: al salir de Temporada, «Más análisis» se cierra
       const pm = document.getElementById('tmpMasPanel'); if (pm) pm.classList.remove('abierto');
       try { localStorage.setItem('hergarLive_masAnalisis', '0'); } catch (e) {}
@@ -15595,22 +15620,33 @@
     document.getElementById(id).classList.add('active');
     panel.querySelectorAll('.subtab-btn').forEach(b=>b.classList.remove('active'));
     btn.classList.add('active');
-    if (panel.id === 'temporada') {
-      const pm = document.getElementById('tmpMasPanel');
-      if (pm && pm.contains(btn) && pm.classList.contains('abierto')) { // v282: elegir un análisis recoge la galería y baja a él
-        pm.classList.remove('abierto');
-        try { localStorage.setItem('hergarLive_masAnalisis', '0'); } catch (e) {}
-        const mb = document.getElementById('tmpMasBtn');
-        if (mb) requestAnimationFrame(() => { const y = mb.getBoundingClientRect().top + window.scrollY - (((document.getElementById('cab269') || {}).offsetHeight) || 56) - 8; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); });
-      }
+    if (panel.id === 'temporada') { // v378 · cada apartado se abre en su pantalla, con ← Volver (y el «atrás» del móvil)
+      const yaDentro = panel.classList.contains('tmp-dentro');
+      if (!yaDentro) tmpScrollPortada = window.scrollY;
+      tmpModo(true, btn.dataset && btn.dataset.nom ? btn.dataset.nom : (btn.textContent || '').trim());
+      try { if (yaDentro && history.state && history.state.tmpSub) history.replaceState({ tmpSub: id }, ''); else history.pushState({ tmpSub: id }, ''); } catch (e) {}
+      try { window.scrollTo(0, 0); } catch (e) {}
       actualizarMasTemp(); tmpPintarVisible();
-      // v342 · al tocar Partidos, Plantilla, Ranking o Récords, la pantalla baja hasta el buscador: se ven los botones y debajo lo elegido
-      const mainB = btn.closest('.tmp-main'), bus = document.querySelector(vsS() ? '#temporada .tmp-main' : '#temporada .tmp-busca'); // v358: en el sencillo no hay buscador
-      if (mainB && bus && ev && ev.isTrusted !== false) requestAnimationFrame(() => { const y = bus.getBoundingClientRect().top + window.scrollY - (((document.getElementById('cab269') || {}).offsetHeight) || 56) - 8; window.scrollTo({ top: Math.max(0, y), behavior: V260_RM ? 'auto' : 'smooth' }); });
     } // v175
     try { visMarca('s', id); } catch (e) {} // v237
     try { v260TrasSub(id); } catch (e) {} // v260
   }
+  // ── v378 · Temporada: portada (todo a la vista) o un apartado en su pantalla ──
+  let tmpScrollPortada = 0;
+  function tmpModo(dentro, titulo) {
+    const p = document.getElementById('temporada'); if (!p) return;
+    p.classList.toggle('tmp-dentro', !!dentro); p.classList.toggle('tmp-portada', !dentro);
+    if (titulo != null) { const t = document.getElementById('tmpVolverTit'); if (t) t.textContent = titulo; }
+    if (!dentro) p.querySelectorAll('.tmp-main .subtab-btn.active, #tmpMasPanel .subtab-btn.active').forEach(b => b.classList.remove('active'));
+  }
+  function tmpIrPortada(sinScroll) {
+    const p = document.getElementById('temporada'); if (!p || !p.classList.contains('tmp-dentro')) return;
+    tmpModo(false);
+    if (!sinScroll && p.classList.contains('active')) requestAnimationFrame(() => { try { window.scrollTo(0, tmpScrollPortada); } catch (e) {} });
+  }
+  window.tmpVolver = () => { if (history.state && history.state.tmpSub) history.back(); else tmpIrPortada(); };
+  window.addEventListener('popstate', (e) => { if (!(e.state && e.state.tmpSub)) tmpIrPortada(); });
+  try { tmpModo(false); } catch (e) {}
   // ── Temporada · "Más análisis": se despliega y el visor recuerda si lo dejaste abierto ──
   function masTempAbierto() { try { return localStorage.getItem('hergarLive_masAnalisis') === '1'; } catch (e) { return false; } }
   function actualizarMasTemp() {

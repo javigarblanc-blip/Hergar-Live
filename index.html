@@ -2698,6 +2698,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v396 (visor, sin cambios en la app) · 🏆 Temporada: arreglada la flecha ← de los apartados (tras recargar, el navegador recuperaba una entrada vieja y la flecha no salía a la portada).
   // v395 (visor, sin cambios en la app) · ⚡ Prime: el momento del partido usa los mismos cortes que «desde que entra» (0-10', 10-22' y 22-35' de cada parte).
   // v394 (visor, sin cambios en la app) · ⚡ Prime: «desde que entra» pasa a 3 tramos (0-10' explosivo, 10-22' van a más, +22' diésel), porque las partes son de 35' y «+30'» dejaba solo los últimos 5'.
   // v393 (visor, sin cambios en la app) · ⚡ Prime: los que no destacan en ningún tramo pasan a ser «🎯 Constantes» (rinden igual de bien todo el rato).
@@ -16038,7 +16039,7 @@
     if (id === 'mihijo') { try { mhPintarPagina(); } catch (e) { console.error('Mi hijo:', e); } }
     if (id === 'partido') { try { if (tv322EnDirecto(ultimoMatchData)) setTimeout(() => tv322Aviso(), 300); } catch (e) {} } // v322
     if (v260Prev === 'temporada' && id === 'temporada') { try { if (document.getElementById('temporada').classList.contains('tmp-dentro')) { tmpVolver(); return; } } catch (e) {} } // v378: tocar Temporada estando dentro vuelve a la portada
-    if (v260Prev === 'temporada' && id !== 'temporada') { try { if (document.getElementById('temporada').classList.contains('tmp-dentro')) { tmpIrPortada(true); if (history.state && history.state.tmpSub) history.back(); } } catch (e) {} } // v378: al volver, se ve la portada
+    if (v260Prev === 'temporada' && id !== 'temporada') { try { if (document.getElementById('temporada').classList.contains('tmp-dentro')) { tmpIrPortada(true); if (tmpEsMio()) history.back(); } } catch (e) {} } // v378: al volver, se ve la portada
     if (v260Prev === 'temporada' && id !== 'temporada') { // v275: al salir de Temporada, «Más análisis» se cierra
       const pm = document.getElementById('tmpMasPanel'); if (pm) pm.classList.remove('abierto');
       try { localStorage.setItem('hergarLive_masAnalisis', '0'); } catch (e) {}
@@ -16063,7 +16064,7 @@
       const yaDentro = panel.classList.contains('tmp-dentro');
       if (!yaDentro) tmpScrollPortada = window.scrollY;
       tmpModo(true, btn.dataset && btn.dataset.nom ? btn.dataset.nom : (btn.textContent || '').trim());
-      try { if (yaDentro && history.state && history.state.tmpSub) history.replaceState({ tmpSub: id }, ''); else history.pushState({ tmpSub: id }, ''); } catch (e) {}
+      try { if (yaDentro && tmpEsMio()) history.replaceState({ tmpSub: id, tmpTok: tmpTok }, ''); else { tmpTok = Date.now() + '_' + Math.random(); history.pushState({ tmpSub: id, tmpTok: tmpTok }, ''); } } catch (e) {} // v396: con marca propia
       try { window.scrollTo(0, 0); } catch (e) {}
       actualizarMasTemp(); tmpPintarVisible();
     } // v175
@@ -16083,8 +16084,16 @@
     tmpModo(false);
     if (!sinScroll && p.classList.contains('active')) requestAnimationFrame(() => { try { window.scrollTo(0, tmpScrollPortada); } catch (e) {} });
   }
-  window.tmpVolver = () => { if (history.state && history.state.tmpSub) history.back(); else tmpIrPortada(); };
-  window.addEventListener('popstate', (e) => { if (!(e.state && e.state.tmpSub)) tmpIrPortada(); });
+  // v396 · la flecha ← fallaba: al recargar, el navegador recupera el «tmpSub» de la sesión anterior y la flecha volvía a esa
+  // entrada vieja sin salir del apartado. Ahora cada apertura lleva su marca (tmpTok) y solo se usa el «atrás» si es la nuestra.
+  let tmpTok = null;
+  function tmpEsMio() { return !!(tmpTok && history.state && history.state.tmpTok === tmpTok); }
+  try { if (history.state && (history.state.tmpSub || history.state.tmpTok)) history.replaceState(null, ''); } catch (e) {}
+  window.tmpVolver = () => {
+    if (tmpEsMio()) { history.back(); setTimeout(() => { if (document.getElementById('temporada').classList.contains('tmp-dentro')) tmpIrPortada(); }, 350); } // por si el «atrás» no llega
+    else tmpIrPortada();
+  };
+  window.addEventListener('popstate', (e) => { if (!(e.state && tmpTok && e.state.tmpTok === tmpTok)) { tmpTok = null; tmpIrPortada(); } });
   try { tmpModo(false); } catch (e) {}
   // ── Temporada · "Más análisis": se despliega y el visor recuerda si lo dejaste abierto ──
   function masTempAbierto() { try { return localStorage.getItem('hergarLive_masAnalisis') === '1'; } catch (e) { return false; } }

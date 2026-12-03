@@ -2658,6 +2658,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v381 (visor, sin cambios en la app) · 🧭 Contexto: «El partido ideal del Hergar» y «Lo que más nos cuesta» en chips, «Lo más curioso» y las 9 situaciones en cuadrícula (al tocar, su detalle) · 🍀 Suerte y nivel: «¿Merecemos lo que tenemos?» en un dibujo de 4 zonas con el camino del Hergar cada 4 partidos, el veredicto en una frase y las listas plegadas.
   // v380 (visor, sin cambios en la app) · 📊 Medias comparadas con la Liga: titular («El mejor ataque y la 2.ª mejor defensa…»), y goles a favor, en contra y puntos por partido, cada uno con su puesto, una regla (el Hergar, el resto y la media) y una frase; en Casa, Fuera y Últimos 5 se compara con lo mismo de los demás. Un solo «Cómo se lee» por tarjeta. Fuera el «(v137)» del Banquillo.
   // v379 (visor, sin cambios en la app) · 🧬 ADN del equipo renovado: arriba «Nuestro ADN» (la frase que define al equipo, la barra con cuántos niños hay de cada estilo y el que escasea); cada estilo con las caras de sus niños (👑 al que más lo es, y «como…»); los gemelos de estilo en su tarjeta, con las dos caras, el % y en qué se parecen.
   // v378 (visor, sin cambios en la app) · 🏆 Temporada como portada: cabecera, buscador, «Lo principal» (Partidos, Plantilla, Ranking, Récords) y todos los apartados a la vista en cuadrícula por bloques (🏟️ Equipo · 👥 Jugadores · ⚽ Goles, sin «+16»); cada apartado se abre en su pantalla con «← Volver», y el «atrás» del móvil o tocar Temporada vuelven a la portada.
@@ -5693,6 +5694,7 @@
                 + graf
                 + (S.sinTiros ? `<div style="font-size:10.5px; color:#94a3b8; margin-top:6px;">${S.sinTiros} ${S.sinTiros === 1 ? 'partido no tiene' : 'partidos no tienen'} tiros apuntados (cargados a mano) y no cuenta${S.sinTiros === 1 ? '' : 'n'}.</div>` : ''));
         }
+        const hT = h; h = ''; // v381
         // ── POR ENCIMA DE LO ESPERADO ──
         if (!C.conLiga) {
             h += snCaja(snTitulo('📈 POR ENCIMA DE LO ESPERADO', acento) + `<div style="font-size:12px; color:#94a3b8;">Hace falta tener resultados en la Liga para saber cómo es cada rival.</div>`);
@@ -5718,15 +5720,59 @@
                 + graf
                 + ((N.sinLiga || N.pendientes) ? `<div style="font-size:10.5px; color:#94a3b8; margin-top:6px;">${[N.sinLiga ? `${N.sinLiga} ${N.sinLiga === 1 ? 'partido no es' : 'partidos no son'} contra equipos de la Liga` : '', N.pendientes ? `${N.pendientes} sin resultados del rival todavía` : ''].filter(Boolean).join(' · ')}: no cuenta${N.sinLiga + N.pendientes === 1 ? '' : 'n'}.</div>` : ''));
         }
+        const hN = h; h = ''; // v381
         // ── RESTO DE LA LIGA ──
         if (C.R && C.R.length) {
             const filas = C.R.map((x, k) => { const me = !!x.e.esHergar; return `<div style="display:grid; grid-template-columns:20px 1fr auto; gap:8px; align-items:center; padding:7px ${me ? '6px' : '0'}; border-top:${k ? '1px solid rgba(255,255,255,.05)' : '0'}; font-size:12.5px;${me ? ' background:rgba(180,20,56,.18); border-radius:8px;' : ''}"><span style="font-family:'Montserrat',sans-serif; font-weight:800; color:#94a3b8; text-align:center;">${k + 1}</span><span style="min-width:0; color:${me ? '#ff5c7a' : '#e2e8f0'}; font-weight:${me ? 800 : 500};">${esc(x.e.nombre)}<div style="font-size:10.5px; color:#94a3b8; font-weight:400;">⚽ ${snSig(x.a)} · 🛡️ ${snSig(x.d)}</div></span><span style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:15px; color:${snColor(x.t)};">${snSig(x.t)}</span></div>`; }).join('');
             h += snCaja(snTitulo('🏆 EL RESTO DE LA LIGA', acento)
                 + `<div style="font-size:11.5px; color:#94a3b8; line-height:1.45; margin-bottom:6px;">El mismo cálculo para todos los equipos, con los resultados de la Liga. Media por partido.${C.R.maxPj < 4 ? ' Con tan pocas jornadas aún es poco fiable.' : ''}</div>${filas}`);
         }
+        const hR = h; h = ''; // v381
         // ── CÓMO SE CALCULA ──
-        h += `<details style="margin-top:10px;"><summary style="font-size:11.5px; font-weight:700; color:${acento}; cursor:pointer;">ℹ️ Cómo se calcula</summary>${snExplicacionHTML()}</details>`;
-        return h;
+        const hC = `<details style="margin-top:10px;"><summary style="font-size:11.5px; font-weight:700; color:${acento}; cursor:pointer;">ℹ️ Cómo se calcula</summary>${snExplicacionHTML()}</details>`;
+        let res = ''; try { res = snResumenHTML(C, t); } catch (e) { console.error('Suerte · resumen:', e); }
+        if (!res) return hT + hN + hR + hC;
+        const plg = (tit, x) => x ? `<details class="sn381"><summary style="list-style:none; cursor:pointer; display:flex; justify-content:space-between; align-items:center; border-radius:12px; background:rgba(255,255,255,.05); padding:11px 12px; margin-top:8px; font-size:12px; font-weight:700; color:#cbd5e1;"><span>${tit}</span><span>▾</span></summary>${x}</details>` : '';
+        return res + plg(`🍀 Termómetro partido a partido (${S.partidos.length})`, hT) + plg(`📈 Lo esperado partido a partido (${N.partidos.length})`, hN) + plg('🏆 El resto de la Liga', hR) + hC;
+    }
+    // v381 · 🍀 ¿Merecemos lo que tenemos?: suerte (→) y nivel (↑) en un solo dibujo, con el camino del Hergar cada 4 partidos
+    function snResumenHTML(C, t) {
+        const S = C.S, N = C.N;
+        if (S.v == null || N.mt == null || !S.partidos.length || !N.partidos.length) return '';
+        const px = v => Math.max(6, Math.min(94, 50 + (v - 100) / 30 * 44)), py = m => Math.max(6, Math.min(94, 50 - m / 2 * 44));
+        // el camino: cómo estaba la cosa cada 4 partidos (acumulado hasta entonces)
+        const n = ((t && t.partidos) || []).length, cam = [];
+        for (let c = 4; c < n; c += 4) {
+            let sI = -1, nI = -1;
+            S.partidos.forEach((x, k) => { if (x.i < c) sI = k; }); N.partidos.forEach((x, k) => { if (x.i < c) nI = k; });
+            if (sI >= 0 && nI >= 0) cam.push({ j: c, v: S.acum[sI], m: N.acumA[nI] + N.acumD[nI] });
+        }
+        const todos = cam.concat([{ j: n, v: S.v, m: N.mt, hoy: true }]);
+        const line = todos.length > 1 ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"><polyline points="${todos.map(o => px(o.v).toFixed(1) + ',' + py(o.m).toFixed(1)).join(' ')}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="0.8" stroke-dasharray="2 1.5" vector-effect="non-scaling-stroke"/></svg>` : '';
+        const puntos = cam.map((o, k) => `<span onclick="this.querySelector('em').style.display = this.querySelector('em').style.display === 'block' ? 'none' : 'block'" style="position:absolute; left:${px(o.v).toFixed(1)}%; top:${py(o.m).toFixed(1)}%; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%; background:rgba(255,255,255,${(0.25 + 0.45 * (k + 1) / (cam.length + 1)).toFixed(2)}); cursor:pointer;"><em style="display:none; position:absolute; bottom:15px; left:50%; transform:translateX(-50%); white-space:nowrap; font:700 10px Inter,sans-serif; font-style:normal; background:#0b0f17; border:1px solid rgba(255,255,255,.2); border-radius:6px; padding:2px 6px; color:#fff;">J${o.j}: aquí estábamos</em></span>`).join('');
+        const zona = (tit, sub, bg, col, st) => `<div style="padding:9px; background:${bg}; color:${col}; font-family:'Montserrat',sans-serif; font-weight:800; font-size:10.5px; line-height:1.25; ${st || ''}">${tit}<small style="display:block; font:600 9.5px Inter,sans-serif; opacity:.8; margin-top:2px;">${sub}</small></div>`;
+        const adj = N.mt > 0.2 ? 'Buenos' : N.mt < -0.2 ? 'Flojos' : 'En nuestro nivel', sue = S.v > 104 ? 'con flor' : S.v < 96 ? 'sin suerte' : 'con la suerte justa';
+        const tit = adj === 'Flojos' && S.v > 104 ? 'Salvados por la suerte' : `${adj} y ${sue}`;
+        const fN = N.mt > 0.2 ? `Ganamos a los rivales por más de lo que suelen dejar (<b>${snSig(N.mt)}</b> por partido)` : N.mt < -0.2 ? `Sacamos menos de lo que suelen dejar los rivales (<b>${snSig(N.mt)}</b> por partido)` : `Hacemos más o menos lo esperado contra cada rival (<b>${snSig(N.mt)}</b>)`;
+        const fS = S.v > 104 ? `y además nos entra más de lo normal (<b>${snDec(S.v)}</b>).` : S.v < 96 ? `pero no nos entra todo lo que merecemos (<b>${snDec(S.v)}</b>).` : `y la suerte es la justa (<b>${snDec(S.v)}</b>).`;
+        const bueno = N.mt > 0.2, fondo = bueno ? 'linear-gradient(150deg,#14532d,#0b2e1b)' : N.mt < -0.2 ? 'linear-gradient(150deg,#5b0d17,#2a0a12)' : 'linear-gradient(150deg,#3a2a10,#1f170a)';
+        const mc = (k, v, col, txt) => `<div style="border-radius:12px; background:rgba(255,255,255,.05); padding:10px;"><small style="font-size:10.5px; color:#94a3b8; display:block;">${k}</small><b style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:22px; display:block; margin:2px 0; color:${col};">${v}</b><span style="font-size:10.5px; color:#cbd5e1; line-height:1.3; display:block;">${txt}</span></div>`;
+        return `<div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:10px; letter-spacing:1px; color:#94a3b8; margin:4px 2px 8px;">¿MERECEMOS LO QUE TENEMOS?</div>
+          <div style="position:relative; height:260px; border-radius:14px; overflow:hidden; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:2px; background:#0b0f17;">
+            ${zona('BUENOS Y SIN SUERTE', 'Jugamos bien, pero no entra todo', 'rgba(46,213,115,.14)', '#86efac')}
+            ${zona('BUENOS Y CON FLOR', 'Jugamos bien y entra todo', 'rgba(46,213,115,.26)', '#bbf7d0', 'text-align:right;')}
+            ${zona('FLOJOS Y SIN SUERTE', 'Nos cuesta y además no entra', 'rgba(255,92,122,.14)', '#fda4af', 'display:flex; flex-direction:column; justify-content:flex-end;')}
+            ${zona('SALVADOS POR LA SUERTE', 'Sacamos más de lo que jugamos', 'rgba(245,166,35,.14)', '#fcd34d', 'text-align:right; display:flex; flex-direction:column; justify-content:flex-end;')}
+            ${line}${puntos}
+            <span style="position:absolute; left:${px(S.v).toFixed(1)}%; top:${py(N.mt).toFixed(1)}%; width:24px; height:24px; margin:-12px 0 0 -12px; border-radius:50%; background:#ff5c7a; border:3px solid #fff; box-shadow:0 0 0 5px rgba(255,92,122,.3);"></span>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:9.5px; color:#94a3b8; margin-top:5px;"><span>← Mala suerte</span><span>↑ Mejor que los rivales</span><span>🍀 Suerte →</span></div>
+          ${cam.length ? `<div style="font-size:9.5px; color:#94a3b8; text-align:center; margin-top:2px;">La bola roja es hoy; los puntos grises, cómo íbamos cada 4 partidos (toca uno).</div>` : ''}
+          <div style="border-radius:14px; padding:12px; margin:10px 0; background:${fondo};"><b style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:16px; display:block; line-height:1.2; color:#fff;">${tit}</b><span style="font-size:12px; color:#e2e8f0; line-height:1.45; display:block; margin-top:5px;">${fN} ${fS}</span></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            ${mc('🍀 Termómetro', snDec(S.v), snVeredicto(S.v)[1], `Metemos el ${Math.round((S.ac || 0) * 100)} % y paramos el ${S.pa == null ? '—' : Math.round(S.pa * 100)} %. 100 es lo justo.`)}
+            ${mc('📈 Sobre lo esperado', snSig(N.mt), snColor(N.mt), `Ataque ${snSig(N.ma)} · defensa ${snSig(N.md)} por partido.`)}
+          </div>`;
     }
     // ── v215 · MVP DEL PARTIDO: el que más suma con SUS ACCIONES (sin la parte de equipo) (misma idea en app y visor) ──
     function mvpExplicacionHTML(minMin) {
@@ -9898,6 +9944,15 @@
         }
         return null;
     }
+    // v381 · tocar una situación (o un chip) abre su detalle debajo de la cuadrícula
+    if (typeof window !== 'undefined') window.ctxVerGrupo = function (k) {
+        const det = document.getElementById('ctxDetalle'); if (!det) return;
+        const el = det.querySelector(`[data-ctx-grupo="${k}"]`); if (!el) return;
+        const abrir = el.style.display === 'none';
+        det.querySelectorAll('[data-ctx-grupo]').forEach(x => { x.style.display = 'none'; });
+        document.querySelectorAll('[data-ctx-tile]').forEach(b => { const on = abrir && b.getAttribute('data-ctx-tile') === k; b.style.borderColor = on ? '#2ed573' : 'rgba(255,255,255,.07)'; b.style.background = on ? 'rgba(46,213,115,.12)' : 'rgba(255,255,255,.05)'; });
+        if (abrir) { el.style.display = 'block'; requestAnimationFrame(() => { const y = el.getBoundingClientRect().top + window.scrollY - (((document.getElementById('cab269') || {}).offsetHeight) || 56) - 12; window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' }); }); }
+    };
     function ctxContextoHTML(temporada) {
         const partidos = ((temporada && temporada.partidos) || []).filter(p => p && p.contexto);
         if (!partidos.length) return `<div style="font-size:12px; color:#94a3b8; line-height:1.55; padding:6px 2px;">Aún no hay datos de contexto. Se rellenan solos con el calendario y los campos de la Liga (Liga → Equipos → 🏟️ Campo) y el tiempo de cada partido.</div>`;
@@ -9919,7 +9974,7 @@
             if (validas.length >= 2) {
                 const ord = validas.slice().sort((a, b) => b.pct - a.pct);
                 const mejor = ord[0], peor = ord[ord.length - 1];
-                if (mejor.pct - peor.pct >= 20) frases.push({ clave: ctxClave(mejor.ps) + '/' + ctxClave(peor.ps), peso: mejor.pct - peor.pct, txt: `${g.t.split(' ')[0]} ${mejor.largo} sacamos el <b>${mejor.pct} %</b> de los puntos; ${peor.largo.charAt(0).toLowerCase() + peor.largo.slice(1)}, el <b>${peor.pct} %</b>.` });
+                if (mejor.pct - peor.pct >= 20) frases.push({ tipo: 'pct', clave: ctxClave(mejor.ps) + '/' + ctxClave(peor.ps), peso: mejor.pct - peor.pct, txt: `${g.t.split(' ')[0]} ${mejor.largo} sacamos el <b>${mejor.pct} %</b> de los puntos; ${peor.largo.charAt(0).toLowerCase() + peor.largo.slice(1)}, el <b>${peor.pct} %</b>.` });
                 const ordGc = validas.slice().sort((a, b) => b.gc - a.gc);
                 if (ordGc[0].gc - ordGc[ordGc.length - 1].gc >= 1) frases.push({ clave: ctxClave(ordGc[0].ps) + '/' + ctxClave(ordGc[ordGc.length - 1].ps), peso: (ordGc[0].gc - ordGc[ordGc.length - 1].gc) * 15, txt: `${g.t.split(' ')[0]} ${ordGc[0].largo} encajamos <b>${dec(ordGc[0].gc)}</b> goles por partido; ${ordGc[ordGc.length - 1].largo.charAt(0).toLowerCase() + ordGc[ordGc.length - 1].largo.slice(1)}, <b>${dec(ordGc[ordGc.length - 1].gc)}</b>.` });
             }
@@ -9928,7 +9983,7 @@
         frases.sort((a, b) => b.peso - a.peso);
         // si dos frases hablan exactamente de los mismos partidos (p. ej. en casa = en artificial), solo sale una
         const vistas = new Set(), destacados = [];
-        frases.forEach(f => { const base = f.clave.split('/').sort().join('/'); if (destacados.length < 3 && !vistas.has(base)) { vistas.add(base); destacados.push(f); } });
+        frases.filter(f => f.tipo !== 'pct').forEach(f => { const base = f.clave.split('/').sort().join('/'); if (destacados.length < 3 && !vistas.has(base)) { vistas.add(base); destacados.push(f); } });
         const fila = (f) => {
             const col = f.pct >= 60 ? '#2ed573' : f.pct >= 40 ? '#f5a623' : '#ff5c7a';
             const lista = f.ps.map(p => { const r = res(p); const c = r === 'V' ? '#2ed573' : r === 'D' ? '#ff5c7a' : '#94a3b8'; return `<div style="font-size:11.5px; padding:5px 8px; background:rgba(0,0,0,.2); border-radius:7px; margin-top:4px; color:#e2e8f0;"><div style="display:flex; justify-content:space-between; gap:8px;"><span>vs ${ctxEsc(p.rival)} <span style="color:#64748b;">· ${ctxEsc(p.fecha)}</span></span><span style="color:${c}; font-weight:800;">${p.golesLocal}-${p.golesRival}</span></div>${ctxTiempoChip(p.contexto) ? `<div style="margin-top:3px;">${ctxTiempoChip(p.contexto)}</div>` : ''}</div>`; }).join('');
@@ -9939,9 +9994,36 @@
                 <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:15px; text-align:right; color:${col};">${f.pct}%</div>
             </div><div style="display:none; padding:2px 0 6px;">${lista}</div>`;
         };
-        return (destacados.length ? `<div style="background:rgba(46,213,115,.08); border:1px solid rgba(46,213,115,.3); border-radius:12px; padding:10px 12px; margin-bottom:12px;">${destacados.map(d => `<div style="font-size:12.5px; line-height:1.5; padding:3px 0; color:#e2e8f0;">${d.txt}</div>`).join('')}</div>` : '')
+        // v381 · 🧭 el partido ideal, lo que más cuesta, lo curioso y las 9 situaciones en cuadrícula (el detalle de siempre, al tocar)
+        const ic = g => g.t.split(' ')[0], nomG = g => g.t.replace(/^\S+\s/, '');
+        const etq = (g, f) => g.k === 'nivel' ? 'Rival ' + f.corto.toLowerCase() : f.corto;
+        const mejores = [], peores = [];
+        grupos.forEach(({ g, filas }) => {
+            const v = filas.filter(f => f.pj >= 2); if (v.length < 2) return;
+            const o = v.slice().sort((x, y) => y.pct - x.pct), m = o[0], p = o[o.length - 1];
+            if (m.pct - p.pct < 15) return;
+            mejores.push({ g, f: m }); if (p.pct < 50) peores.push({ g, f: p });
+        });
+        mejores.sort((x, y) => y.f.pct - x.f.pct); peores.sort((x, y) => x.f.pct - y.f.pct);
+        const chip = (o, col) => `<span onclick="ctxVerGrupo('${o.g.k}')" style="display:inline-flex; align-items:center; gap:6px; padding:6px 9px; border-radius:11px; font-size:11.5px; font-weight:700; background:rgba(0,0,0,.25); color:#fff; cursor:pointer;"><i style="font-style:normal; font-size:15px;">${ic(o.g)}</i>${etq(o.g, o.f)} <b style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:12px; color:${col};">${o.f.pct}%</b></span>`;
+        const caja = (fondo, colK, tit, lista, col, pie) => lista.length ? `<div style="border-radius:16px; padding:13px; margin-bottom:10px; background:${fondo};"><div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:10px; letter-spacing:1px; color:${colK}; margin-bottom:8px;">${tit}</div><div style="display:flex; flex-wrap:wrap; gap:6px;">${lista.map(o => chip(o, col)).join('')}</div>${pie ? `<div style="font-size:11px; color:#e2e8f0; opacity:.8; margin-top:9px; line-height:1.4;">${pie}</div>` : ''}</div>` : '';
+        const colPct = p => p >= 60 ? '#2ed573' : p >= 40 ? '#f5a623' : '#ff5c7a';
+        const tiles = grupos.map(({ g, filas }) => {
+            const o = filas.slice().sort((x, y) => y.pct - x.pct), dos = [o[0], o[o.length - 1]].filter((x, i, a) => a.indexOf(x) === i);
+            return `<button type="button" data-ctx-tile="${g.k}" onclick="ctxVerGrupo('${g.k}')" style="border-radius:12px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.07); padding:9px 6px; text-align:center; color:#e2e8f0; cursor:pointer; min-width:0;">
+              <div style="font-size:20px; line-height:1;">${ic(g)}</div><b style="display:block; font-family:'Montserrat',sans-serif; font-weight:800; font-size:10.5px; margin-top:4px; line-height:1.15;">${nomG(g).replace('Tamaño del campo', 'Tamaño').replace('Rival según la clasificación', 'Rival')}</b>
+              <small style="display:block; font-size:9.5px; color:#94a3b8; margin-top:3px; line-height:1.25;">${dos.map(f => `${etq(g, f)} ${f.pct}%`).join(' · ')}</small>
+              <div style="display:flex; gap:2px; height:5px; margin-top:6px;">${dos.map(f => `<i style="flex:${Math.max(4, f.pct)}; border-radius:3px; background:${colPct(f.pct)};"></i>`).join('')}</div></button>`;
+        }).join('');
+        return caja('linear-gradient(150deg,#14532d,#0b2e1b)', '#86efac', '☀️ EL PARTIDO IDEAL DEL HERGAR', mejores.slice(0, 6), '#4ade80', '% de los puntos que sacamos en cada situación.')
+            + caja('linear-gradient(150deg,#5b0d17,#2a0a12)', '#fda4af', '🌧️ LO QUE MÁS NOS CUESTA', peores.slice(0, 4), '#fb7185', '')
+            + (destacados.length ? `<div style="background:rgba(255,255,255,.05); border-radius:14px; padding:11px 12px; margin-bottom:10px;"><div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:10px; letter-spacing:1px; color:#94a3b8; margin-bottom:4px;">💡 LO MÁS CURIOSO</div>${destacados.map((d, i) => `<div style="font-size:12.5px; line-height:1.45; padding:7px 0; color:#e2e8f0; ${i ? 'border-top:1px solid rgba(255,255,255,.07);' : ''}">${d.txt}</div>`).join('')}</div>` : '')
+            + `<div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:10px; letter-spacing:1px; color:#94a3b8; margin:14px 2px 8px;">TODAS LAS SITUACIONES · toca una</div>
+               <div style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:7px; margin-bottom:10px;">${tiles}</div>`
+            + `<div id="ctxDetalle">`
             + `<div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; font-size:10px; color:#94a3b8; margin-bottom:10px;"><span><i style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#2ed573; margin-right:4px;"></i>Ganados</span><span><i style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#94a3b8; margin-right:4px;"></i>Empatados</span><span><i style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#ff5c7a; margin-right:4px;"></i>Perdidos</span><span>% = puntos sacados</span></div>`
-            + grupos.map(({ g, filas }) => `<div style="background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:14px; padding:12px; margin-bottom:10px;"><div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:12px; margin-bottom:6px; color:#e2e8f0;">${g.t}</div>${filas.map(fila).join('')}</div>`).join('')
+            + grupos.map(({ g, filas }) => `<div data-ctx-grupo="${g.k}" style="display:none; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:14px; padding:12px; margin-bottom:10px;"><div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:12px; margin-bottom:6px; color:#e2e8f0;">${g.t}</div>${filas.map(fila).join('')}</div>`).join('')
+            + `</div>`
             + `<div style="font-size:10.5px; color:#64748b; text-align:center; line-height:1.45;">Toca una fila para ver sus partidos. Cuenta ${partidos.length} de ${((temporada && temporada.partidos) || []).length} partidos; si falta algún dato de un partido, ese partido no entra en ese apartado.<br>Datos del tiempo: <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:#64748b;">Open-Meteo</a></div>`;
     }
 

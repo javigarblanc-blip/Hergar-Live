@@ -2501,11 +2501,25 @@
   #rk383Hoja { position:fixed; inset:0; z-index:9000; display:none; background:rgba(0,0,0,.55); }
   #rk383Hoja.ver { display:block; }
   #rk383Hoja .cj { position:absolute; left:0; right:0; bottom:0; max-height:80vh; overflow:auto; border-radius:18px 18px 0 0; background:#111722; border-top:1px solid rgba(255,255,255,.1); padding:10px 14px calc(18px + env(safe-area-inset-bottom)); }
-  #rk383Hoja .asa { width:38px; height:4px; border-radius:2px; background:rgba(255,255,255,.2); margin:0 auto 10px; }
-  #rk383Hoja .g { font:800 10px Montserrat,sans-serif; letter-spacing:1px; color:#94a3b8; margin:12px 0 6px; }
-  #rk383Hoja .ch { display:flex; flex-wrap:wrap; gap:6px; }
-  #rk383Hoja .ch button { font:700 12px Inter,sans-serif; padding:8px 11px; border-radius:10px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); color:#cbd5e1; cursor:pointer; }
-  #rk383Hoja .ch button.on { border-color:#ff5c7a; color:#ff5c7a; background:rgba(255,92,122,.1); }
+  #rk383Hoja .cj { background:#1a2130; padding-top:0; }
+  #rk383Hoja .cab { position:sticky; top:0; z-index:1; background:#1a2130; padding:10px 0 8px; margin-bottom:2px; }
+  #rk383Hoja .asa { width:38px; height:4px; border-radius:2px; background:rgba(255,255,255,.25); margin:0 auto 10px; }
+  #rk383Hoja .tt { display:flex; align-items:center; justify-content:space-between; }
+  #rk383Hoja .tt b { font:900 16px Montserrat,sans-serif; color:#fff; }
+  #rk383Hoja .tt button { width:34px; height:34px; border-radius:50%; border:none; background:rgba(255,255,255,.1); color:#fff; font-size:15px; cursor:pointer; }
+  #rk383Hoja .grp { border-radius:14px; background:rgba(255,255,255,.045); border-left:3px solid var(--c); padding:8px 8px 4px; margin-top:10px; }
+  #rk383Hoja .g { font:800 11px Montserrat,sans-serif; letter-spacing:.8px; text-transform:uppercase; color:var(--c); margin:2px 4px 6px; }
+  #rk383Hoja .it { display:flex; align-items:center; gap:10px; width:100%; text-align:left; border:1px solid transparent; background:none; border-radius:10px; padding:7px 6px; margin-bottom:4px; cursor:pointer; color:#e2e8f0; }
+  #rk383Hoja .it .e { flex:0 0 32px; height:32px; border-radius:9px; background:rgba(255,255,255,.07); display:flex; align-items:center; justify-content:center; font-size:16px; }
+  #rk383Hoja .it .tx { flex:1; min-width:0; }
+  #rk383Hoja .it b { display:block; font:700 13px Inter,sans-serif; color:#fff; }
+  #rk383Hoja .it small { display:block; font-size:10.5px; color:#94a3b8; line-height:1.3; margin-top:1px; }
+  #rk383Hoja .it .ok { color:#ff5c7a; font-weight:900; }
+  #rk383Hoja .it.on { background:rgba(255,92,122,.1); border-color:rgba(255,92,122,.45); }
+  .rk384-av { position:relative; width:34px; height:34px; flex:0 0 34px; border-radius:50%; border:2px solid; background:#1e2633; display:flex; align-items:center; justify-content:center; }
+  .rk384-av img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
+  .rk384-av b { font:900 12px Montserrat,sans-serif; color:#fff; }
+  .rk384-av i { position:absolute; right:-6px; bottom:-4px; font:800 9px Montserrat,sans-serif; font-style:normal; color:#e2e8f0; background:#0b0f17; border:1px solid rgba(255,255,255,.2); border-radius:999px; padding:0 4px; line-height:14px; }
   @media (prefers-reduced-motion: reduce) { .tl269 .ahora { animation:none; } .cab269 { transition:none; } }
 
   /* ══ v272 · iconos de eventos animados ══ */
@@ -2684,6 +2698,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v384 (visor, sin cambios en la app) · 📈 Ranking: cada fila con el dibujo del niño y su dorsal (borde oro, plata y bronce en los 3 primeros); la hoja «Todos los rankings» más clara: cabecera con ✕, grupos con su color y cada ranking con su explicación corta.
   // v383 (visor, sin cambios en la app) · 📈 Ranking más moderno: fuera el desplegable, 5 chips (MVP, Minutos, Goles, Asistencias, Impacto) y «☰ Todos» abre una hoja con los 28 por grupos; una línea dice qué mide; la lista sigue con todos, con la posición en círculo (oro, plata y bronce) y una barra suave de fondo.
   // v382 (visor, sin cambios en la app) · 🔄 Banquillo en 4 preguntas sin pestañas: ¿mejoramos con los cambios? («marcamos 1 cada 37'», con la base real y un mínimo de 150' por tramo), ¿cuánto aporta el banquillo? (minutos frente a impacto), los 3 cambios que mejor salieron (el resto plegado) y el revulsivo con la tabla titular ▲▼ suplente.
   // v381 (visor, sin cambios en la app) · 🧭 Contexto: «El partido ideal del Hergar» y «Lo que más nos cuesta» en chips, «Lo más curioso» y las 9 situaciones en cuadrícula (al tocar, su detalle) · 🍀 Suerte y nivel: «¿Merecemos lo que tenemos?» en un dibujo de 4 zonas con el camino del Hergar cada 4 partidos, el veredicto en una frase y las listas plegadas.
@@ -14354,11 +14369,14 @@
     const num383 = { minutos: j => j.minutos || 0, partidos: j => j.partidos || 0, goles: j => j.goles || 0, asistencias: j => j.asistencias || 0, pond: j => j._pond || 0 };
     RK_ACC.forEach(k => { num383[k] = j => Number(j[k]) || 0; });
     const nf383 = num383[criterio], max383 = nf383 ? Math.max(0, ...lista.map(nf383)) : 0;
+    const MED384 = ['#f5c542', '#cbd5e1', '#d97706'];
+    const cara384 = (j, i) => { const col = i < 3 ? MED384[i] : 'rgba(255,255,255,.18)', f = fotoNinoV(j.id), ini = escHtml(((j.name || '?').trim()[0] || '?').toUpperCase());
+      return `<span class="rk384-av" style="border-color:${col};${i < 3 ? ` box-shadow:0 0 0 2px ${col}33;` : ''}">${f ? `<img src="${f}" alt="">` : `<b>${ini}</b>`}${j.dorsal != null && j.dorsal !== '' ? `<i>${escHtml(String(j.dorsal))}</i>` : ''}</span>`; };
     const fondo383 = j => nf383 && max383 > 0 ? `<span class="rk383-f" style="width:${Math.max(0, Math.min(100, nf383(j) / max383 * 100)).toFixed(1)}%;"></span>` : '';
     cont.innerHTML = lista.map((j, i) => `
       <div class="rank-row rk383${i < 3 ? ' rk383-o' + (i + 1) : ''}" onclick="${esMvp ? `rkMvpVer('${j.id}')` : `abrirPerfilJugadorTemporada('${j.id}')`}" style="cursor:pointer;">
         ${fondo383(j)}<div class="rank-pos">${i+1}</div>
-        <div class="rank-name">${(j.name||'').split(' ')[0]}</div>
+        ${cara384(j, i)}<div class="rank-name">${(j.name||'').split(' ')[0]}</div>
         ${esImpacto ? `<div style="font-size:10px; color:#64748b; margin-right:6px;">${j.minutos || 0}'</div>` : ''}
         <div class="rank-val${dk347 ? ' d347-rk' : ''}"${dk347 ? ` ${d347Attr(j.id, dk347)}` : ''}>${getEtiqueta(j)}</div>
       </div>${esMvp && rkMvpAbierto === String(j.id) ? rkMvpDetalle(j, mvpT[j.id]) : ''}`).join('');
@@ -17519,11 +17537,16 @@
     const td = document.getElementById('rk383Todos'); if (td) { td.classList.toggle('on', !rap); td.textContent = rap ? `☰ Todos los rankings (${sel.options.length}) ▾` : `☰ ${nom} · cambiar ▾`; }
     const q = document.getElementById('rk383Que'); if (q) q.innerHTML = RK383_QUE[v] ? `<b>${escHtml(nom.replace(/^Ranking\s+/, ''))}:</b> ${RK383_QUE[v]}` : '';
   }
+  window.rk383Hoja = (a) => rk383Hoja(a);
   window.rk383Elegir = (k) => { const sel = rk383Sel(); if (!sel) return; sel.value = k; rk383Hoja(false); rerenderRanking(); };
   function rk383Hoja(abrir) {
     const h = document.getElementById('rk383Hoja'), sel = rk383Sel(); if (!h || !sel) return;
     if (abrir) {
-      h.innerHTML = `<div class="cj"><div class="asa"></div>${[...sel.querySelectorAll('optgroup')].map(g => `<div class="g">${escHtml(g.label.toUpperCase())}</div><div class="ch">${[...g.querySelectorAll('option')].map(o => `<button type="button" class="${o.value === sel.value ? 'on' : ''}" onclick="rk383Elegir('${o.value}')">${escHtml(o.textContent.trim())}</button>`).join('')}</div>`).join('')}</div>`;
+      const COL = ['#f5c542', '#4dabf7', '#2ed573', '#c084fc', '#ff8a65'];
+      const item = (o) => { const t = o.textContent.trim(), m = /^(\S+)\s+(.*)$/.exec(t) || [t, '', t], on = o.value === sel.value;
+        return `<button type="button" class="it${on ? ' on' : ''}" onclick="rk383Elegir('${o.value}')"><span class="e">${escHtml(m[1])}</span><span class="tx"><b>${escHtml(m[2].replace(/^Ranking\s+/, ''))}</b>${RK383_QUE[o.value] ? `<small>${escHtml(RK383_QUE[o.value].replace(/\.$/, ''))}</small>` : ''}</span>${on ? '<span class="ok">✓</span>' : ''}</button>`; };
+      h.innerHTML = `<div class="cj"><div class="cab"><div class="asa"></div><div class="tt"><b>Todos los rankings</b><button type="button" onclick="rk383Hoja(false)" aria-label="Cerrar">✕</button></div></div>${[...sel.querySelectorAll('optgroup')].map((g, gi) => `<div class="grp" style="--c:${COL[gi % COL.length]};"><div class="g">${escHtml(g.label)}</div>${[...g.querySelectorAll('option')].map(item).join('')}</div>`).join('')}</div>`;
+      const cj = h.querySelector('.cj'); if (cj) cj.scrollTop = 0;
     }
     h.classList.toggle('ver', !!abrir);
   }

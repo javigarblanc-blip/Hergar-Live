@@ -2698,6 +2698,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v389 (visor, sin cambios en la app) · 🔥 On fire más vistoso: los dos niveles explicados arriba, «El que más arde» destacado con su dibujo, «El on fire más largo» con la barra del partido, la lista con dibujos y chips 🔥 / ☄️, y los 5 más largos con su barra.
   // v388 (visor, sin cambios en la app) · 🔄 Banquillo, «Cambios que dieron puntos»: ahora cuenta si, quitando todos los goles que marcó o en los que dio el pase tras entrar, el resultado hubiera sido peor (antes solo partidos empatados o ganados por uno, y se escapaban casos como Samuel en el 1-3 de Sporting).
   // v387 (visor, sin cambios en la app) · ⚡ Prime en dos dibujos («¿En qué momento del partido aparece cada uno?» con las caras en 6 tramos, y 💥 Explosivos · 📈 Van a más · 🔋 Diésel · 🧱 Partes enteras), la tabla plegada · 🔄 Comodines con mini campo (un punto por puesto, del color de la línea y más grande con más minutos), «el comodín» arriba y frases en palabras; la lista de siempre plegada.
   // v386 (visor, sin cambios en la app) · 🔄 Banquillo: la 3 pasa a «Cambios que dieron puntos» (el que entra marca o da el pase de un gol en un partido empatado o ganado por uno; las goleadas no cuentan) y la 4 a «Lo que han hecho saliendo del banquillo» (entradas, minutos, goles y asistencias tal cual; fuera la comparación titular/suplente por 70' y la tabla vieja).
@@ -4024,24 +4025,46 @@
     return `<div style="font-size:11px; font-weight:800; color:#ffb020; letter-spacing:.4px; margin:14px 0 2px;">🔥 ON FIRE${R.aprox ? ' ≈' : ''}</div>${filas}`;
   }
   // Más análisis → Jugadores → 🔥 On fire
-  function ofEquipoHTML(t) {
+  function ofEquipoHTML(t) { // v389 · más vistoso: niveles explicados, el que más arde, el más largo con su barra del partido y la lista con dibujos
     const R = ofTemporada(t), nd = ofNombreTemp(t), ps = (t && t.partidos) || [];
-    if (!R.conDatos) return `<div style="font-size:12px; color:#94a3b8; line-height:1.45;">Sale de los partidos apuntados en directo desde el 17 de octubre. Aún no hay datos.</div>`;
+    const niveles = `<div data-n340-no style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+      <div style="border-radius:12px; padding:9px 10px; font-size:11px; line-height:1.35; color:#e2e8f0; background:rgba(255,138,0,.12); border:1px solid rgba(255,138,0,.4);"><b style="display:block; font:900 13px Montserrat,sans-serif; color:#ffb020; margin-bottom:2px;">🔥 On fire</b>${OF_N1} acciones buenas en ${OF_V1} minutos</div>
+      <div style="border-radius:12px; padding:9px 10px; font-size:11px; line-height:1.35; color:#e2e8f0; background:rgba(56,189,248,.1); border:1px solid rgba(56,189,248,.4);"><b style="display:block; font:900 13px Montserrat,sans-serif; color:#7dd3fc; margin-bottom:2px;">☄️ Imparable</b>${OF_N2} acciones buenas en ${OF_V2} minutos</div></div>`;
+    if (!R.conDatos) return niveles + `<div style="font-size:12px; color:#94a3b8; line-height:1.45;">Sale de los partidos apuntados en directo desde el 17 de octubre. Aún no hay datos.</div>`;
     const ids = Object.keys(R.porId).filter(id => nd(id)).sort((a, b) => R.porId[b].veces - R.porId[a].veces || R.porId[b].mins - R.porId[a].mins);
-    if (!ids.length) return `<div style="font-size:12px; color:#94a3b8; line-height:1.45;">Nadie se ha puesto on fire todavía (${OF_N1} acciones buenas en ${OF_V1}').</div>`;
-    const th = (x, al) => `<th style="font:800 9.5px Montserrat,sans-serif; color:#94a3b8; text-align:${al || 'right'}; padding:6px 4px; border-bottom:1px solid rgba(255,255,255,.12);">${x}</th>`;
-    const td = (x, al, st) => `<td style="padding:8px 4px; border-bottom:1px solid rgba(255,255,255,.08); text-align:${al || 'right'}; font-size:12px; ${st || ''}">${x}</td>`;
-    const filas = ids.map(id => { const o = R.porId[id], n = nd(id);
-      return `<tr role="button" tabindex="0" onclick="v206AbrirEstilo('${escHtml(id)}')" style="cursor:pointer;">${td(`<b style="color:#ff5c7a; font-family:Montserrat,sans-serif;">${escHtml(n.dorsal ?? '')}</b> ${escHtml(n.nom)}`, 'left', 'font-weight:700; color:#e2e8f0;')}
-        ${td(`<b style="color:#ffb020; font-family:Montserrat,sans-serif;">${o.veces}</b>`)}${td(o.az ? '☄️ ' + o.az : '—', 'right', 'color:#7dd3fc;')}${td(o.mins + "'", 'right', 'color:#cbd5e1;')}${td(o.max + "'", 'right', 'color:#cbd5e1;')}</tr>`; }).join('');
-    const top = R.todos.filter(x => nd(x.id)).slice(0, 5).map((x, k) => { const p = ps[x.i] || {}, n = nd(x.id);
-      return `<div style="display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid rgba(255,255,255,.06); font-size:12px;"><span style="width:18px;">${['🥇', '🥈', '🥉', '4.', '5.'][k]}</span>
-        <span style="flex:1; min-width:0; color:#e2e8f0;"><b>${escHtml(n.nom)}</b> <span style="color:#94a3b8;">vs ${escHtml(p.rival || '')} · del ${x.x.de}' al ${x.x.a}'${x.x.az ? ' · ☄️' : ''}${x.aprox ? ' ≈' : ''}</span></span>
-        <b style="font-family:Montserrat,sans-serif; color:#ffb020;">${x.d}'</b></div>`; }).join('');
-    return `<div style="font-size:11.5px; color:#94a3b8; line-height:1.45; margin-bottom:8px;">🔥 On fire: ${OF_N1} acciones buenas en ${OF_V1} minutos. ☄️ Imparable: ${OF_N2} en ${OF_V2}. Se enfría tras ${OF_ENF}' sin acciones buenas o al salir del campo. Solo cuenta lo bueno: no es una nota.</div>
-      <table style="width:100%; border-collapse:collapse;"><thead><tr>${th('NIÑO', 'left')}${th('VECES')}${th('☄️')}${th('MIN.')}${th('MÁS LARGO')}</tr></thead><tbody>${filas}</tbody></table>
-      <div style="font:800 10.5px Montserrat,sans-serif; letter-spacing:.8px; color:#cbd5e1; margin:14px 0 4px;">LOS ON FIRE MÁS LARGOS</div>${top}
-      <div style="font-size:10.5px; color:#64748b; margin-top:8px; line-height:1.45;">${R.conDatos} ${R.conDatos === 1 ? 'partido medido' : 'partidos medidos'} (desde el 17 de octubre).${R.aproxP ? ` ≈ ${R.aproxP === 1 ? '1 partido es aproximado' : R.aproxP + ' partidos son aproximados'}: se jugaron antes de la app v292 y se calculan con el registro minuto a minuto (dos acciones en el mismo minuto cuentan como una).` : ''}</div>`;
+    if (!ids.length) return niveles + `<div style="font-size:12px; color:#94a3b8; line-height:1.45;">Nadie se ha puesto on fire todavía.</div>`;
+    const jd = id => { const n = nd(id); return { id, name: n.nom, dorsal: n.dorsal }; };
+    const dur = p => { const m = /^(\d+)/.exec(String((p && p.duracion) || '')); const v = m ? Number(m[1]) : 70; return v >= 40 ? v : 70; };
+    const barra = (x, p, alto) => { const D = dur(p), de = Math.max(0, Math.min(D, x.x.de)), a = Math.max(de, Math.min(D, x.x.a));
+      return `<div style="position:relative; height:${alto}px; border-radius:${alto / 2.5}px; background:rgba(255,255,255,.06); overflow:hidden; margin-top:6px;"><i style="position:absolute; top:0; bottom:0; left:${(de / D * 100).toFixed(1)}%; width:${Math.max(2, (a - de) / D * 100).toFixed(1)}%; border-radius:${alto / 2.5}px; background:${x.x.az ? 'linear-gradient(90deg,#38bdf8,#a5f3fc)' : 'linear-gradient(90deg,#ff5c00,#ffb020)'};"></i><span style="position:absolute; left:50%; top:0; bottom:0; border-left:1px dashed rgba(255,255,255,.3);"></span></div>`; };
+    let h = niveles;
+    // el que más arde
+    { const id = ids[0], o = R.porId[id], j = jd(id);
+      h += `<div role="button" onclick="v206AbrirEstilo('${escHtml(id)}')" style="cursor:pointer; position:relative; overflow:hidden; border-radius:16px; padding:14px; margin-bottom:10px; display:flex; gap:13px; align-items:center; background:radial-gradient(120% 120% at 100% 0%, rgba(255,138,0,.45), transparent 55%), linear-gradient(150deg,#4a1406,#1f0a05); border:1px solid rgba(255,138,0,.45);">
+        <span style="border-radius:50%; box-shadow:0 0 0 4px rgba(255,176,32,.25), 0 0 22px rgba(255,120,0,.55);">${cara387(j, '#ffb020', 64)}</span>
+        <div style="min-width:0;"><div style="font:800 10px Montserrat,sans-serif; letter-spacing:1px; color:#fdba74;">🔥 EL QUE MÁS ARDE</div><b style="display:block; font:900 17px Montserrat,sans-serif; color:#fff; margin-top:2px;">${escHtml(j.name)}</b>
+        <div style="font:800 38px 'Barlow Condensed',Montserrat,sans-serif; line-height:.95; color:#ffb020;">${o.veces}<small style="font:700 12px Inter,sans-serif; color:#fde68a; margin-left:5px;">${o.veces === 1 ? 'vez on fire' : 'veces on fire'}</small></div>
+        <span style="display:block; font-size:11.5px; color:#fed7aa; margin-top:3px;">${o.az ? `☄️ ${o.az} ${o.az === 1 ? 'vez' : 'veces'} imparable · ` : ''}${o.mins}' en llamas en toda la temporada</span></div></div>`; }
+    // el más largo
+    const todos = R.todos.filter(x => nd(x.id));
+    if (todos.length) { const x = todos[0], p = ps[x.i] || {}, j = jd(x.id);
+      h += `<div style="background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:13px; margin-bottom:10px;"><div style="font:800 10px Montserrat,sans-serif; letter-spacing:1px; color:#ffb020; margin-bottom:8px;">⏱ EL ON FIRE MÁS LARGO</div>
+        <div style="display:flex; gap:10px; align-items:center;">${cara387(j, '#ffb020', 36)}<div style="flex:1; min-width:0;"><b style="font-size:14px; color:#fff;">${escHtml(j.name)} · ${x.d} minutos</b><div style="font-size:11px; color:#94a3b8;">vs ${escHtml(p.rival || '')} · del ${x.x.de}' al ${x.x.a}'${x.x.az ? ' · ☄️ imparable' : ''}${x.aprox ? ' ≈' : ''}</div></div></div>
+        ${barra(x, p, 22)}<div style="display:flex; justify-content:space-between; font-size:9.5px; color:#64748b; margin-top:3px;"><span>0'</span><span>descanso</span><span>${dur(p)}'</span></div></div>`; }
+    // la lista
+    const maxV = Math.max(1, ...ids.map(id => R.porId[id].veces)), MED = ['#f5c542', '#cbd5e1', '#d97706'];
+    h += `<div style="background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:11px; margin-bottom:10px;"><div style="font:800 10px Montserrat,sans-serif; letter-spacing:1px; color:#94a3b8; margin:2px 2px 8px;">TODOS · cuántas veces se ha encendido</div>`
+      + ids.map((id, k) => { const o = R.porId[id], j = jd(id);
+        return `<div role="button" onclick="v206AbrirEstilo('${escHtml(id)}')" style="cursor:pointer; display:grid; grid-template-columns:20px 34px 1fr auto; gap:9px; align-items:center; padding:8px 6px; border-radius:11px; margin-bottom:3px; background:rgba(255,255,255,.025);">
+          <span style="font:900 12px Montserrat,sans-serif; color:${k < 3 ? MED[k] : '#94a3b8'}; text-align:center;">${k + 1}</span>${cara387(j, k < 3 ? MED[k] : 'rgba(255,255,255,.18)', 34)}
+          <div style="min-width:0;"><b style="font-size:13.5px; color:#fff;">${escHtml(j.name)}</b>${j.dorsal != null && j.dorsal !== '' ? ` <span style="font-size:10.5px; color:#64748b;">#${escHtml(String(j.dorsal))}</span>` : ''}<small style="display:block; font-size:10.5px; color:#94a3b8; margin-top:2px;">${o.mins}' en llamas · máx. ${o.max}'</small><div style="height:5px; border-radius:3px; background:rgba(255,255,255,.07); margin-top:5px; overflow:hidden;"><i style="display:block; height:100%; width:${(o.veces / maxV * 100).toFixed(1)}%; background:linear-gradient(90deg,#ff5c00,#ffb020);"></i></div></div>
+          <div style="display:flex; gap:5px;"><span style="font:900 12px Montserrat,sans-serif; padding:4px 8px; border-radius:999px; background:rgba(255,138,0,.15); color:#ffb020;">🔥 ${o.veces}</span>${o.az ? `<span style="font:900 12px Montserrat,sans-serif; padding:4px 8px; border-radius:999px; background:rgba(56,189,248,.12); color:#7dd3fc;">☄️ ${o.az}</span>` : ''}</div></div>`; }).join('') + `</div>`;
+    // los 5 más largos
+    if (todos.length > 1) h += `<div style="background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:13px;"><div style="font:800 10px Montserrat,sans-serif; letter-spacing:1px; color:#94a3b8; margin-bottom:4px;">🏆 LOS 5 ON FIRE MÁS LARGOS</div>`
+      + todos.slice(0, 5).map((x, k) => { const p = ps[x.i] || {};
+        return `<div style="padding:9px 0; ${k ? 'border-top:1px solid rgba(255,255,255,.07);' : ''}"><div style="display:flex; justify-content:space-between; gap:8px; font-size:12px;"><span style="min-width:0; color:#e2e8f0;">${['🥇', '🥈', '🥉', '4.', '5.'][k]} <b>${escHtml(nd(x.id).nom)}</b> <span style="color:#94a3b8;">vs ${escHtml(p.rival || '')} · del ${x.x.de}' al ${x.x.a}'${x.aprox ? ' ≈' : ''}</span></span><b style="font-family:Montserrat,sans-serif; color:#ffb020;">${x.d}'</b></div>${barra(x, p, 8)}</div>`; }).join('')
+      + `<div style="font-size:10.5px; color:#64748b; margin-top:8px; line-height:1.45;">La barra es el partido entero: se ve cuándo estuvo encendido. En azul, si llegó a ☄️ imparable.${R.aproxP ? '<br>≈ partidos de antes del 17 de octubre: calculados de forma aproximada.' : ''}</div></div>`;
+    return h;
   }
   // Ficha del niño (pestaña Estilo)
   function ofJugadorHTML(t, j) {

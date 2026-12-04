@@ -2480,6 +2480,17 @@
   .card-title::before { content:''; flex:none; width:3px; height:13px; border-radius:2px; background:#e11d48; }
   .card { border-radius:14px; padding:12px; margin-bottom:10px; }
   .rank-row { align-items:baseline; }
+  /* v397 · Química: que se vea que las barras se tocan */
+  .qm397-toca { display:flex; align-items:center; gap:9px; margin-top:10px; padding:9px 12px; border-radius:12px; background:rgba(255,92,122,.12); border:1px solid rgba(255,92,122,.4); font-size:12px; line-height:1.4; color:#e2e8f0; cursor:pointer; }
+  .qm397-toca b { color:#fff; }
+  .qm397-toca .dedo { font-size:18px; flex:none; }
+  .qm397-toca.pista .dedo { animation:qm397dedo 1.4s ease-in-out infinite; }
+  @keyframes qm397dedo { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-5px); } }
+  .qm397-barras.pista > div[role="button"] i { animation:qm397luz 2.4s ease-in-out infinite; }
+  .qm397-barras.pista > div[role="button"]:nth-child(odd) i { animation-delay:.6s; }
+  @keyframes qm397luz { 0%,100% { filter:brightness(1); } 50% { filter:brightness(1.35); } }
+  .qm397-barras > div[role="button"]:active i { filter:brightness(1.5); }
+  @media (prefers-reduced-motion: reduce) { .qm397-toca .dedo, .qm397-barras i { animation:none !important; } }
   /* v383 · Ranking más moderno: posición en círculo (oro, plata y bronce) y barra suave de fondo */
   .rank-row.rk383 { position:relative; align-items:center; gap:10px; padding:8px 8px; margin-bottom:3px; border-bottom:none; border-radius:11px; background:rgba(255,255,255,.025); overflow:hidden; }
   .rank-row.rk383 > * { position:relative; }
@@ -2698,6 +2709,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v397 (visor, sin cambios en la app) · 🔗 Química: no se sabía que las barras se tocan (el «Toca una barra» se había quedado plegado en «Cómo se lee»). Ahora hay un aviso fijo bajo el gráfico con 👆 (al tocarlo abre el último partido) y las barras brillan suave hasta el primer toque; con un partido abierto, «Toca otra barra o la misma para cerrar».
   // v396 (visor, sin cambios en la app) · 🏆 Temporada: arreglada la flecha ← de los apartados (tras recargar, el navegador recuperaba una entrada vieja y la flecha no salía a la portada).
   // v395 (visor, sin cambios en la app) · ⚡ Prime: el momento del partido usa los mismos cortes que «desde que entra» (0-10', 10-22' y 22-35' de cada parte).
   // v394 (visor, sin cambios en la app) · ⚡ Prime: «desde que entra» pasa a 3 tramos (0-10' explosivo, 10-22' van a más, +22' diésel), porque las partes son de 35' y «+30'» dejaba solo los últimos 5'.
@@ -8961,7 +8973,10 @@
       <div style="font-size:10.5px; color:#94a3b8; margin-top:2px;">${escHtml(p.fecha || '')}</div>
       ${det || '<div style="font-size:11.5px; color:#94a3b8; margin-top:8px;">Este partido no tiene los enlaces guardados.</div>'}</div>`;
   }
+  // v397 · que se vea que las barras se tocan: aviso fijo bajo el gráfico y las barras «respiran» hasta el primer toque
+  function qm397Visto() { try { return localStorage.getItem('qm397Visto') === '1'; } catch (e) { return false; } }
   window.qmVerPartido = function (i) {
+    try { localStorage.setItem('qm397Visto', '1'); } catch (e) {}
     qmSel = (i == null || qmSel === i) ? null : i;
     const cont = document.getElementById('quimicaLista');
     if (!cont || !qmT) return;
@@ -9003,9 +9018,11 @@
     }
     const pares = Object.entries(R.acum).sort((a, b) => b[1] - a[1]).slice(0, 3);
     const top = conQ.slice().sort((a, b) => b.r.q - a.r.q)[0];
-    return `<div style="font-size:11.5px; color:#94a3b8; line-height:1.45; margin-bottom:6px;">Cuánto se conocían los que estaban en el campo en cada partido (minutos juntos en los 4 partidos anteriores, por tramos entre cambios). <b style="color:#e2e8f0;">Toca una barra</b> para ver los enlaces de ese partido en el campo.</div>
-      <div style="display:flex; gap:4px; height:150px; margin-top:12px; padding-bottom:2px; border-bottom:1px solid rgba(255,255,255,.12); overflow:hidden;">${barras}</div>
+    return `<div style="font-size:11.5px; color:#94a3b8; line-height:1.45; margin-bottom:6px;">Cuánto se conocían los que estaban en el campo en cada partido (minutos juntos en los 4 partidos anteriores, por tramos entre cambios).</div>
+      <div class="qm397-barras${qmSel == null && !qm397Visto() ? ' pista' : ''}" style="display:flex; gap:4px; height:150px; margin-top:12px; padding-bottom:2px; border-bottom:1px solid rgba(255,255,255,.12); overflow:hidden;">${barras}</div>
+      ${qmSel == null ? `<div class="qm397-toca${qm397Visto() ? '' : ' pista'}" data-n340-no role="button" tabindex="0" onclick="qmVerPartido(${conQ.length ? conQ[conQ.length - 1].i : 'null'})"><span class="dedo" aria-hidden="true">👆</span><span><b>Toca una barra</b> y verás ese once en el campo, con quién se conocía con quién</span></div>` : ''}
       ${L[0] && L[0].r.primero ? `<div style="font-size:10.5px; color:#94a3b8; margin-top:6px;">J1 sin dato: aún no había minutos juntos.</div>` : ''}
+      ${qmSel != null ? `<div data-n340-no style="font-size:11px; color:#94a3b8; margin-top:6px;">👆 Toca otra barra para cambiar de partido, o la misma para cerrar.</div>` : ''}
       <div id="qmPartidoSel">${qmSelHTML(t)}</div>
       ${comp}
       ${pares.length ? `<div style="font-size:11px; font-weight:800; color:#cbd5e1; letter-spacing:.5px; margin:14px 0 2px;">LAS PAREJAS MÁS RODADAS</div>${pares.map(([k, m], n) => { const [a, b] = k.split('|'); return `<div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-top:1px solid rgba(255,255,255,.1); font-size:12.5px;"><span style="font-family:'Montserrat',sans-serif; font-weight:800; color:#94a3b8; width:14px;">${n + 1}</span><span style="flex:1;">${escHtml(qmNom(t, a))} – ${escHtml(qmNom(t, b))}</span><b style="font-family:'Montserrat',sans-serif;">${Math.round(m)}'</b></div>`; }).join('')}` : ''}

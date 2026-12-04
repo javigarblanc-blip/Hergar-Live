@@ -1756,15 +1756,8 @@
           <div id="companerosLista"><div class="loader">Cargando...</div></div>
         </details>
       </div>
-      <div id="subCadenas" class="sub-panel">
-        <div class="card">
-          <div class="card-title">⛓️ Cómo se fabrican los goles</div>
-          <div id="cadenasLista"><div class="loader">Cargando...</div></div>
-        </div>
-        <div class="card"><!-- v364: antes en Sinergias -->
-          <div class="card-title">🤝 Sociedades goleadoras</div>
-          <div id="sociedadesLista"><div class="loader">Cargando...</div></div>
-        </div>
+      <div id="subCadenas" class="sub-panel"><!-- v397: varias tarjetas, las pinta cadenasEquipoHTML (las sociedades van dentro como «Las conexiones») -->
+        <div id="cadenasLista"><div class="card"><div class="loader">Cargando...</div></div></div>
       </div>
       <div id="subPrime" class="sub-panel">
         <div class="card">
@@ -2710,6 +2703,7 @@
 </style>
 <script type="module">
   // v397 (visor, sin cambios en la app) · 🔗 Química: no se sabía que las barras se tocan (el «Toca una barra» se había quedado plegado en «Cómo se lee»). Ahora hay un aviso fijo bajo el gráfico con 👆 (al tocarlo abre el último partido) y las barras brillan suave hasta el primer toque; con un partido abierto, «Toca otra barra o la misma para cerrar».
+  // v398 (visor, sin cambios en la app) · ⛓️ Cadenas de gol con otra cara: «Nuestro gol tipo» (de dónde nace la mayoría, la jugada que más se repite y 3 números), 🌱 Cómo nacen nuestros goles (robo, regate, pase, balón parado, rechace, error del rival, jugada directa; al tocar filtra los goles), 🎬 los goles en un carrusel con las caras unidas por flechas, 🔎 El que no sale en la foto, 👥 podio de quién participa (el resto plegado) y 🤝 Las conexiones (las sociedades goleadoras, ahora dentro y con caras).
   // v396 (visor, sin cambios en la app) · 🏆 Temporada: arreglada la flecha ← de los apartados (tras recargar, el navegador recuperaba una entrada vieja y la flecha no salía a la portada).
   // v395 (visor, sin cambios en la app) · ⚡ Prime: el momento del partido usa los mismos cortes que «desde que entra» (0-10', 10-22' y 22-35' de cada parte).
   // v394 (visor, sin cambios en la app) · ⚡ Prime: «desde que entra» pasa a 3 tramos (0-10' explosivo, 10-22' van a más, +22' diésel), porque las partes son de 35' y «+30'» dejaba solo los últimos 5'.
@@ -7848,7 +7842,7 @@
     return `<div style="padding:9px 0; border-top:1px solid rgba(255,255,255,.1);"><span style="font:900 12px Montserrat,sans-serif; color:#ff5c7a; margin-right:6px;">J${x.i + 1}${g.min != null ? ' · ' + g.min + "'" : ''}</span><span style="font-size:11px; color:#94a3b8;">vs ${escHtml(x.p.rival)}</span>
       <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:5px;">${partes.join(fl)}${nota}</div></div>`;
   }
-  function cadenasEquipoHTML(t) {
+  function cadenasEquipoHTMLv206(t) { // v397: la versión anterior, ya sin uso
     const C = cadenasTemporada(t);
     if (!C.lista.length) return `<div style="font-size:12px; color:#94a3b8;">Aún no hay goles con detalle.</div>`;
     const conCad = C.lista.filter(x => x.previas != null).slice().reverse();
@@ -7869,6 +7863,143 @@
       <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:10.5px; color:#94a3b8; margin-top:8px;"><span><i style="display:inline-block; width:9px; height:9px; border-radius:3px; background:#ff5c7a; margin-right:4px;"></i>Goles</span><span><i style="display:inline-block; width:9px; height:9px; border-radius:3px; background:#5dade2; margin-right:4px;"></i>Asistencias</span><span><i style="display:inline-block; width:9px; height:9px; border-radius:3px; background:#f5a623; margin-right:4px;"></i>En la jugada (antes del pase de gol)</span></div>
       ${oculto ? `<div style="margin-top:10px; font-size:12.5px; line-height:1.5; background:rgba(255,255,255,.07); border-radius:10px; padding:9px 11px;">🔎 <b>${escHtml(cadNom(t, oculto.id))}</b> ${oculto.goles ? 'apenas marca' : 'no ha marcado'}, pero está en el origen de ${oculto.jugada} goles.</div>` : ''}
       <div style="font-size:10.5px; color:#94a3b8; margin-top:8px; line-height:1.45;">Goles y asistencias cuentan toda la temporada; «en la jugada», solo desde el 17 oct (${C.medidos} de ${C.totalGoles} goles con registro de acciones).</div>`;
+  }
+  // ── v397 · ⛓️ Cadenas de gol con otra cara: «Nuestro gol tipo», cómo nacen (toca para filtrar), los goles en un carrusel
+  // con las caras unidas por flechas, «el que no sale en la foto», podio de quién participa y las conexiones (antes sociedades).
+  const CAD397_NACE = {
+    robo: { ic: '🛡️', t: 'Un robo', c: '#5dade2' }, reg: { ic: '🌀', t: 'Un regate', c: '#a78bfa' }, pase: { ic: '🔑', t: 'Un pase', c: '#2ed573' },
+    parado: { ic: '🚩', t: 'Balón parado', c: '#f5a623' }, rech: { ic: '🔁', t: 'Un rechace', c: '#22d3ee' }, error: { ic: '🎁', t: 'Un error del rival', c: '#94a3b8' }, sola: { ic: '⚡', t: 'Jugada directa', c: '#ff5c7a' }
+  };
+  const CAD397_K = { def: 'robo', defC: 'robo', reg: 'reg', pc: 'pase', pa: 'pase', prov: 'parado' };
+  let cad397T = null, cad397F = null;
+  function cad397Nace(x) {
+    const g = x.g, o = g.origen;
+    if (g.penalti || o === 'penalti' || o === 'corner' || o === 'falta') return 'parado';
+    if (o === 'rechace') return 'rech';
+    if (o === 'error') return 'error';
+    if (x.previas == null) return o === 'robo' ? 'robo' : null;
+    const pr = x.previas.slice().sort((a, b) => (a.min ?? 0) - (b.min ?? 0));
+    for (const a of pr) if (CAD397_K[a.k]) return CAD397_K[a.k];
+    if (o === 'robo') return 'robo';
+    if (pr.some(a => a.k === 'x')) return g.asistenteId != null ? 'pase' : null; // sin el tipo de acción: lo primero conocido
+    return g.asistenteId != null ? 'pase' : 'sola';
+  }
+  function cad397Ninos(x) { return new Set([...(x.previas || []).map(a => String(a.id)), x.g.asistenteId != null ? String(x.g.asistenteId) : null, x.g.jugadorId != null && !x.g.propia ? String(x.g.jugadorId) : null].filter(Boolean)).size; }
+  function cad397Cara(t, id, col, tam) {
+    const j = t.jugadores && t.jugadores[id];
+    if (!j) return `<span style="width:${tam}px; height:${tam}px; flex:0 0 ${tam}px; border-radius:50%; border:2px solid ${col}; display:inline-flex; align-items:center; justify-content:center;">⚽</span>`;
+    return cara387(j, col, tam, `abrirPerfilJugadorTemporada('${escHtml(j.id)}')`);
+  }
+  let cad397Z = 0; // v397: 0 normal · 1 cinco pasos · 2 seis o más (más pequeño para que quepa en el móvil)
+  function cad397Paso(t, id, ic, txt, fin, nombre) {
+    const tam = [fin ? 52 : 44, fin ? 44 : 38, fin ? 38 : 32][cad397Z], an = [60, 52, 44][cad397Z], col = fin ? '#ff5c7a' : 'rgba(255,255,255,.75)';
+    return `<div style="display:flex; flex-direction:column; align-items:center; width:${an}px; flex:none; text-align:center;"><span style="position:relative; display:inline-flex;${fin ? ' border-radius:50%; box-shadow:0 0 0 4px rgba(255,92,122,.18);' : ''}">${id != null ? cad397Cara(t, id, col, tam) : `<span style="width:${tam}px; height:${tam}px; border-radius:50%; border:2px dashed ${col}; display:inline-flex; align-items:center; justify-content:center; font-size:20px;">⚽</span>`}<span style="position:absolute; right:-6px; bottom:-4px; width:22px; height:22px; border-radius:50%; background:#0b1220; border:1px solid rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center; font-size:11.5px;">${ic}</span></span>
+      <span style="font-size:${cad397Z ? 10.5 : 11.5}px; font-weight:700; margin-top:5px; line-height:1.1; color:#e2e8f0; max-width:100%; overflow:hidden; text-overflow:ellipsis;">${escHtml(nombre != null ? nombre : cadNom(t, id))}</span><span style="font-size:${cad397Z ? 9.5 : 10}px; color:#94a3b8; line-height:1.15; margin-top:2px;">${txt}</span></div>`;
+  }
+  function cad397GolHTML(t, x) {
+    const g = x.g, p = x.p, todas = (x.previas || []).slice().sort((a, b) => (a.min ?? 0) - (b.min ?? 0)), vis = todas.slice(-4), mas = todas.length - vis.length; // como mucho 4 antes del pase de gol
+    const nP = vis.length + (g.asistenteId != null ? 1 : 0) + 1;
+    cad397Z = nP >= 6 ? 2 : nP === 5 ? 1 : 0;
+    const fl = `<span style="flex:1 1 0; max-width:26px; min-width:4px; height:2px; background:rgba(255,255,255,.35); margin-top:${[21, 18, 15][cad397Z]}px;"></span>`;
+    const pasos = vis.map(a => cad397Paso(t, a.id, CAD_IC[a.k] || '➕', CAD_TXT[a.k] === 'acción' ? 'participó' : (CAD_TXT[a.k] || 'participó'), false));
+    if (g.asistenteId != null) pasos.push(cad397Paso(t, g.asistenteId, '👟', 'pase de gol', false, g.asistente || null));
+    pasos.push(g.propia ? cad397Paso(t, null, '🎁', 'del rival', true, 'En propia') : cad397Paso(t, g.jugadorId, '⚽', g.penalti ? 'gol (p)' : 'gol', true, g.nombre || null));
+    const gl = Number(p.golesLocal) || 0, gr = Number(p.golesRival) || 0;
+    const rc = gl > gr ? 'background:rgba(46,213,115,.18); color:#86efac;' : gl < gr ? 'background:rgba(255,92,122,.18); color:#fda4af;' : 'background:rgba(245,166,35,.18); color:#fcd34d;';
+    const k = cad397Nace(x), o = g.origen, n = cad397Ninos(x);
+    const nace = k === 'parado' ? `🚩 De ${g.penalti || o === 'penalti' ? 'penalti' : o === 'corner' ? 'córner' : o === 'falta' ? 'falta' : 'balón parado'}` : k === 'sola' ? '⚡ Jugada suya, sin nadie antes' : k ? `${CAD397_NACE[k].ic} Nace de ${CAD397_NACE[k].t.toLowerCase()}` : (x.previas == null ? '· sin registro de acciones' : '➕ Sin el tipo de acción');
+    return `<article style="flex:0 0 100%; scroll-snap-align:center; background:#0f1724; border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:baseline; gap:6px;"><span><span style="font:900 13px Montserrat,sans-serif; color:#ff5c7a;">J${x.i + 1}${g.min != null ? ' · ' + g.min + "'" : ''}</span> <span style="font-size:11.5px; color:#94a3b8;">vs ${escHtml(p.rival || '')}</span></span><span style="font:800 12px Montserrat,sans-serif; border-radius:6px; padding:1px 6px; ${rc}">${gl}-${gr}</span></div>
+      <div style="display:flex; align-items:flex-start; justify-content:center; margin:16px 0 10px;">${pasos.join(fl)}</div>
+      <div style="font-size:11.5px; color:#cbd5e1; border-top:1px solid rgba(255,255,255,.08); padding-top:8px; display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;"><span>${nace}</span>${x.previas != null ? `<span>${n} ${n === 1 ? 'niño' : 'niños'}${mas ? ` · +${mas} antes` : ''}</span>` : ''}</div></article>`;
+  }
+  window.cad397Filtrar = function (k) {
+    cad397F = (k == null || cad397F === k) ? null : k;
+    const el = document.getElementById('cadenasLista'); if (!el || !cad397T) return;
+    try { el.innerHTML = cadenasEquipoHTML(cad397T); } catch (e) { console.error('Cadenas:', e); return; }
+    if (cad397F) { const c = document.getElementById('cad397Goles'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  };
+  function cad397Idx() { const c = document.getElementById('cad397Car'); return c ? Math.round(c.scrollLeft / Math.max(1, c.clientWidth + 10)) : 0; }
+  window.cad397Ir = function (d) {
+    const c = document.getElementById('cad397Car'); if (!c) return;
+    const i = Math.max(0, Math.min(c.children.length - 1, cad397Idx() + d)), el = c.children[i];
+    if (el) c.scrollTo({ left: el.offsetLeft - c.offsetLeft, behavior: 'smooth' });
+  };
+  window.cad397Scroll = function () { const c = document.getElementById('cad397Car'), n = document.getElementById('cad397N'); if (c && n) n.textContent = `${Math.min(c.children.length, cad397Idx() + 1)} / ${c.children.length}`; };
+  function cad397IdNombre(t, nombre) { const j = Object.values(t.jugadores || {}).find(j => (j.name || '').split(' ')[0] === nombre); return j ? j.id : null; }
+  function cadenasEquipoHTML(t) {
+    cad397T = t;
+    const C = cadenasTemporada(t);
+    if (!C.lista.length) return `<div class="card"><div style="font-size:12px; color:#94a3b8;">Aún no hay goles con detalle.</div></div>`;
+    const tit = (e, txt, extra) => `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;"><div style="font:800 15px Montserrat,sans-serif; color:#fff;">${e} ${txt}</div>${extra || ''}</div>`;
+    const L = C.lista.map(x => ({ ...x, k: cad397Nace(x) }));
+    const conK = L.filter(x => x.k), cuenta = {}; conK.forEach(x => { cuenta[x.k] = (cuenta[x.k] || 0) + 1; });
+    const orden = Object.keys(CAD397_NACE).filter(k => cuenta[k]).sort((a, b) => cuenta[b] - cuenta[a]);
+    const medidos = L.filter(x => x.previas != null);
+    let h = '';
+    // 1 · Nuestro gol tipo
+    if (conK.length >= 4 && orden.length) {
+      const top = orden[0], c = cuenta[top], fr = conK.length / c, nom = CAD397_NACE[top].t.toLowerCase();
+      const frase = fr < 1.25 ? `Casi todos nuestros goles nacen de <b>${nom}</b>` : fr < 1.75 ? `Más de la mitad de nuestros goles nacen de <b>${nom}</b>` : fr < 2.5 ? `La mitad de nuestros goles nacen de <b>${nom}</b>` : `1 de cada ${Math.round(fr)} goles nace de <b>${nom}</b>`;
+      // la receta: la secuencia de acciones (con su tipo) que más se repite
+      const RT = { robo: '🛡️ Robo', reg: '🌀 Regate', pase: '🔑 Pase clave' }, firmas = {};
+      medidos.forEach(x => { const seq = [];
+        x.previas.slice().sort((a, b) => (a.min ?? 0) - (b.min ?? 0)).forEach(a => { const r = a.k === 'pa' ? '📯 Pase al área' : CAD397_K[a.k] ? RT[CAD397_K[a.k]] : null; if (r && seq[seq.length - 1] !== r) seq.push(r); });
+        if (!seq.length) return; if (x.g.asistenteId != null) seq.push('👟 Pase de gol'); seq.push('⚽ Gol');
+        const f = seq.join('|'); firmas[f] = (firmas[f] || 0) + 1; });
+      const rf = Object.entries(firmas).filter(([f, n]) => n >= 2 && f.split('|').length >= 3).sort((a, b) => b[1] - a[1] || b[0].split('|').length - a[0].split('|').length)[0];
+      const receta = rf ? `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:10px 0 4px;">${rf[0].split('|').map(z => `<span style="background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.15); border-radius:10px; padding:5px 9px; font-weight:700; font-size:12.5px;">${z}</span>`).join('<i style="font-style:normal; color:#fecdd3;">→</i>')}</div><div style="font-size:11px; color:#fecdd3;">La jugada que más se repite: ${rf[1]} veces</div>` : '';
+      const conPase = medidos.filter(x => x.previas.some(a => a.k === 'pc' || a.k === 'pa')).length;
+      const ns = medidos.map(cad397Ninos), media = ns.length ? ns.reduce((a, b) => a + b, 0) / ns.length : 0, mx = ns.length ? Math.max(...ns) : 0, lg = medidos[ns.indexOf(mx)];
+      const chip = (b, txt) => `<div style="background:rgba(0,0,0,.25); border-radius:12px; padding:8px 6px; text-align:center;"><b style="display:block; font:900 20px Montserrat,sans-serif; color:#fff;">${b}</b><small style="font-size:10.5px; color:#fecdd3; line-height:1.25; display:block;">${txt}</small></div>`;
+      const chips = medidos.length ? `<div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:12px;">${chip(`${conPase}/${medidos.length}`, 'llevan un pase clave o al área')}${chip(media.toFixed(1).replace('.', ','), 'niños tocan cada gol')}${lg ? chip(mx, `la más larga, J${lg.i + 1} vs ${escHtml(lg.p.rival || '')}`) : ''}</div>` : '';
+      h += `<div class="card" data-n340-no style="background:linear-gradient(160deg,#7a0d26 0%,#3b0613 60%,#161f2e 100%); border:1px solid rgba(255,92,122,.35);">
+        <div style="font:800 10.5px Montserrat,sans-serif; letter-spacing:.8px; color:#fecdd3;">⛓️ NUESTRO GOL TIPO</div>
+        <div style="font:900 clamp(22px,6.6vw,28px)/1.12 Montserrat,sans-serif; color:#fff; margin:6px 0 2px; text-wrap:balance;">${frase.replace('<b>', '<b style="background:rgba(255,255,255,.12); border-radius:8px; padding:0 6px;">')}</div>${receta}${chips}</div>`;
+    }
+    // 2 · Cómo nacen
+    if (orden.length) {
+      const max = Math.max(...orden.map(k => cuenta[k]));
+      h += `<div class="card"><div class="card-title">🌱 Cómo nacen nuestros goles</div><div style="font-size:11px; color:#94a3b8; margin:-4px 0 6px;">La primera acción de la jugada. Toca una para ver solo esos goles.</div>
+        ${orden.map(k => { const on = cad397F === k; return `<div role="button" tabindex="0" onclick="cad397Filtrar('${k}')" style="cursor:pointer; display:grid; grid-template-columns:26px minmax(0,1fr) 30px; gap:8px; align-items:center; min-height:44px; padding:6px 4px; border-top:1px solid rgba(255,255,255,.08);${on ? ' background:rgba(255,92,122,.1); border-radius:10px;' : ''}"><span style="font-size:18px; text-align:center;">${CAD397_NACE[k].ic}</span><span><span style="font-size:13px; font-weight:600;">${CAD397_NACE[k].t}</span>${on ? '<span style="color:#ff5c7a; font-size:11px;"> · viendo sus goles ↓</span>' : ''}<div style="height:8px; border-radius:4px; background:rgba(255,255,255,.07); margin-top:5px; overflow:hidden;"><i style="display:block; height:100%; width:${cuenta[k] / max * 100}%; border-radius:4px; background:${CAD397_NACE[k].c};"></i></div></span><b style="font:900 17px Montserrat,sans-serif; text-align:right;">${cuenta[k]}</b></div>`; }).join('')}
+        <div style="font-size:10.5px; color:#94a3b8; margin-top:6px;">${conK.length} de ${C.totalGoles} goles con la jugada apuntada.</div></div>`;
+    }
+    // 3 · Los goles, jugada a jugada
+    if (cad397F && !cuenta[cad397F]) cad397F = null;
+    const gl = L.filter(x => (x.previas != null || x.k) && (!cad397F || x.k === cad397F)).reverse();
+    if (gl.length) {
+      const filtro = cad397F ? `<div style="display:inline-flex; align-items:center; gap:6px; font-size:11.5px; background:rgba(255,92,122,.12); border:1px solid rgba(255,92,122,.4); border-radius:99px; padding:3px 4px 3px 10px; margin-bottom:8px;">${CAD397_NACE[cad397F].ic} ${CAD397_NACE[cad397F].t}<button type="button" onclick="cad397Filtrar(null)" aria-label="Quitar filtro" style="border:0; background:rgba(255,255,255,.1); color:#fff; border-radius:50%; width:26px; height:26px; cursor:pointer;">✕</button></div>` : '';
+      const bt = (d, tx, al) => `<button type="button" onclick="cad397Ir(${d})" aria-label="${al}" style="width:44px; height:36px; border-radius:12px; border:1px solid rgba(255,255,255,.12); background:transparent; color:#fff; font-size:17px; cursor:pointer;">${tx}</button>`;
+      h += `<div class="card" id="cad397Goles"><div class="card-title">🎬 Los goles, jugada a jugada</div>${filtro}
+        <div id="cad397Car" onscroll="cad397Scroll()" style="display:flex; overflow-x:auto; scroll-snap-type:x mandatory; gap:10px; scrollbar-width:none; padding:2px 0 4px;">${gl.map(x => cad397GolHTML(t, x)).join('')}</div>
+        <div style="display:flex; align-items:center; justify-content:center; gap:14px; margin-top:8px;">${bt(-1, '‹', 'Gol anterior')}<span id="cad397N" style="font:800 12px Montserrat,sans-serif; color:#94a3b8; min-width:52px; text-align:center;">1 / ${gl.length}</span>${bt(1, '›', 'Gol siguiente')}</div>
+        <div style="font-size:10.5px; color:#94a3b8; margin-top:6px; text-align:center;">Del último gol hacia atrás · desliza con el dedo · toca una cara para ver su ficha</div></div>`;
+    }
+    // 4 · Quién participa (+ el que no sale en la foto)
+    const rk = Object.values(C.por).filter(x => x.total > 0).sort((a, b) => b.total - a.total || b.jugada - a.jugada);
+    const oc = rk.slice(3).filter(x => x.goles <= 1 && x.jugada >= 2).sort((a, b) => b.jugada - a.jugada)[0];
+    if (oc) h += `<div class="card" data-n340-no role="button" tabindex="0" onclick="abrirPerfilJugadorTemporada('${escHtml(oc.id)}')" style="cursor:pointer; display:flex; gap:12px; align-items:center; background:linear-gradient(135deg,rgba(245,166,35,.16),rgba(245,166,35,.03)); border:1px solid rgba(245,166,35,.35);">${cad397Cara(t, oc.id, '#f5a623', 62)}<div><div style="font:800 10.5px Montserrat,sans-serif; letter-spacing:.8px; color:#f5a623;">🔎 EL QUE NO SALE EN LA FOTO</div><div style="margin-top:3px; font-size:13.5px; line-height:1.45; color:#e2e8f0;"><b>${escHtml(cadNom(t, oc.id))}</b> ${oc.goles ? 'solo ha marcado 1' : 'no ha marcado'}, pero está en el inicio de <b style="color:#f5a623;">${oc.jugada} goles</b> sin marcarlos ni dar el último pase.</div></div></div>`;
+    if (rk.length) {
+      const mini = x => `<div style="display:flex; height:6px; border-radius:3px; overflow:hidden; margin:6px 4px 0;"><i style="flex:${x.goles}; background:#ff5c7a;"></i><i style="flex:${x.asist}; background:#5dade2;"></i><i style="flex:${x.jugada}; background:#f5a623;"></i></div>`;
+      const MED = ['#fbbf24', '#cbd5e1', '#d97706'];
+      const pd = (x, k) => x ? `<div role="button" tabindex="0" onclick="abrirPerfilJugadorTemporada('${escHtml(x.id)}')" style="cursor:pointer; text-align:center; display:flex; flex-direction:column; align-items:center;">${cad397Cara(t, x.id, MED[k], k === 0 ? 60 : 48)}<span style="font-weight:700; font-size:12.5px; margin-top:5px;">${escHtml(cadNom(t, x.id))}</span><div style="width:100%; margin-top:6px; border-radius:10px 10px 4px 4px; background:${k === 0 ? 'rgba(251,191,36,.12)' : 'rgba(255,255,255,.06)'}; padding:${k === 0 ? 16 : k === 1 ? 10 : 6}px 4px 6px;"><div style="font:900 22px Montserrat,sans-serif; color:#2ed573; line-height:1;">${x.total}</div><small style="display:block; font-size:10px; color:#94a3b8; margin-top:2px;">${x.goles} G · ${x.asist} A · ${x.jugada} jug.</small>${mini(x)}</div></div>` : '<div></div>';
+      const resto = rk.slice(3, 12).map((x, k) => `<div role="button" tabindex="0" onclick="abrirPerfilJugadorTemporada('${escHtml(x.id)}')" style="cursor:pointer; display:grid; grid-template-columns:18px 30px minmax(0,1fr) 28px; gap:8px; align-items:center; padding:6px 0; border-top:1px solid rgba(255,255,255,.08); font-size:12.5px;"><span style="color:#94a3b8; font-weight:800;">${k + 4}</span>${cad397Cara(t, x.id, 'rgba(255,255,255,.2)', 30)}<span>${escHtml(cadNom(t, x.id))} <span style="color:#94a3b8; font-size:11px;">${x.goles} G · ${x.asist} A · ${x.jugada} en la jugada</span>${mini(x)}</span><b style="font:900 15px Montserrat,sans-serif; color:#2ed573; text-align:right;">${x.total}</b></div>`).join('');
+      const ley = (c, tx) => `<span><i style="display:inline-block; width:9px; height:9px; border-radius:3px; background:${c}; margin-right:4px; vertical-align:-1px;"></i>${tx}</span>`;
+      h += `<div class="card"><div class="card-title">👥 Quién participa en los goles</div>
+        <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; align-items:end;">${pd(rk[1], 1)}${pd(rk[0], 0)}${pd(rk[2], 2)}</div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:10.5px; color:#94a3b8; margin-top:10px;">${ley('#ff5c7a', 'Goles')}${ley('#5dade2', 'Asistencias')}${ley('#f5a623', 'En la jugada')}</div>
+        ${resto ? `<details style="margin-top:4px;"><summary style="font-size:12px; font-weight:700; color:#2ed573; cursor:pointer; padding:10px 0 4px;">Ver el resto ›</summary>${resto}</details>` : ''}</div>`;
+    }
+    // 5 · Las conexiones (antes sociedades goleadoras)
+    let S = []; try { S = datosSociedades(t).slice(0, 6); } catch (e) {}
+    if (S.length) {
+      const cara = n => { const id = cad397IdNombre(t, n); return id != null ? cad397Cara(t, id, 'rgba(255,255,255,.3)', 36) : `<span style="width:36px; height:36px; flex:0 0 36px; border-radius:50%; background:#1a2332; border:2px solid #ff5c7a; display:inline-flex; align-items:center; justify-content:center; font:900 11px Montserrat,sans-serif; color:#ff5c7a;">${escGS(dorsalGS(t, n))}</span>`; };
+      h += `<div class="card"><div class="card-title">🤝 Las conexiones</div><div style="font-size:11px; color:#94a3b8; margin:-4px 0 4px;">Quién le da el gol a quién (antes, sociedades goleadoras).</div>
+        ${S.map((s, k) => `<div style="display:flex; align-items:center; gap:8px; padding:9px 0;${k ? ' border-top:1px solid rgba(255,255,255,.08);' : ''}">${cara(s.A)}<div style="flex:1; min-width:0; display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-weight:700; font-size:13px;">${escGS(s.A)} <span style="font:900 17px Montserrat,sans-serif; color:${s.doble ? '#f5a623' : '#2ed573'};">${s.doble ? '⇄' : '→'}</span> ${escGS(s.B)}</div>${cara(s.B)}<div style="text-align:right; font:900 16px Montserrat,sans-serif; color:#2ed573; white-space:nowrap; min-width:58px;">${s.total} ${s.total === 1 ? 'gol' : 'goles'}${s.doble ? `<small style="display:block; font:700 10.5px Inter,sans-serif; color:#cbd5e1;">${s.ab} + ${s.ba}</small>` : ''}</div></div>`).join('')}
+        <div style="font-size:10.5px; color:#94a3b8; margin-top:6px;">→ uno asiste y el otro marca · ⇄ se asisten los dos.</div></div>`;
+    }
+    h += `<div class="card" style="background:transparent; border:1px dashed rgba(255,255,255,.12);"><div style="font-size:10.5px; color:#94a3b8; line-height:1.45;">Goles y asistencias cuentan toda la temporada; «en la jugada», desde el 17 oct (${C.medidos} de ${C.totalGoles} goles con registro de acciones): son las acciones del mismo minuto del gol o del anterior, así que es orientativo. Qué hizo cada uno se sabe desde finales de octubre; antes sale «➕ participó».</div></div>`;
+    return h;
   }
   function cadenasJugadorHTML(t, j) {
     if (!t || !j) return '';
@@ -16716,7 +16847,7 @@
       try { document.getElementById('marcadorEquipoLista').innerHTML = marcadorEquipoHTML(t, '#f5a623'); document.getElementById('tirosEquipoLista').innerHTML = tirosEquipoHTML(t, '#f5a623'); } catch (e) { console.error('Marcador/tiros:', e); } // v135
     },
     subBanquillo: (t) => { try { document.getElementById('banquilloLista').innerHTML = banquilloHTML(t, '#f5a623', 'bqv'); } catch (e) { console.error('Banquillo:', e); } }, // v137
-    subCadenas: (t) => { try { document.getElementById('cadenasLista').innerHTML = cadenasEquipoHTML(t); } catch (e) { console.error('Cadenas:', e); } try { document.getElementById('sociedadesLista').innerHTML = sociedadesHTML(t); } catch (e) { console.error('Sociedades:', e); } }, // v206 · v364: + sociedades goleadoras
+    subCadenas: (t) => { try { document.getElementById('cadenasLista').innerHTML = cadenasEquipoHTML(t); } catch (e) { console.error('Cadenas:', e); } }, // v397: sociedades dentro («Las conexiones») // v206 · v364: + sociedades goleadoras
     subOnFire: (t) => { try { document.getElementById('onFireLista').innerHTML = ofEquipoHTML(t); } catch (e) { console.error('On fire:', e); } }, // v362
     subPrime: (t) => { try { document.getElementById('primeLista').innerHTML = primeEquipoHTML(t); } catch (e) { console.error('Prime:', e); } }, // v206
     subMapaCalor: (t) => { try { document.getElementById('mapaCalorLista').innerHTML = mapaCalorHTML(t); mapaCalorAlFinal(); } catch (e) { console.error('Mapa de calor:', e); } }, // v206 · v208: al final
@@ -17555,7 +17686,7 @@
       rachas: [P(`<strong>🔔 A punto de…</strong>: las rachas que se pueden igualar o batir en el próximo partido (sale también en la tarjeta del próximo partido). La titularidad no entra: es cosa del míster.`, `<strong>Rachas del equipo</strong>: victorias seguidas, partidos sin perder, partidos marcando y porterías a cero. La barra es la racha de ahora y la rayita amarilla, el récord de la temporada.`, `<strong>Rachas de cada niño</strong>: marcando, asistiendo y en verde en el Mapa de calor cuentan solo los partidos que ha jugado. <strong>Titular</strong>: partidos seguidos saliendo de titular; se corta en cuanto no sale de titular, esté convocado o no. Salen todos los que llevan racha.`, `La <strong>eficacia de tiro</strong> del equipo, al final: goles ÷ tiros totales (los partidos cargados a mano no cuentan).`)],
       contexto: [P(`Cómo nos va según las circunstancias de cada partido: dónde se juega, la hora, el césped y el tamaño del campo, la temperatura, la lluvia y el viento, cómo llegábamos (después de ganar o de no ganar) y si el rival es de arriba, de la mitad o de abajo de la clasificación.`, `El tiempo y los campos se rellenan solos con el calendario y los campos de la Liga. Si a un partido le falta un dato, no entra en ese apartado. Tocando una fila se ven sus partidos.`)],
       mapagoles: [P(`Desde dónde y cómo llega cada gol, a favor y en contra, con filtros por origen y por niño.`, `<strong>Jugada</strong>: ataque con el balón en juego. <strong>Robo / contraataque</strong>: gol poco después de recuperar el balón. <strong>Rechace</strong>: gol al segundo intento, tras una parada, un poste o un despeje que vuelve. <strong>Córner · Falta · Penalti</strong>: a balón parado. <strong>Error del rival / Pérdida nuestra</strong>: siempre del equipo, nunca de un niño.`, `<strong>Índice golazo</strong>: lo difícil que era marcar desde el sitio de cada gol, de 0 a 10 (sin penaltis ni goles de falta).`)],
-      cadenas: [P(`Quién participa en los goles además del goleador y el asistente: las acciones del Hergar del mismo minuto del gol o del anterior. Es orientativo, porque la cronología va por minutos, no por segundos.`, `Goles y asistencias cuentan toda la temporada; «en la jugada», solo desde el 17 de octubre, cuando la app empezó a guardar el registro de acciones.`)],
+      cadenas: [P(`Quién participa en los goles además del goleador y el asistente: las acciones del Hergar del mismo minuto del gol o del anterior. Es orientativo, porque la cronología va por minutos, no por segundos.`, `Goles y asistencias cuentan toda la temporada; «en la jugada», solo desde el 17 de octubre, cuando la app empezó a guardar el registro de acciones.`, `«Cómo nacen nuestros goles» mira la primera acción de la jugada: el balón parado (córner, falta, penalti), el rechace, el error del rival o el robo apuntados en el gol; si no, la primera acción de un compañero (robo, regate, pase clave o al área); con solo el pase de gol, «un pase»; sin nadie antes, «jugada directa». Qué hizo cada uno se sabe desde finales de octubre (app v206); antes sale «➕ participó». «El que no sale en la foto» es quien más goles inicia sin marcar casi nunca (fuera los tres del podio). «Las conexiones» son las antiguas sociedades goleadoras: quién le da el gol a quién.`)],
       dominio: [P(`Qué equipo aprieta más en cada momento del partido. Por encima de la línea aprieta el Hergar; por debajo, el rival.`, `Suma cada jugada para quien la hace: <strong>gol 3</strong>, <strong>tiro a puerta o al palo 1</strong>, <strong>tiro fuera 0,5</strong>, <strong>córner 0,5</strong> y <strong>pase clave del Hergar 0,5</strong>. Las acciones defensivas cuentan según dónde se hacen: del portero o un defensa, aprieta el rival (0,3; la clave, 0,5); de un delantero, aprieta el Hergar; las de los centrocampistas no cuentan.`, `En cada momento se mira lo que pasó en los 6 minutos anteriores, y se suaviza para que un gol no aplaste todo lo demás. No cambia el impacto de nadie.`)],
       probabilidad: [P(`Lo probable que es que el Hergar gane, empate o pierda en cada minuto del directo: según el marcador, el tiempo que queda y el nivel de ataque y defensa de los dos equipos en la Liga (el mismo que usa el Pronóstico).`, `En la gráfica, el verde es ganar, el gris empatar y el rojo perder. Cada punto es un gol: el verde sube de golpe con los nuestros y baja con los del rival.`)],
       pronostico: [P(`1. Con los resultados de la Liga se calcula el nivel de ataque y de defensa de cada equipo. Cuenta a quién le metiste o te metió los goles: marcarle al líder vale más que marcarle al último.`, `2. Los partidos recientes pesan más que los antiguos. Con pocas jornadas jugadas todos se parecen a la media, para que un resultado raro no lo descoloque todo.`, `3. Con esos niveles se juega el resto de la Liga 10.000 veces, con resultados al azar pero realistas, y se aplican los desempates (puntos, diferencia de goles y goles a favor).`, `4. Si un equipo acaba primero en 3.400 de esas 10.000 temporadas, sus opciones de ascenso son del 34 %. Solo sube el campeón.`)]
@@ -17640,7 +17771,7 @@
     [/^Momentum/, 'dominio'], [/Probabilidad de ganar/, 'probabilidad'], [/^Clasificación$/, 'pro'],
     [/Momentos del partido/, 'momentos'], [/Tiempo por marcador/, 'pro'], [/Cuota de tiros/, 'suerte'], [/Mapa de goles/, 'mapagoles'],
     [/ADN del equipo/, 'adn'], [/Su estilo/, 'adn'], [/Se crecen en los partidos grandes/, 'grandes'], [/Los comodines/, 'comodines'],
-    [/Química del once/, 'quimica'], [/Cómo se fabrican los goles/, 'cadenas'], [/prime de cada uno/, 'prime'], [/Mapa de calor/, 'calor'],
+    [/Química del once/, 'quimica'], [/Cómo se fabrican los goles/, 'cadenas'], [/Cómo nacen nuestros goles/, 'cadenas'], [/prime de cada uno/, 'prime'], [/Mapa de calor/, 'calor'],
     [/Efecto del banquillo/, 'banquillo'], [/Contexto$/, 'contexto'], [/Medias por partido/, 'medias'], [/El Hergar de ahora/, 'vueltas'],
     [/Suerte y nivel/, 'suerte'], [/Rachas de la temporada/, 'rachas'], [/Once ideal/, 'once'], [/Conexiones tácticas/, 'sinergias'],
     [/El muro/, 'momentos'], [/El pegamento/, 'pegamento'], [/Hacen mejores a los demás/, 'companeros']

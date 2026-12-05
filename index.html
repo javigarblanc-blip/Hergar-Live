@@ -2523,6 +2523,14 @@
   #rk383Hoja .it .ok { color:#ff5c7a; font-weight:900; }
   #rk383Hoja .it.on { background:rgba(255,92,122,.1); border-color:rgba(255,92,122,.45); }
   .rk384-av { position:relative; width:34px; height:34px; flex:0 0 34px; border-radius:50%; border:2px solid; background:#1e2633; display:flex; align-items:center; justify-content:center; }
+  .tr400 { display:flex; align-items:center; gap:4px; margin-top:3px; }
+  .tr400-n { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tr400 svg { display:block; }
+  .tr400 b { font:900 10px Montserrat,sans-serif; width:11px; text-align:center; }
+  .rank-row.rk383 .rank-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rank-row.rk383 .rank-val { flex:0 0 auto; }
+  .tr400-c { display:flex; flex-direction:column; align-items:center; gap:1px; }
+  .tr400-c small, .tr400-s { font-size:9.5px; color:#64748b; line-height:1; }
   .rk384-av img { width:100%; height:100%; border-radius:50%; object-fit:cover; }
   .rk384-av b { font:900 12px Montserrat,sans-serif; color:#fff; }
   .rk384-av i { position:absolute; right:-6px; bottom:-4px; font:800 9px Montserrat,sans-serif; font-style:normal; color:#e2e8f0; background:#0b0f17; border:1px solid rgba(255,255,255,.2); border-radius:999px; padding:0 4px; line-height:14px; }
@@ -2705,6 +2713,7 @@
 </style>
 <script type="module">
   // v397 (visor, sin cambios en la app) · 🔗 Química: no se sabía que las barras se tocan (el «Toca una barra» se había quedado plegado en «Cómo se lee»). Ahora hay un aviso fijo bajo el gráfico con 👆 (al tocarlo abre el último partido) y las barras brillan suave hasta el primer toque; con un partido abierto, «Toca otra barra o la misma para cerrar».
+  // v400 (visor, sin cambios en la app) · 📊 Ranking: barritas de los 5 últimos partidos del equipo al lado de cada niño (gris; la última en blanco, dorada en el MVP; hueco = no jugó) y flechita ▲▼▬ de tendencia (en Minutos sin flecha).
   // v399 (visor, sin cambios en la app) · ⬅️ El «atrás» del móvil cierra la ficha, hoja, historia, Modo TV o resumen que esté abierto (el de arriba primero) en vez de salir del visor; «← Volver» de Temporada pegado arriba al bajar.
   // v398 (visor, sin cambios en la app) · ⛓️ Cadenas de gol con otra cara: «Nuestro gol tipo» (de dónde nace la mayoría, la jugada que más se repite y 3 números), 🌱 Cómo nacen nuestros goles (robo, regate, pase, balón parado, rechace, error del rival, jugada directa; al tocar filtra los goles), 🎬 los goles en un carrusel con las caras unidas por flechas, 🔎 El que no sale en la foto, 👥 podio de quién participa (el resto plegado) y 🤝 Las conexiones (las sociedades goleadoras, ahora dentro y con caras).
   // v396 (visor, sin cambios en la app) · 🏆 Temporada: arreglada la flecha ← de los apartados (tras recargar, el navegador recuperaba una entrada vieja y la flecha no salía a la portada).
@@ -14664,11 +14673,51 @@
     const MED384 = ['#f5c542', '#cbd5e1', '#d97706'];
     const cara384 = (j, i) => { const col = i < 3 ? MED384[i] : 'rgba(255,255,255,.18)', f = fotoNinoV(j.id), ini = escHtml(((j.name || '?').trim()[0] || '?').toUpperCase());
       return `<span class="rk384-av" style="border-color:${col};${i < 3 ? ` box-shadow:0 0 0 2px ${col}33;` : ''}">${f ? `<img src="${f}" alt="">` : `<b>${ini}</b>`}${j.dorsal != null && j.dorsal !== '' ? `<i>${escHtml(String(j.dorsal))}</i>` : ''}</span>`; };
+    // v400 · 📊 Tendencia: barritas de los 5 últimos partidos del equipo (hueco = no jugó; la última en blanco, dorada en el MVP)
+    //        y flechita ▲ / ▼ / ▬ (sus 2 últimos partidos frente a su media de los 3 anteriores). En Minutos, sin flecha.
+    const TR400 = { mvp: 'mvp', goles: 'goles', asistencias: 'asis', minutos: 'min', pond: 'imp', pasesClave: 'pc', pasesArea: 'pa', regates: 'reg', accionesDef: 'def', accionesDefClave: 'defC', paradas: 'par' };
+    const tr400k = TR400[criterio];
+    const tr400Det = tr400k && !['goles', 'asis', 'min'].includes(tr400k); // necesita el detalle de acciones: fuera los partidos cargados a mano
+    const tr400Ps = tr400k ? (temporada.partidos || []).filter(p => !(tr400Det && p.manual)).slice(-5) : [];
+    const tr400F = tr400k === 'mvp' ? mvpFactorRival() : null;
+    const tr400Val = (j, p) => {
+      const h = ptsHistDe(j, p); const m = h ? Number(h.mins) || 0 : 0; if (!h || m <= 0) return null;
+      if (tr400k === 'goles') return Number(h.goles) || 0;
+      if (tr400k === 'asis') return Number(h.asistencias) || 0;
+      if (tr400k === 'min') return m;
+      if (tr400k === 'imp') return h.impPond !== undefined ? Number(h.impPond) || 0 : evoImpDe(h) / m * 70;
+      if (tr400k === 'mvp') { const r = evoSusAcciones(p, j, h); return r ? r.v * tr400F(p).f : null; }
+      if (!h.acc) return null;
+      return (tr400k === 'par' ? ['par', 'parD'] : [tr400k]).reduce((s, q) => s + (Number(h.acc[q]) || 0), 0);
+    };
+    const tr400 = (j, pie) => { // pie: los minutos del niño en el ranking de impacto, debajo de las barritas
+      if (!tr400Ps.length) return '';
+      const a = tr400Ps.map(p => tr400Val(j, p)), v = a.filter(x => x != null);
+      if (!v.length) return pie ? `<span class="tr400"><small class="tr400-s">${pie}</small></span>` : '';
+      const lo = Math.min(0, ...v), hi = Math.max(...v), rg = (hi - lo) || 1;
+      const W = 50, H = 15, bw = 7, gap = (W - 5 * bw) / 4, ult = esMvp ? '#f5c542' : '#f1f5f9';
+      const bars = a.map((x, i) => { const xx = (i * (bw + gap)).toFixed(1);
+        if (x == null) return `<rect x="${xx}" y="${H - 2}" width="${bw}" height="2" rx="1" fill="#334155"/>`;
+        const h = Math.max(2, (x - lo) / rg * (H - 2));
+        return `<rect x="${xx}" y="${(H - h).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="2" fill="${i === a.length - 1 ? ult : '#64748b'}" opacity="${i === a.length - 1 ? 1 : .55}"/>`; }).join('');
+      let fl = '';
+      if (tr400k !== 'min') {
+        let t = 0;
+        if (v.length >= 4) {
+          const u = v.slice(-2), an = v.slice(0, -2), mu = (u[0] + u[1]) / 2, ma = an.reduce((s, x) => s + x, 0) / an.length;
+          const umbral = Math.max(0.15 * Math.abs(ma), (tr400k === 'goles' || tr400k === 'asis') ? 0.4 : 0.2);
+          t = mu > ma + umbral ? 1 : (mu < ma - umbral ? -1 : 0);
+        }
+        fl = `<b style="color:${t > 0 ? '#2ed573' : t < 0 ? '#ff5c7a' : '#94a3b8'}">${v.length < 4 ? '' : t > 0 ? '▲' : t < 0 ? '▼' : '▬'}</b>`;
+      }
+      const svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${bars}</svg>`;
+      return `<span class="tr400" title="Sus 5 últimos partidos">${pie ? `<span class="tr400-c">${svg}<small>${pie}</small></span>` : svg}${fl}</span>`;
+    };
     const fondo383 = j => nf383 && max383 > 0 ? `<span class="rk383-f" style="width:${Math.max(0, Math.min(100, nf383(j) / max383 * 100)).toFixed(1)}%;"></span>` : '';
     cont.innerHTML = lista.map((j, i) => `
       <div class="rank-row rk383${i < 3 ? ' rk383-o' + (i + 1) : ''}" onclick="${esMvp ? `rkMvpVer('${j.id}')` : `abrirPerfilJugadorTemporada('${j.id}')`}" style="cursor:pointer;">
         ${fondo383(j)}<div class="rank-pos">${i+1}</div>
-        ${cara384(j, i)}<div class="rank-name">${(j.name||'').split(' ')[0]}</div>
+        ${cara384(j, i)}<div class="rank-name">${tr400Ps.length ? `<span class="tr400-n">${(j.name||'').split(' ')[0]}</span>${tr400(j)}` : (j.name||'').split(' ')[0]}</div>
         ${esImpacto ? `<div style="font-size:10px; color:#64748b; margin-right:6px;">${j.minutos || 0}'</div>` : ''}
         <div class="rank-val${dk347 ? ' d347-rk' : ''}"${dk347 ? ` ${d347Attr(j.id, dk347)}` : ''}>${getEtiqueta(j)}</div>
       </div>${esMvp && rkMvpAbierto === String(j.id) ? rkMvpDetalle(j, mvpT[j.id]) : ''}`).join('');

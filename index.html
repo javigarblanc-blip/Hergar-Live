@@ -244,6 +244,8 @@
   .tmp-volver button { width:38px; height:38px; flex:0 0 38px; border-radius:50%; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.07); color:#fff; font:800 18px Montserrat,sans-serif; cursor:pointer; }
   .tmp-volver b { font-family:'Montserrat',sans-serif; font-weight:900; font-size:17px; color:#fff; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   #temporada.tmp-dentro .tmp-volver { display:flex; }
+  /* v399 · «← Volver» pegado arriba al bajar, como los chips del próximo partido */
+  #temporada.tmp-dentro .tmp-volver { position:sticky; top:var(--tv399, 0px); z-index:30; margin:0 -12px 10px; padding:7px 12px; background:rgba(17,24,39,.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-bottom:1px solid rgba(255,255,255,.1); transition:top .25s ease; }
   #temporada.tmp-dentro > .tmp-hero, #temporada.tmp-dentro > #pmCardTemp, #temporada.tmp-dentro > .tmp-busca, #temporada.tmp-dentro > #tmpBuscaRes,
   #temporada.tmp-dentro > .tmp-plab, #temporada.tmp-dentro > .tmp-main, #temporada.tmp-dentro > #tmpMasBtn, #temporada.tmp-dentro > #tmpMasPanel { display:none !important; }
   #temporada.tmp-portada .sub-panel { display:none !important; }
@@ -2703,6 +2705,7 @@
 </style>
 <script type="module">
   // v397 (visor, sin cambios en la app) · 🔗 Química: no se sabía que las barras se tocan (el «Toca una barra» se había quedado plegado en «Cómo se lee»). Ahora hay un aviso fijo bajo el gráfico con 👆 (al tocarlo abre el último partido) y las barras brillan suave hasta el primer toque; con un partido abierto, «Toca otra barra o la misma para cerrar».
+  // v399 (visor, sin cambios en la app) · ⬅️ El «atrás» del móvil cierra la ficha, hoja, historia, Modo TV o resumen que esté abierto (el de arriba primero) en vez de salir del visor; «← Volver» de Temporada pegado arriba al bajar.
   // v398 (visor, sin cambios en la app) · ⛓️ Cadenas de gol con otra cara: «Nuestro gol tipo» (de dónde nace la mayoría, la jugada que más se repite y 3 números), 🌱 Cómo nacen nuestros goles (robo, regate, pase, balón parado, rechace, error del rival, jugada directa; al tocar filtra los goles), 🎬 los goles en un carrusel con las caras unidas por flechas, 🔎 El que no sale en la foto, 👥 podio de quién participa (el resto plegado) y 🤝 Las conexiones (las sociedades goleadoras, ahora dentro y con caras).
   // v396 (visor, sin cambios en la app) · 🏆 Temporada: arreglada la flecha ← de los apartados (tras recargar, el navegador recuperaba una entrada vieja y la flecha no salía a la portada).
   // v395 (visor, sin cambios en la app) · ⚡ Prime: el momento del partido usa los mismos cortes que «desde que entra» (0-10', 10-22' y 22-35' de cada parte).
@@ -16243,6 +16246,86 @@
   };
   window.addEventListener('popstate', (e) => { if (!(e.state && tmpTok && e.state.tmpTok === tmpTok)) { tmpTok = null; tmpIrPortada(); } });
   try { tmpModo(false); } catch (e) {}
+
+  // ════════ v399 · ⬅️ BOTÓN «ATRÁS» DEL MÓVIL EN TODO EL VISOR ════════
+  // Con una ficha, hoja, historia, Modo TV o resumen abiertos, el «atrás» del móvil cierra lo que está
+  // encima (si hay dos, primero la de arriba) en vez de salir del visor. Cada pantalla se cierra con su
+  // propia función de siempre, así que todo queda igual que al tocar la ✕. Temporada sigue con lo suyo.
+  const AT399 = [
+    ['resumenTV', () => window.cerrarResumen()],
+    ['exModal', () => window.cerrarExportar()],
+    ['videoGolModal', () => window.cerrarVideoGol()],
+    ['pmStory', () => window.pmCerrar()],
+    ['pstModal', () => window.pstCerrar()],
+    ['mc366Capa', () => window.mc366Cerrar()],
+    ['rk383Hoja', () => window.rk383Hoja(false)],
+    ['al272', () => al272Cerrar()],
+    ['tvModo', () => window.cerrarModoTV()],
+    ['vsHoja', () => window.vsCerrarHoja()],
+    ['d347Modal', () => window.d347Cerrar()],
+    ['csCaja', () => window.csCerrarCaja()],
+    ['semanaModal', (el) => { const x = el.querySelector('.sem-x'); if (x) x.click(); else { el.classList.remove('on'); document.body.style.overflow = ''; } }],
+    ['alinModal', () => window.cerrarAlineacionFinal()],
+    ['fichaPartidoModal', () => window.cerrarFichaPartido()],
+    ['fichaEquipoModal', () => window.cerrarFichaEquipo()],
+    ['idaVueltaModal', () => window.cerrarIdaVuelta()],
+    ['comoSeCalculaModal', () => window.cerrarComoSeCalcula()],
+    ['perfilModal', () => window.fi272Cerrar()]
+  ];
+  let at399Tok = null, at399Ignorar = 0;
+  try { if (history.state && history.state.at399) { const s = Object.assign({}, history.state); delete s.at399; history.replaceState(s, ''); } } catch (e) {}
+  function at399Abiertas() {
+    const r = [];
+    for (const [id, cerrar] of AT399) {
+      const el = document.getElementById(id); if (!el) continue;
+      const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+      r.push({ el, cerrar, z: parseInt(cs.zIndex, 10) || 0 });
+    }
+    return r;
+  }
+  function at399Arriba() { // la de mayor z-index; si empatan, la que va después en la página
+    let top = null;
+    for (const a of at399Abiertas()) {
+      if (!top || a.z > top.z || (a.z === top.z && (top.el.compareDocumentPosition(a.el) & Node.DOCUMENT_POSITION_FOLLOWING))) top = a;
+    }
+    return top;
+  }
+  function at399Nuestra() { return !!(at399Tok && history.state && history.state.at399 === at399Tok); }
+  function at399Revisar() {
+    try {
+      const hay = at399Abiertas().length > 0;
+      if (hay && !at399Nuestra()) { // se abrió algo: una entrada en el historial para que el «atrás» la cierre
+        at399Tok = 'a' + Date.now() + Math.random().toString(36).slice(2, 6);
+        history.pushState(Object.assign({}, history.state || {}, { at399: at399Tok }), '');
+      } else if (!hay && at399Nuestra()) { // se cerró con su ✕: quitamos la entrada sin que se note
+        at399Tok = null; at399Ignorar++; history.back();
+      }
+    } catch (e) {}
+  }
+  window.addEventListener('popstate', (e) => {
+    if (at399Ignorar > 0) { at399Ignorar--; e.stopImmediatePropagation(); return; }
+    if (!at399Tok) return;
+    at399Tok = null;
+    const top = at399Arriba(); if (!top) return;
+    e.stopImmediatePropagation(); // lo de debajo (p. ej. un apartado de Temporada) se queda como estaba
+    try { top.cerrar(top.el); } catch (err) { console.warn('Atrás:', err); }
+    setTimeout(at399Revisar, 450); // si queda otra abierta debajo, el siguiente «atrás» la cierra
+  }, true);
+  document.addEventListener('click', () => { setTimeout(at399Revisar, 0); setTimeout(at399Revisar, 350); }, true);
+  setInterval(at399Revisar, 600);
+
+  // ── v399 · «← Volver» de Temporada pegado arriba al bajar (debajo de la cabecera fina si está a la vista) ──
+  (function () {
+    const ajustar = () => {
+      try {
+        const cab = document.getElementById('cab269'), v = document.getElementById('tmpVolver'); if (!v) return;
+        const top = cab && cab.classList.contains('vis') ? cab.offsetHeight + 4 : 0;
+        v.style.setProperty('--tv399', top + 'px');
+      } catch (e) {}
+    };
+    try { const cab = document.getElementById('cab269'); if (cab) new MutationObserver(ajustar).observe(cab, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+    ajustar();
+  })();
   // ── Temporada · "Más análisis": se despliega y el visor recuerda si lo dejaste abierto ──
   function masTempAbierto() { try { return localStorage.getItem('hergarLive_masAnalisis') === '1'; } catch (e) { return false; } }
   function actualizarMasTemp() {

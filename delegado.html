@@ -1405,6 +1405,27 @@ function pintarRelevo(abierta) {
   $('rlVisor').style.display = (PRUEBA || s.prueba) ? 'none' : '';
 }
 
+// ── 💡 PANTALLA ENCENDIDA durante el partido (como en la app de Javi) ─────────
+// Mientras el partido está en directo (también con el reloj parado o en el descanso) el móvil no
+// apaga la pantalla. Al acabar, en modo solo lectura o si se sale de la página, vuelve a lo normal.
+// Si el navegador no lo permite, no pasa nada: todo sigue funcionando igual.
+(function () {
+  let wl = null, pidiendo = false;
+  async function pantallaEncendida() {
+    if (!('wakeLock' in navigator)) return;
+    const quiere = !!S && S.fase === 'directo' && !soloLectura && !relevo && document.visibilityState === 'visible';
+    try {
+      if (quiere && !wl && !pidiendo) {
+        pidiendo = true;
+        wl = await navigator.wakeLock.request('screen');
+        wl.addEventListener('release', () => { wl = null; });
+      } else if (!quiere && wl) { const x = wl; wl = null; await x.release(); }
+    } catch (e) { wl = null; } finally { pidiendo = false; }
+  }
+  setInterval(pantallaEncendida, 3000);
+  document.addEventListener('visibilitychange', pantallaEncendida);
+})();
+
 // Si otro móvil ha seguido el partido, se actualiza (solo si es más nuevo)
 cargar().then(() => {
   if (!CODE || !D) return;

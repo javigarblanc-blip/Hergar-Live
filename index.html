@@ -2708,6 +2708,7 @@
 </style>
 <script type="module">
   // v397 (visor, sin cambios en la app) · 🔗 Química: no se sabía que las barras se tocan (el «Toca una barra» se había quedado plegado en «Cómo se lee»). Ahora hay un aviso fijo bajo el gráfico con 👆 (al tocarlo abre el último partido) y las barras brillan suave hasta el primer toque; con un partido abierto, «Toca otra barra o la misma para cerrar».
+  // v402 (visor; app v296) · Visitas: en la portada de Temporada ya no cuenta como visto el último apartado abierto; se apunta también la Alineación, la ficha de un equipo, el ida/vuelta y «¿Cómo se calcula?».
   // v401 (visor, sin cambios en la app) · Ranking: fuera las barritas (distraían); solo queda la flechita ▲▼▬ al lado del nombre.
   // v400 (visor, sin cambios en la app) · 📊 Ranking: barritas de los 5 últimos partidos del equipo al lado de cada niño (gris; la última en blanco, dorada en el MVP; hueco = no jugó) y flechita ▲▼▬ de tendencia (en Minutos sin flecha).
   // v399 (visor, sin cambios en la app) · ⬅️ El «atrás» del móvil cierra la ficha, hoja, historia, Modo TV o resumen que esté abierto (el de arriba primero) en vez de salir del visor; «← Volver» de Temporada pegado arriba al bajar.
@@ -20241,7 +20242,8 @@
     visMarca('p', id);
     const panel = document.getElementById(id);
     const sub = panel ? panel.querySelector('.sub-panel.active') : null; // el apartado que ya sale abierto también cuenta
-    if (sub && sub.id) visMarca('s', sub.id);
+    // v402 · en Temporada se entra por la portada: el apartado de la última vez sigue «activo» por debajo, pero no se ve
+    if (sub && sub.id && !(panel.id === 'temporada' && panel.classList.contains('tmp-portada'))) visMarca('s', sub.id);
   }
   // Presencia en directo: solo con un partido en juego (o en el descanso), reciente y con el visor a la vista.
   function visEnDirecto() {
@@ -20331,6 +20333,7 @@
     if (typeof tvActivo !== 'undefined' && tvActivo) return 'tv';
     const capas = [['resumenTV', 'resumen'], ['videoGolModal', 'video'], ['pmStory', 'premios'], ['perfilModal', 'ficha'], ['fichaPartidoModal', 'fichaPartido'], ['alinModal', 'alineacion'], ['fichaEquipoModal', 'fichaEquipo'], ['semanaModal', 'semana']];
     for (const [id, k] of capas) if (ve(id)) return k;
+    if (act && act.id === 'temporada' && act.classList.contains('tmp-portada')) return null; // v402 · en la portada no hay apartado a la vista
     const sub = act ? act.querySelector('.sub-panel.active') : null;
     return sub && sub.id ? visClave(sub.id) : null;
   }
@@ -20616,6 +20619,16 @@
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('OneSignalSDKWorker.js', { scope: '/Hergar-Live/' }).catch(()=>{}); // v158: un solo trabajador (notificaciones + abrir rápido)
   }
+
+// ── v402 · Visitas: también se apunta cuando se abre la Alineación, la ficha de un equipo, el ida/vuelta y «¿Cómo se calcula?» ──
+(function () {
+  const M402 = { abrirAlineacionFinal: 'alineacion', abrirAlineacionPartido: 'alineacion', abrirFichaEquipo: 'fichaEquipo', abrirIdaVuelta: 'idaVuelta', abrirComoSeCalcula: 'ayuda' };
+  Object.keys(M402).forEach(k => {
+    const f = window[k]; if (typeof f !== 'function' || f._v402) return;
+    const g = function () { try { visMarca('s', M402[k]); } catch (e) {} return f.apply(this, arguments); };
+    g._v402 = true; window[k] = g;
+  });
+})();
 </script>
 <!-- v119 · REPRODUCTOR DE VÍDEO DE LOS GOLES -->
 <div id="videoGolModal" role="dialog" aria-modal="true" aria-label="Vídeo del gol">

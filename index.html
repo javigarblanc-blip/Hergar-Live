@@ -2707,6 +2707,7 @@
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
 </style>
 <script type="module">
+  // v403 (visor, sin cambios en la app) · ✨ Todo fluye: en Temporada el botón de cada apartado crece hasta ser su pantalla y al volver se encoge hasta su sitio; en la ficha de un niño, tras la foto que vuela, lo de debajo entra escalonado; en la Liga el escudo del equipo vuela a su ficha y vuelve al cerrarla; los partidos de Temporada → Partidos se despliegan y se pliegan suaves; la fila de donde se salió brilla al volver.
   // v397 (visor, sin cambios en la app) · 🔗 Química: no se sabía que las barras se tocan (el «Toca una barra» se había quedado plegado en «Cómo se lee»). Ahora hay un aviso fijo bajo el gráfico con 👆 (al tocarlo abre el último partido) y las barras brillan suave hasta el primer toque; con un partido abierto, «Toca otra barra o la misma para cerrar».
   // v402 (visor; app v296) · Visitas: en la portada de Temporada ya no cuenta como visto el último apartado abierto; se apunta también la Alineación, la ficha de un equipo, el ida/vuelta y «¿Cómo se calcula?».
   // v401 (visor, sin cambios en la app) · Ranking: fuera las barritas (distraían); solo queda la flechita ▲▼▬ al lado del nombre.
@@ -3506,6 +3507,7 @@
       <div class="ph-nums">${N.map(([v, l, s, dk]) => `<div class="ph-n" ${d347Attr(j.id, dk)} style="cursor:pointer;"><b class="d347-u" data-v="${Number(v) || 0}" data-s="${s || ''}">${hitoNum(Number(v) || 0)}${s || ''}</b><span>${l}</span></div>`).join('')}</div>`;
     m.classList.add('con-hero');
     try { fi272Volar(h, foto); } catch (e) { console.error('Foto → ficha:', e); } // v272
+    try { fl403FichaEntra(h); } catch (e) {} // v403 · todo fluye
     if (V260_RM) return;
     const bs = [...h.querySelectorAll('.ph-n b')], t0 = performance.now() + 250, dur = 1100;
     bs.forEach(b => { b.textContent = '0' + b.dataset.s; });
@@ -3616,7 +3618,7 @@
         try { pf.animate([{ boxShadow: '0 0 0 0 rgba(224,64,94,.9)' }, { boxShadow: '0 0 30px rgba(224,64,94,.45)' }], { duration: 450 }); } catch (e) {}
         c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' }).onfinish = () => c.remove();
       };
-      try { h.parentElement.animate([{ transform: 'translateY(14px)', opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.25,1)' }); } catch (e) {}
+      // v403 · lo de debajo entra escalonado (fl403FichaEntra, llamado desde v260Hero)
     });
   }
   window.fi272Cerrar = () => {
@@ -3630,7 +3632,7 @@
     const c = fi272Clon(U.foto, r1); pf.style.opacity = '0';
     M.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' });
     c.animate([{ transform: 'none' }, { transform: fi272Tr(r1, r2) }], { duration: 360, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = () => {
-      c.remove(); pf.style.opacity = ''; M.getAnimations().forEach(a => a.cancel()); fin();
+      c.remove(); pf.style.opacity = ''; M.getAnimations().forEach(a => a.cancel()); fin(); try { fl403Brilla(U.org); } catch (e) {} // v403
     };
   };
 
@@ -20629,6 +20631,186 @@
     g._v402 = true; window[k] = g;
   });
 })();
+
+// ════════ v403 · ✨ TODO FLUYE ════════
+// Nada aparece de golpe: lo que se toca viaja hasta su sitio en la pantalla nueva y el resto entra escalonado.
+// Al volver, todo regresa a su sitio y la fila de donde se salió brilla un momento. Con «reducir movimiento» no se anima nada.
+const FL403_E = 'cubic-bezier(.2,.85,.25,1)';
+function fl403Vis(r) { return r && r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; }
+// entrada escalonada de una lista de elementos
+function fl403Ent(els, base) {
+  if (V260_RM) return;
+  let k = 0;
+  els.forEach(el => {
+    if (!el || !el.animate || el.offsetParent === null) return;
+    try { el.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: (base || 0) + Math.min(k, 8) * 55, easing: FL403_E, fill: 'backwards' }); } catch (e) {}
+    k++;
+  });
+}
+function fl403Hijos(el, n) { return el ? [...el.children].slice(0, n || 10) : []; }
+// la fila (o tarjeta) de donde se salió brilla un momento al volver
+function fl403Brilla(el) {
+  if (V260_RM || !el || !el.isConnected) return;
+  const f = (el.closest && el.closest('[onclick], button, tr, li, .jf-wrap, .card')) || el;
+  try { f.animate([{ filter: 'brightness(1.75)' }, { filter: 'brightness(1)' }], { duration: 850, easing: 'ease-out' }); } catch (e) {}
+}
+// vuela un clon de «org» hasta la caja de «dst»; devuelve una promesa
+function fl403Vuela(org, dst, dur) {
+  return new Promise(res => {
+    if (V260_RM || !org || !dst) return res();
+    const r1 = org.getBoundingClientRect(), r2 = dst.getBoundingClientRect();
+    if (!fl403Vis(r1) || !fl403Vis(r2)) return res();
+    const c = org.cloneNode(true);
+    Object.assign(c.style, { position: 'fixed', left: r1.left + 'px', top: r1.top + 'px', width: r1.width + 'px', height: r1.height + 'px', margin: '0', zIndex: '2500', pointerEvents: 'none', transformOrigin: '0 0' });
+    document.body.appendChild(c);
+    const vo = dst.style.visibility; dst.style.visibility = 'hidden';
+    let a; try { a = c.animate([{ transform: 'none' }, { transform: `translate(${r2.left - r1.left}px, ${r2.top - r1.top}px) scale(${r2.width / r1.width}, ${r2.height / r1.height})` }], { duration: dur || 420, easing: FL403_E, fill: 'forwards' }); } catch (e) {}
+    const fin = () => { dst.style.visibility = vo; c.remove(); res(); };
+    if (a) a.onfinish = fin; else fin();
+  });
+}
+
+// ── 1 · Ficha del niño: tras la foto que vuela (v272), el nombre, las cifras y lo de debajo entran escalonados ──
+function fl403FichaEntra(h) {
+  if (V260_RM || !h) return;
+  const caja = h.parentElement; if (!caja) return;
+  requestAnimationFrame(() => { // la ficha aún no está a la vista cuando se pinta la cabecera
+  const vis = [...caja.children].filter(x => x !== h && x.offsetParent !== null);
+  const dentro = [];
+  vis.forEach(x => { if (/Contenido$/.test(x.id || '')) dentro.push(...fl403Hijos(x, 6)); else dentro.push(x); });
+  fl403Ent([h.querySelector('.ph-info'), h.querySelector('.ph-nums'), ...dentro], 140);
+  });
+}
+
+// ── 2 · Temporada: el botón de cada apartado crece hasta ser su pantalla, y al volver se encoge hasta su sitio ──
+let fl403Tile = null;
+function fl403Caja(btn, r) {
+  const cs = getComputedStyle(btn), c = document.createElement('div');
+  Object.assign(c.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', zIndex: '2400', pointerEvents: 'none', overflow: 'hidden',
+    background: (cs.backgroundImage && cs.backgroundImage !== 'none' ? cs.backgroundImage : `linear-gradient(${cs.backgroundColor || 'rgba(255,255,255,.08)'}, ${cs.backgroundColor || 'rgba(255,255,255,.08)'})`) + ', #172030',
+    borderRadius: cs.borderRadius, border: cs.border, display: 'flex', alignItems: 'center', justifyContent: 'center' });
+  c.innerHTML = `<div style="font:800 13px Montserrat,sans-serif; color:#fff; text-align:center; white-space:nowrap;">${escHtml((btn.dataset && btn.dataset.nom) || (btn.textContent || '').trim())}</div>`;
+  document.body.appendChild(c); return c;
+}
+function fl403Pantalla() {
+  const p = document.getElementById('temporada'), v = document.getElementById('tmpVolver'); if (!p || !v) return null;
+  const rp = p.getBoundingClientRect(), rv = v.getBoundingClientRect(), top = Math.max(0, rv.top);
+  return { left: rp.left, top, width: rp.width, height: Math.max(80, innerHeight - top) };
+}
+function fl403Anima(c, a, b, alFinal) {
+  const k = r => ({ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+  try {
+    const an = c.animate([{ ...k(a), opacity: 1 }, { ...k(b), opacity: 1, offset: .72 }, { ...k(b), opacity: 0 }], { duration: 480, easing: FL403_E, fill: 'forwards' });
+    const t = c.firstChild; if (t && t.animate) t.animate([{ opacity: alFinal ? 0 : 1 }, { opacity: alFinal ? 1 : 0, offset: alFinal ? .85 : .35 }, { opacity: alFinal ? 1 : 0 }], { duration: 480, fill: 'forwards' });
+    an.onfinish = () => c.remove();
+  } catch (e) { c.remove(); }
+}
+(function () {
+  const orig = window.showSub; if (typeof orig !== 'function') return;
+  window.showSub = function (ev, id) {
+    let btn = null, r = null, p = null;
+    try {
+      btn = ev && (ev.currentTarget || (ev.target && ev.target.closest && ev.target.closest('.subtab-btn')));
+      p = document.getElementById('temporada');
+      if (!V260_RM && btn && p && p.classList.contains('tmp-portada') && btn.closest('#temporada')) r = btn.getBoundingClientRect();
+    } catch (e) { r = null; }
+    const out = orig.apply(this, arguments);
+    if (r && fl403Vis(r) && p.classList.contains('tmp-dentro')) {
+      try {
+        fl403Tile = { btn, id };
+        const b = fl403Pantalla();
+        if (b) fl403Anima(fl403Caja(btn, r), r, b, false);
+        const sp = document.getElementById(id);
+        if (sp) { sp.classList.remove('v260-sub'); fl403Ent(fl403Hijos(sp, 9), 170); }
+        const t = document.getElementById('tmpVolverTit');
+        if (t) t.animate([{ opacity: 0, transform: 'translateX(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: 230, easing: FL403_E, fill: 'backwards' });
+      } catch (e) { console.warn('Todo fluye (apartado):', e); }
+    }
+    return out;
+  };
+})();
+(function () {
+  const orig = tmpIrPortada;
+  tmpIrPortada = function (sinScroll) {
+    const p = document.getElementById('temporada');
+    const va = !V260_RM && !sinScroll && p && p.classList.contains('tmp-dentro') && p.classList.contains('active') && fl403Tile && fl403Tile.btn && fl403Tile.btn.isConnected;
+    const a = va ? fl403Pantalla() : null, T = fl403Tile;
+    const out = orig.apply(this, arguments);
+    if (a) {
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        try {
+          const r = T.btn.getBoundingClientRect();
+          if (!fl403Vis(r)) return;
+          fl403Anima(fl403Caja(T.btn, a), a, r, true);
+          setTimeout(() => fl403Brilla(T.btn), 380);
+        } catch (e) {}
+      }));
+    }
+    if (!sinScroll) fl403Tile = null;
+    return out;
+  };
+})();
+
+// ── 3 · Liga: el escudo del equipo vuela a su ficha y vuelve a su sitio al cerrarla ──
+let fl403Eq = null;
+(function () {
+  const abrir = window.abrirFichaEquipo, cerrar = window.cerrarFichaEquipo;
+  if (typeof abrir !== 'function' || typeof cerrar !== 'function') return;
+  window.abrirFichaEquipo = function (id) {
+    let org = null;
+    try {
+      const t = fi272Toque && Date.now() - fi272Toque.t < 1500 ? fi272Toque.el : null;
+      if (t && t.isConnected) { const box = t.closest('[onclick], button, tr, li, a'); org = t.tagName === 'IMG' ? t : (box ? box.querySelector('img') : null); }
+    } catch (e) { org = null; }
+    const out = abrir.apply(this, arguments);
+    fl403Eq = null;
+    try {
+      const m = document.getElementById('fichaEquipoModal'), caja = document.getElementById('fichaEquipoCaja');
+      if (V260_RM || !m || m.style.display === 'none' || !caja) return out;
+      const cab = caja.children[1], dst = cab && cab.querySelector('img');
+      if (org && dst) { fl403Eq = { org, src: dst.getAttribute('src') }; fl403Vuela(org, dst, 440); }
+      m.animate([{ backgroundColor: 'rgba(0,0,0,0)' }, { backgroundColor: 'rgba(0,0,0,.8)' }], { duration: 300, easing: 'ease-out' });
+      fl403Ent([...caja.children].slice(2), 150);
+    } catch (e) { console.warn('Todo fluye (equipo):', e); }
+    return out;
+  };
+  window.cerrarFichaEquipo = function () {
+    const U = fl403Eq; fl403Eq = null;
+    const m = document.getElementById('fichaEquipoModal'), caja = document.getElementById('fichaEquipoCaja');
+    if (V260_RM || !U || !U.org.isConnected || !m || m.style.display === 'none' || !caja) return cerrar.apply(this, arguments);
+    const cab = caja.children[1], im = cab && cab.querySelector('img');
+    if (!im || !fl403Vis(im.getBoundingClientRect()) || !fl403Vis(U.org.getBoundingClientRect())) return cerrar.apply(this, arguments);
+    const args = arguments, self = this;
+    try { m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); } catch (e) {}
+    fl403Vuela(im, U.org, 380).then(() => { try { m.getAnimations().forEach(a => a.cancel()); } catch (e) {} cerrar.apply(self, args); fl403Brilla(U.org); });
+  };
+})();
+
+// ── 4 · Temporada → Partidos: cada partido se despliega y se pliega suave, con lo de dentro entrando escalonado ──
+document.addEventListener('click', (e) => {
+  if (V260_RM) return;
+  const sm = e.target && e.target.closest && e.target.closest('details.hp-det > summary'); if (!sm) return;
+  if (e.target.closest('button, a, input, select') && sm.contains(e.target.closest('button, a, input, select'))) return;
+  const det = sm.parentElement, cu = det.querySelector(':scope > .hp-cuerpo'); if (!cu) return;
+  e.preventDefault();
+  if (det._fl403) return; det._fl403 = true;
+  const fin = () => { cu.style.overflow = ''; det._fl403 = false; };
+  try {
+    if (!det.open) {
+      det.open = true;
+      const h = cu.getBoundingClientRect().height, cs = getComputedStyle(cu);
+      cu.style.overflow = 'hidden';
+      cu.animate([{ height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: .3 }, { height: h + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, opacity: 1 }], { duration: 340, easing: FL403_E }).onfinish = fin;
+      fl403Ent(fl403Hijos(cu, 9), 90);
+    } else {
+      const h = cu.getBoundingClientRect().height, cs = getComputedStyle(cu);
+      cu.style.overflow = 'hidden';
+      cu.animate([{ height: h + 'px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, opacity: 1 }, { height: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 }], { duration: 260, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = () => {
+        det.open = false; cu.getAnimations().forEach(a => a.cancel()); fin();
+      };
+    }
+  } catch (err) { det._fl403 = false; det.open = !det.open; }
+}, true);
 </script>
 <!-- v119 · REPRODUCTOR DE VÍDEO DE LOS GOLES -->
 <div id="videoGolModal" role="dialog" aria-modal="true" aria-label="Vídeo del gol">

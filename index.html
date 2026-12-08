@@ -1544,6 +1544,7 @@
             </g>
             <circle cx="150" cy="200" r="2.5" fill="rgba(255,255,255,.4)"/>
           </svg>
+          <svg class="tiza404" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="tz404" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="2"/></marker></defs><g fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 6" marker-end="url(#tz404)"><path d="M62 175 C 44 135, 50 105, 76 84"/><path d="M150 160 C 170 128, 162 100, 150 76"/><path d="M238 175 C 256 135, 250 105, 224 84"/></g></svg><!-- v404 · flechas de tiza -->
         </div>
       </div>
       <div class="card" id="banquilloPreviaCard" style="display:none;">
@@ -2705,8 +2706,47 @@
   .ult341-hero > * { position:relative; }
   .ult341-hero .ult341-fondo { position:absolute; right:-6px; top:-34px; font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:170px; line-height:1; color:rgba(255,255,255,.05); pointer-events:none; white-space:nowrap; }
   .ult341-hero span[style*="color:#8da499"] { color:rgba(255,255,255,.75) !important; }
+  /* ── v404 · 🔴 MÁS ROJO Y CON DIBUJOS ── */
+  /* 1 · fondo rojo con un campo dibujado detrás */
+  body { background-color:#0e0a0d; background-image:radial-gradient(ellipse at 10% 0%,rgba(180,20,56,.30),transparent 55%),radial-gradient(ellipse at 95% 100%,rgba(180,20,56,.22),transparent 55%); background-attachment:fixed; }
+  body::before { content:''; position:fixed; left:50%; top:55%; width:min(140vw,720px); aspect-ratio:3/4; transform:translate(-50%,-50%); pointer-events:none; z-index:0; opacity:.07;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 400' fill='none' stroke='%23ff5c7a' stroke-width='2'%3E%3Crect x='8' y='8' width='284' height='384' rx='4'/%3E%3Cline x1='8' y1='200' x2='292' y2='200'/%3E%3Ccircle cx='150' cy='200' r='40'/%3E%3Crect x='70' y='8' width='160' height='62'/%3E%3Crect x='112' y='8' width='76' height='22'/%3E%3Cpath d='M118 70a40 40 0 0 0 64 0'/%3E%3Crect x='70' y='330' width='160' height='62'/%3E%3Crect x='112' y='370' width='76' height='22'/%3E%3Cpath d='M118 330a40 40 0 0 1 64 0'/%3E%3C/svg%3E") center/contain no-repeat; }
+  .app-container { position:relative; z-index:1; background:linear-gradient(170deg,#1c1219,#14101a 45%,#111522); box-shadow:0 25px 60px -15px rgba(0,0,0,.8), 0 0 0 1px rgba(255,92,122,.14); }
+  .bottom-tabbar { background:rgba(20,11,14,.96); }
+  /* 3 · rojo donde había verde, azul o gris (el verde se queda para lo que sube o va bien) */
+  body .card { background:linear-gradient(180deg,rgba(180,20,56,.11),rgba(255,255,255,.035) 70%); border-color:rgba(255,92,122,.2); }
+  body .card-title { color:#fff; }
+  body .prox-sec { background:linear-gradient(180deg,rgba(180,20,56,.12),rgba(255,255,255,.03) 70%); border-color:rgba(255,92,122,.22); position:relative; overflow:hidden; }
+  body .prox-sec > * { position:relative; }
+  #notifOkBanner { background:rgba(180,20,56,.14) !important; border-color:rgba(255,92,122,.5) !important; color:#fff !important; }
+  .tp404 { background:linear-gradient(180deg,rgba(180,20,56,.12),rgba(255,255,255,.03) 70%) !important; border-color:rgba(255,92,122,.22) !important; position:relative; overflow:hidden; }
+  .tp404 > * { position:relative; }
+  .lc404 { position:relative; overflow:hidden; background:rgba(180,20,56,.1) !important; }
+  .lc404 > * { position:relative; }
+  .cl404 { color:#ff5c7a !important; }
+  body .stat-box .v { color:#fff; }
+  body .stat-box { background:rgba(0,0,0,.28); border-color:rgba(255,92,122,.16); }
+  .tab-ind { background:linear-gradient(135deg,rgba(208,26,70,.55),rgba(143,15,44,.55)); border-top-color:#fff; box-shadow:0 4px 16px rgba(180,20,56,.45); }
+  /* 4 · dibujos suaves: sol en el tiempo, ruta hasta «Cómo llegar», balón en el pronóstico y jugada de pizarra en la previa */
+  .btn-modo-tv:not(.franja322) { background:rgba(180,20,56,.16); border-color:rgba(255,92,122,.55); color:#fff; }
+  .tp404::before { content:''; position:absolute; right:-10px; top:-14px; width:110px; height:110px; opacity:.13; pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'%3E%3Ccircle cx='60' cy='60' r='22'/%3E%3Cpath d='M60 14v14M60 92v14M14 60h14M92 60h14M27 27l10 10M83 83l10 10M27 93l10-10M83 37l10-10'/%3E%3C/svg%3E") center/contain no-repeat; }
+  .lc404::before { content:''; position:absolute; inset:0; opacity:.3; pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 48' preserveAspectRatio='none' fill='none'%3E%3Cpath d='M40 38 C 90 6, 140 44, 190 18 S 250 10, 270 24' stroke='%23ff5c7a' stroke-width='2.5' stroke-dasharray='2 7' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat; }
+  .pr404::before { content:''; position:absolute; right:-16px; top:-16px; width:72px; height:72px; opacity:.09; pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'%3E%3Ccircle cx='50' cy='50' r='44'/%3E%3Cpath d='M50 30 L66 42 L60 61 L40 61 L34 42Z' fill='%23fff'/%3E%3Cpath d='M50 30 L50 7 M66 42 L88 35 M60 61 L74 80 M40 61 L26 80 M34 42 L12 35'/%3E%3C/svg%3E") center/contain no-repeat; }
+  .pv-caja { position:relative; overflow:hidden; }
+  .pv-caja > * { position:relative; }
+  .pv-caja::before { content:''; position:absolute; right:-6px; bottom:-6px; width:140px; height:100px; opacity:.12; pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 110' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M20 20l14 14M34 20L20 34M100 22a8 8 0 1 0 .1 0M30 80a8 8 0 1 0 .1 0M44 70 C 70 50, 90 60, 104 40M98 38l8 1-2 8'/%3E%3C/svg%3E") center/contain no-repeat; }
+  /* 5 · campo: fotos con aro rojo del club y flechas de tiza de pizarra */
+  .jf-foto { border-color:#ff2d55; box-shadow:0 0 0 1.5px rgba(255,255,255,.85), 0 3px 10px rgba(0,0,0,.5); }
+  .campo.v211 .jf-foto { box-shadow:0 0 0 1.5px rgba(255,255,255,.85), 0 7px 9px rgba(0,0,0,.5), 0 2px 3px rgba(0,0,0,.35); }
+  .jf-wrap.gk .jf-foto { border-color:#f5a623; }
+  .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v404 (visor, sin cambios en la app) · 🔴 Más rojo y con dibujos: fondo rojo con un campo dibujado detrás; rojo en vez de verde/azul/gris en tarjetas, aviso de notificaciones, tiempo, «Cómo llegar» y pestaña activa (el verde solo para lo que sube); dibujos suaves (sol en el tiempo, ruta hasta «Cómo llegar», balón en el pronóstico, jugada de pizarra en la previa IA); en el campo, fotos con aro rojo y flechas de tiza.
   // v403 (visor, sin cambios en la app) · ✨ Todo fluye: en Temporada el botón de cada apartado crece hasta ser su pantalla y al volver se encoge hasta su sitio; en la ficha de un niño, tras la foto que vuela, lo de debajo entra escalonado; en la Liga el escudo del equipo vuela a su ficha y vuelve al cerrarla; los partidos de Temporada → Partidos se despliegan y se pliegan suaves; la fila de donde se salió brilla al volver.
   // v397 (visor, sin cambios en la app) · 🔗 Química: no se sabía que las barras se tocan (el «Toca una barra» se había quedado plegado en «Cómo se lee»). Ahora hay un aviso fijo bajo el gráfico con 👆 (al tocarlo abre el último partido) y las barras brillan suave hasta el primer toque; con un partido abierto, «Toca otra barra o la misma para cerrar».
   // v402 (visor; app v296) · Visitas: en la portada de Temporada ya no cuenta como visto el último apartado abierto; se apunta también la Alineación, la ficha de un equipo, el ida/vuelta y «¿Cómo se calcula?».
@@ -10286,13 +10326,13 @@
         if (!campo) return '';
         const url = ctxMapsUrl(campo);
         const txt = [campo.nombre, CTX_CESPED[campo.cesped] ? CTX_CESPED[campo.cesped].toLowerCase() : ''].filter(Boolean).join(' · ');
-        return `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,.07); font-size:12px; color:#e2e8f0;">
-            <span>📍 ${ctxEsc(txt || campo.lugar || 'Campo')}</span>${url ? `<a href="${ctxEsc(url)}" target="_blank" rel="noopener" style="color:#2ed573; font-weight:800; text-decoration:none; white-space:nowrap;">Cómo llegar ›</a>` : ''}</div>`;
+        return `<div class="lc404" style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,.07); font-size:12px; color:#e2e8f0;">
+            <span>📍 ${ctxEsc(txt || campo.lugar || 'Campo')}</span>${url ? `<a href="${ctxEsc(url)}" target="_blank" rel="noopener" class="cl404" style="color:#2ed573; font-weight:800; text-decoration:none; white-space:nowrap;">Cómo llegar ›</a>` : ''}</div>`;
     }
     async function ctxPintarTiempoProximo(el, campo, fechaISO, hora, opts) {
         if (!el) return;
         opts = opts || {};
-        const caja = (inner, extra) => `<div style="background:rgba(52,152,219,.07); border:1px solid rgba(52,152,219,.22); border-radius:12px; padding:12px; margin-top:10px;">${inner}</div>${extra || ''}`;
+        const caja = (inner, extra) => `<div class="tp404" style="background:rgba(52,152,219,.07); border:1px solid rgba(52,152,219,.22); border-radius:12px; padding:12px; margin-top:10px;">${inner}</div>${extra || ''}`;
         const cab = (orient, franja) => `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:10.5px; font-weight:800; letter-spacing:.5px; color:#94a3b8; margin-bottom:8px;"><span>🌦️ TIEMPO EN EL PARTIDO${franja ? ' · ' + franja : ''}</span>${orient ? '<span style="font-size:9.5px; color:#94a3b8; background:rgba(148,163,184,.1); border:1px solid rgba(148,163,184,.3); padding:2px 7px; border-radius:6px; letter-spacing:0;">Previsión orientativa</span>' : ''}</div>`;
         const lineaCampo = ctxCampoLineaHTML(campo);
         if (!campo) { el.innerHTML = opts.faltaCampo ? `<div style="font-size:11px; color:#ff5c7a; margin-top:8px;">${opts.faltaCampo}</div>` : ''; return; }
@@ -13807,7 +13847,7 @@
         const [w, d] = pronGanaEmpata(lamH, lamR), l = Math.max(0, 1 - w - d);
         const pL = esCasa ? w : l, pV = esCasa ? l : w, colL = esCasa ? HC : RC, colV = esCasa ? RC : HC;
         const tx = c => c === HC ? '#fff' : colorSobreV(RC);
-        h += `<div class="prox-sec"><div class="prox-t" style="display:flex; justify-content:space-between; align-items:baseline;"><span>🔮 Pronóstico</span><span style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:24px; color:${HC}; line-height:1;">${pronPct(w)}%<small style="font:700 11px Inter,sans-serif; color:#cbd5e1; margin-left:4px;">gana Hergar</small></span></div>
+        h += `<div class="prox-sec pr404"><div class="prox-t" style="display:flex; justify-content:space-between; align-items:baseline;"><span>🔮 Pronóstico</span><span style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:24px; color:${HC}; line-height:1;">${pronPct(w)}%<small style="font:700 11px Inter,sans-serif; color:#cbd5e1; margin-left:4px;">gana Hergar</small></span></div>
           <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:800; font-family:'Montserrat',sans-serif; margin-bottom:5px;"><span style="color:${colL}">Gana ${pronEsc(nombres[IDX[p.local]])}</span><span style="color:#94a3b8">Empate</span><span style="color:${colV}">Gana ${pronEsc(nombres[IDX[p.visitante]])}</span></div>
           <div class="pron-tri"><div style="width:${pL*100}%; background:${colL}; color:${tx(colL)}">${pL >= .1 ? pronPct(pL) + '%' : ''}</div><div class="d" style="width:${d*100}%">${d >= .1 ? pronPct(d) + '%' : ''}</div><div style="width:${pV*100}%; background:${colV}; color:${tx(colV)}">${pV >= .1 ? pronPct(pV) + '%' : ''}</div></div></div>`;
         // Lo que está en juego (solo si es el siguiente partido de Hergar)
@@ -19161,7 +19201,7 @@
     try { extra = ccGolesHTML(ultimaTemporada, liga, i, true) || ''; } catch (e) { console.error('Cara a cara:', e); }
     try { if (H >= 0) extra += rcHTML(liga, H, i, false) || ''; } catch (e) { console.error('Rivales en común:', e); }
     let campo = '';
-    try { if (eq.campo) { const url = ctxMapsUrl(eq.campo); campo = tit('SU CAMPO') + `<div style="display:flex; justify-content:space-between; gap:8px; font-size:12px; color:#e2e8f0;"><span>🏟️ ${ctxEsc([eq.campo.nombre, CTX_CESPED[eq.campo.cesped]].filter(Boolean).join(' · ') || eq.campo.lugar || 'Campo')}</span>${url ? `<a href="${ctxEsc(url)}" target="_blank" rel="noopener" style="color:#2ed573; font-weight:800; text-decoration:none; white-space:nowrap;">Cómo llegar ›</a>` : ''}</div>`; } } catch (e) {}
+    try { if (eq.campo) { const url = ctxMapsUrl(eq.campo); campo = tit('SU CAMPO') + `<div style="display:flex; justify-content:space-between; gap:8px; font-size:12px; color:#e2e8f0;"><span>🏟️ ${ctxEsc([eq.campo.nombre, CTX_CESPED[eq.campo.cesped]].filter(Boolean).join(' · ') || eq.campo.lugar || 'Campo')}</span>${url ? `<a href="${ctxEsc(url)}" target="_blank" rel="noopener" class="cl404" style="color:#2ed573; font-weight:800; text-decoration:none; white-space:nowrap;">Cómo llegar ›</a>` : ''}</div>`; } } catch (e) {}
     return `<div style="width:40px; height:4px; border-radius:2px; background:rgba(255,255,255,.18); margin:0 auto 12px;"></div>
       <div style="display:flex; align-items:center; gap:10px;">${escudoEquipoVisorHTML(eq, 44)}
         <div style="flex:1; min-width:0;"><div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:15px; color:#e2e8f0;">${E(eq.nombre)}</div><div style="font-size:11.5px; color:#94a3b8;">${puesto}.º · ${yo.pts} pts · ${yo.pj} PJ</div></div>

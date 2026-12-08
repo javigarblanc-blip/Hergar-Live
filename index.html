@@ -2743,9 +2743,12 @@
   .jf-foto { border-color:#ff2d55; box-shadow:0 0 0 1.5px rgba(255,255,255,.85), 0 3px 10px rgba(0,0,0,.5); }
   .campo.v211 .jf-foto { box-shadow:0 0 0 1.5px rgba(255,255,255,.85), 0 7px 9px rgba(0,0,0,.5), 0 2px 3px rgba(0,0,0,.35); }
   .jf-wrap.gk .jf-foto { border-color:#f5a623; }
+  details.qm406 > summary::-webkit-details-marker { display:none; }
+  details.qm406[open] .qm406-chev { transform:rotate(180deg); display:inline-block; }
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v406 (visor, sin cambios en la app) · 🔗 Química más a la vista: en «Mi hijo», tarjeta «Sus socios en el campo» (el once de su último partido de titular, solo sus enlaces encendidos, su socio más rodado y la nota con cada vecino); en Último partido, tarjeta plegada bajo las estadísticas (nota, media, puesto, campo con enlaces y lo que la bajó); en el resumen tipo tele, los enlaces se encienden en la pantalla del once inicial y sale la nota (también en el vídeo descargado). No sale en el visor sencillo.
   // v405 (visor, sin cambios en la app) · 🔗 Química: la nota de cada partido (barras, ficha, media de la temporada y etiqueta) es la del once inicial; la media con los cambios queda en pequeño en la ficha del partido, junto a la barra de tramos.
   // v404 (visor, sin cambios en la app) · 🔴 Más rojo y con dibujos: fondo rojo con un campo dibujado detrás; rojo en vez de verde/azul/gris en tarjetas, aviso de notificaciones, tiempo, «Cómo llegar» y pestaña activa (el verde solo para lo que sube); dibujos suaves (sol en el tiempo, ruta hasta «Cómo llegar», balón en el pronóstico, jugada de pizarra en la previa IA); en el campo, fotos con aro rojo y flechas de tiza.
   // v403 (visor, sin cambios en la app) · ✨ Todo fluye: en Temporada el botón de cada apartado crece hasta ser su pantalla y al volver se encoge hasta su sitio; en la ficha de un niño, tras la foto que vuela, lo de debajo entra escalonado; en la Liga el escudo del equipo vuela a su ficha y vuelve al cerrarla; los partidos de Temporada → Partidos se despliegan y se pliegan suaves; la fila de donde se salió brilla al volver.
@@ -9039,6 +9042,73 @@
         <span><i style="display:inline-block; width:14px; height:0; border-top:4px dashed #ff5c7a; vertical-align:middle; margin-right:4px;"></i>Casi nueva</span></div>
       <div style="font-size:10.5px; color:#94a3b8; margin-top:4px;">Minutos juntos en ${r.nPrevios === 1 ? 'el partido anterior' : `los ${r.nPrevios} partidos anteriores`}, sobre los minutos del que menos jugó de los dos (si son menos de ${QM_MIN_BASE}', sobre ${QM_MIN_BASE}'). Rodada: 65 % o más · a medias: del 25 % al 65 % · casi nueva: menos del 25 %.</div>`;
   }
+
+  // v406 · 🔗 Química más a la vista: campo con un niño destacado (Mi hijo) y tarjeta plegada en Último partido
+  function qmCampoFocoHTML(t, r, tr, yo) {
+    const co = (typeof COORDENADAS_FORMACIONES !== 'undefined' && COORDENADAS_FORMACIONES[tr.form || r.form]) || null;
+    if (!co) return '';
+    yo = yo == null ? null : String(yo);
+    const kYo = yo ? tr.tit.indexOf(yo) : -1, vec = new Set();
+    tr.enlaces.forEach(e => { if (kYo >= 0 && e.x === kYo) vec.add(e.y); if (kYo >= 0 && e.y === kYo) vec.add(e.x); });
+    const lineas = tr.enlaces.map(e => { const A = co[e.x], B = co[e.y], mio = kYo < 0 || e.x === kYo || e.y === kYo;
+      return `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="${qmColor(e)}" stroke-width="${kYo >= 0 && mio ? 5 : 3.2}" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="${mio ? 1 : .12}"${e.v >= QM_CASI_NUEVA ? '' : ' stroke-dasharray="6 5"'}/>`; }).join('');
+    const js = tr.tit.map((id, k) => { const c = co[k]; if (!id || !c) return ''; const j = (t.jugadores || {})[id] || {};
+      const esYo = k === kYo, apag = kYo >= 0 && !esYo && !vec.has(k), d = esYo ? 38 : 28;
+      return `<div style="position:absolute; left:${c.x}%; top:${c.y}%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; width:64px; z-index:${esYo ? 3 : 2}; opacity:${apag ? .35 : 1};">
+        <span style="width:${d}px; height:${d}px; border-radius:50%; background:${k === 0 ? '#f5a623' : 'rgb(180,20,56)'}; color:${k === 0 ? '#0a0e14' : '#fff'}; border:2px solid ${esYo ? '#ffd166' : '#fff'}; ${esYo ? 'box-shadow:0 0 0 3px rgba(255,209,102,.35), 0 0 16px rgba(255,209,102,.6); ' : ''}display:flex; align-items:center; justify-content:center; font-family:'Montserrat',sans-serif; font-weight:900; font-size:${esYo ? 13 : 11}px;">${escHtml(j.dorsal ?? '')}</span>
+        <span style="margin-top:2px; font-size:9.5px; font-weight:700; color:${esYo ? '#1a1200' : '#fff'}; background:${esYo ? '#ffd166' : 'rgba(10,14,20,.8)'}; padding:1px 5px; border-radius:5px; white-space:nowrap; max-width:64px; overflow:hidden; text-overflow:ellipsis;">${escHtml(qmNom(t, id))}</span></div>`; }).join('');
+    return `<div style="position:relative; width:100%; aspect-ratio:3/4; margin-top:10px; border-radius:12px; background:repeating-linear-gradient(180deg,#14471f 0 12.5%,#103b1a 12.5% 25%); border:1px solid rgba(255,255,255,.12); overflow:hidden;">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute; inset:0; width:100%; height:100%;" aria-hidden="true">
+          <g fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.2"><rect x="2" y="2" width="96" height="96" rx="1" vector-effect="non-scaling-stroke"/><line x1="2" y1="50" x2="98" y2="50" vector-effect="non-scaling-stroke"/></g>${lineas}</svg>${js}</div>`;
+  }
+  function qmTagHTML(v) {
+    const [tx, c] = v >= QM_RODADA ? ['RODADA', '#2ed573'] : v >= QM_CASI_NUEVA ? ['A MEDIAS', '#f5a623'] : ['NUEVA', '#ff5c7a'];
+    return `<span style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:9.5px; padding:2px 7px; border-radius:7px; background:${c}26; color:${c}; white-space:nowrap;">${tx}</span>`;
+  }
+  // ⭐ Mi hijo · 🔗 Sus socios en el campo (once inicial del último partido en que fue titular)
+  function mhQuimicaHTML(t, j) {
+    const R = qmTemporada(t); if (!R || !j) return '';
+    const id = String(j.id), ps = t.partidos || [];
+    let i = -1;
+    for (let k = R.partidos.length - 1; k >= 0; k--) { const r = R.partidos[k]; if (r && r.tramos && r.tramos[0] && r.tramos[0].tit.includes(id)) { i = k; break; } }
+    if (i < 0) return '';
+    const r = R.partidos[i], tr = r.tramos[0], p = ps[i] || {}, kYo = tr.tit.indexOf(id);
+    const mios = tr.enlaces.filter(e => e.x === kYo || e.y === kYo).map(e => { const otro = e.x === kYo ? e.b : e.a, pu = e.x === kYo ? e.pb : e.pa; return { otro: String(otro), pu, v: e.v, min: e.min }; }).sort((a, b) => b.v - a.v);
+    if (!mios.length) return '';
+    const top = mios[0], ultimo = i === R.partidos.map((x, k) => x && x.tramos ? k : -1).filter(k => k >= 0).pop();
+    const fila = m => { const jj = (t.jugadores || {})[m.otro] || {}; return `<div style="display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid rgba(255,255,255,.08); font-size:12.5px;">
+        <span style="width:26px; height:26px; border-radius:50%; background:rgb(180,20,56); border:1.5px solid #fff; display:flex; align-items:center; justify-content:center; font-family:'Montserrat',sans-serif; font-weight:900; font-size:10px; color:#fff; flex-shrink:0;">${escHtml(jj.dorsal ?? '')}</span>
+        <span style="color:#e2e8f0;">${escHtml(qmNom(t, m.otro))}</span><span style="color:#94a3b8; font-size:11px;">· ${escHtml(m.pu || '')}</span>${qmTagHTML(m.v)}
+        <b style="margin-left:auto; font-family:'Montserrat',sans-serif; font-weight:900; font-size:13px; color:${m.v >= QM_RODADA ? '#2ed573' : m.v >= QM_CASI_NUEVA ? '#f5a623' : '#ff5c7a'};">${qmFmt(m.v)}</b></div>`; };
+    return `<div class="card"><div class="card-title">🔗 Sus socios en el campo</div>
+      <div style="font-size:11.5px; color:#94a3b8; line-height:1.45;">Con quién jugó al lado en el once ${ultimo ? 'del último partido' : `de su último partido de titular (vs ${escHtml(p.rival || '')})`} y cuánto se conocen.</div>
+      ${qmCampoFocoHTML(t, r, tr, id)}${qmLeyenda(r)}
+      <div style="display:flex; align-items:center; gap:10px; margin-top:10px; padding:10px; border-radius:12px; background:rgba(255,209,102,.08); border:1px solid rgba(255,209,102,.3);">
+        <span style="font-size:24px;">🤝</span><div><div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; color:#ffd166;">Su socio más rodado: ${escHtml(qmNom(t, top.otro))}</div>
+        <div style="font-size:11px; color:#cbd5e1; margin-top:1px;">${escHtml(top.pu || '')} a su lado · ${top.min}' juntos en los ${QM_VENTANA} partidos anteriores (${qmFmt(top.v)})</div></div></div>
+      <div style="margin-top:8px;">${mios.map(fila).join('')}</div></div>`;
+  }
+  // ⚽ Último partido · 🔗 Química del once, plegada
+  window.qm406Abierto = false;
+  function qmUltimoHTML(t, p) {
+    const r = qmDe(t, p); if (!r || r.q == null || !r.tramos) return '';
+    const tr = r.tramos[0], [et, col] = qmEtiqueta(r.q), media = qmMediaTemporada(t);
+    const L = (qmTemporada(t) || { partidos: [] }).partidos.filter(x => x && x.q != null), pos = L.filter(x => x.q > r.q + 1e-9).length + 1;
+    const B = tr.enlaces.filter(e => e.v < QM_RODADA).sort((a, b) => a.v - b.v);
+    const filaB = e => `<div style="display:flex; align-items:center; gap:8px; padding:6px 0; border-top:1px solid rgba(255,255,255,.08); font-size:12px;">${qmTagHTML(e.v)}<span style="flex:1; min-width:0; color:#e2e8f0;">${escHtml(qmNom(t, e.a))} – ${escHtml(qmNom(t, e.b))} <span style="color:#94a3b8;">· ${e.pa} y ${e.pb}</span></span><b style="font-family:'Montserrat',sans-serif; color:${qmColor(e)};">${qmFmt(e.v)}</b></div>`;
+    const caja = (v, l) => `<div style="flex:1; background:rgba(0,0,0,.28); border:1px solid rgba(255,92,122,.14); border-radius:10px; padding:7px 4px; text-align:center; font-family:'Montserrat',sans-serif; font-weight:900; font-size:15px; color:#fff;">${v}<div style="font-family:'Inter',sans-serif; font-weight:700; font-size:9.5px; color:#94a3b8; margin-top:2px;">${l}</div></div>`;
+    return `<details class="qm406" style="margin-top:12px; border-radius:12px; border:1px solid rgba(255,92,122,.22); background:rgba(180,20,56,.08); padding:10px 12px;"${window.qm406Abierto ? ' open' : ''} ontoggle="window.qm406Abierto=this.open">
+      <summary style="list-style:none; display:flex; align-items:center; gap:10px; cursor:pointer;">
+        <span style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:26px; line-height:1; color:#fff;">${qmFmt(r.q)}<span style="font-size:12px; color:#94a3b8;">/10</span></span>
+        <span><span style="display:block; font-family:'Montserrat',sans-serif; font-weight:800; font-size:11px; color:#fff;">🔗 Química del once</span><span style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:12.5px; color:${col};">${et}</span></span>
+        <span class="qm406-chev" style="margin-left:auto; color:#ff5c7a; font-weight:800; font-size:13px;">▾</span></summary>
+      <div style="display:flex; gap:6px; margin-top:10px;">${caja(qmFmt(r.q), 'Este once')}${media != null ? caja(qmFmt(media), 'Media temporada') : ''}${caja(pos + '.º', `de ${L.length} partidos`)}</div>
+      ${qmCampoHTML(t, r, tr)}${qmLeyenda(r)}
+      <div style="font-family:'Montserrat',sans-serif; font-size:10.5px; font-weight:800; color:#94a3b8; letter-spacing:.5px; margin:10px 0 2px;">LO QUE BAJÓ LA QUÍMICA</div>
+      ${B.length ? B.slice(0, 5).map(filaB).join('') + `<div style="font-size:10.5px; color:#94a3b8; margin-top:4px;">${B.length > 5 ? `Y ${B.length - 5} parejas más. ` : ''}Los otros ${tr.enlaces.length - B.length} enlaces, rodados.</div>` : `<div style="font-size:11.5px; color:#2ed573; margin-top:4px;">Todos los enlaces, rodados.</div>`}
+      <button type="button" onclick="irAQuimica406()" style="width:100%; margin-top:10px; padding:9px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); color:#e2e8f0; font-weight:700; font-size:12px; cursor:pointer;">Ver la química de toda la temporada ›</button>
+    </details>`;
+  }
   function qmExplicacionHTML() {
     return `<div style="font-size:12px; line-height:1.55; color:#cbd5e1; padding-top:6px;">
       <p style="margin:0 0 6px;">Cuánto se conocían los que estaban en el campo. Cada jugador se enlaza con sus vecinos en la pizarra (21 enlaces en el 1-4-2-3-1: defensas entre sí y con el portero, cada lateral con su pivote y su extremo, los pivotes con el mediapunta y con el extremo de su lado, y los extremos y el mediapunta con el delantero).</p>
@@ -11942,6 +12012,8 @@
           });
         }
         out.once = { form: pts && form ? '1-' + form : null, js: lista.map(o => ({ id: o.x.id, dorsal: o.x.dorsal, nombre: o.x.nombre, fx: o.fx, fy: o.fy })) };
+        // v406 · 🔗 enlaces de la química del once inicial (se encienden mientras salen los niños)
+        try { const r = qmDe(ultimaTemporada, p); if (r && r.q != null && r.tramos && r.tramos[0] && pts) { out.once.enl = r.tramos[0].enlaces.map(e => ({ a: String(e.a), b: String(e.b), v: e.v })); out.once.q = r.q; } } catch (e) {}
       }
     } catch (e) { out.once = null; }
     // El partido en números (solo partidos con tiros apuntados)
@@ -12054,9 +12126,24 @@
     c.strokeRect(X0, Y0 + H / 2 - 150, 150, 300); c.strokeRect(X0 + W - 150, Y0 + H / 2 - 150, 150, 300);
     rsdTitulo(c, e, 'ONCE INICIAL');
     const js = O.js.slice().sort((a, b) => b.fy - a.fy);
+    const posX = j => X0 + 70 + (100 - Math.max(0, Math.min(100, j.fy))) / 100 * (W - 120), posY = j => Y0 + 30 + (Math.max(8, Math.min(92, j.fx)) - 8) / 84 * (H - 100);
+    // v406 · 🔗 química: cada enlace se dibuja cuando ya han salido los dos niños
+    if (Array.isArray(O.enl) && O.enl.length) {
+      const orden = {}; js.forEach((j, k) => { orden[String(j.id)] = k; });
+      c.save(); c.lineCap = 'round';
+      O.enl.forEach(l => {
+        const ka = orden[l.a], kb = orden[l.b]; if (ka == null || kb == null) return;
+        const A = js[ka], B = js[kb], pr = exEase(exP(e, 350 + Math.max(ka, kb) * 90 + 300, 420)); if (pr <= 0) return;
+        const ax = posX(A), ay = posY(A), bx = posX(B), by = posY(B);
+        c.strokeStyle = l.v >= QM_RODADA ? '#2ed573' : l.v >= QM_CASI_NUEVA ? '#f5a623' : '#ff5c7a';
+        c.lineWidth = 6; c.globalAlpha = 0.9; c.setLineDash(l.v >= QM_CASI_NUEVA ? [] : [14, 12]);
+        c.beginPath(); c.moveTo(ax, ay); c.lineTo(ax + (bx - ax) * pr, ay + (by - ay) * pr); c.stroke();
+      });
+      c.restore();
+    }
     js.forEach((j, k) => {
       const pa = exEase(exP(e, 350 + k * 90, 450)), s = 0.6 + 0.4 * pa;
-      const cx = X0 + 70 + (100 - Math.max(0, Math.min(100, j.fy))) / 100 * (W - 120), cy = Y0 + 30 + (Math.max(8, Math.min(92, j.fx)) - 8) / 84 * (H - 100);
+      const cx = posX(j), cy = posY(j);
       c.save(); c.globalAlpha = pa; c.translate(cx, cy); c.scale(s, s);
       rsdFoto(c, A.fotos[j.id] || null, 0, 0, 78, j.dorsal);
       exFont(c, 800, 21); exLS(c, 0); c.textAlign = 'center'; c.textBaseline = 'alphabetic';
@@ -12064,6 +12151,19 @@
       c.fillStyle = '#fff'; c.fillText(j.nombre, 0, 66, 170);
       c.restore();
     });
+    if (O.q != null) {
+      const pa = exEase(exP(e, 2900, 450)), [et, col] = qmEtiqueta(O.q), txt = `QUÍMICA DEL ONCE  ${qmFmt(O.q)}`;
+      c.save(); c.globalAlpha = pa; c.translate(0, -(1 - pa) * 14);
+      exFont(c, 900, 22); exLS(c, 1); const w1 = c.measureText(txt).width; exFont(c, 800, 18); exLS(c, 0); const w2 = c.measureText(et).width;
+      const w = Math.max(w1, w2) + 36;
+      const x0 = EX_W - 60 - w, y0 = 38;
+      c.fillStyle = 'rgba(10,14,20,.85)'; exRR(c, x0, y0, w, 68, 12); c.fill();
+      c.strokeStyle = col; c.lineWidth = 3; exRR(c, x0, y0, w, 68, 12); c.stroke();
+      c.textAlign = 'left'; c.textBaseline = 'middle';
+      exFont(c, 900, 22); exLS(c, 1); c.fillStyle = '#fff'; c.fillText(txt, x0 + 18, y0 + 23);
+      exFont(c, 800, 18); exLS(c, 0); c.fillStyle = col; c.fillText(et, x0 + 18, y0 + 50);
+      c.restore();
+    }
     if (O.form) {
       const pa = exP(e, 1400, 400);
       c.save(); c.globalAlpha = pa; exFont(c, 800, 20); exLS(c, 2); const t = O.form, w = c.measureText(t).width + 28;
@@ -14500,6 +14600,7 @@
           </div>`).join('')}
         ${totT > 0 && !vsS() ? `<div class="sub-caption" style="margin-top:-4px;">Acierto de cara a gol: ${Math.round(Math.min(gl, totT) / totT * 100)} % de los disparos acabaron en gol</div>` : ''}
       </div>` : ''}
+      ${vsS() || !rsP ? '' : (() => { try { return qmUltimoHTML(ultimaTemporada, rsP); } catch (e) { console.error('Química (último partido):', e); return ''; } })()}
       ${topHTML}
       ${vsS() ? '' : (() => { try { return ofUltimoHTML(m, rsP); } catch (e) { console.error('On fire (último partido):', e); return ''; } })()}
       ${ia}
@@ -17245,6 +17346,7 @@
     }
     // v376 · 🔥 Sus rachas (compacta: «A punto de…» si lo hay y una línea de chips; al tocar, se despliega el detalle)
     try { h += mhRachasHTML(t, j); } catch (e) { console.error('Mi hijo · rachas:', e); }
+    if (!vsS()) { try { h += mhQuimicaHTML(t, j); } catch (e) { console.error('Mi hijo · química:', e); } } // v406 · 🔗 Sus socios en el campo
     // Sus goles en vídeo
     let vids = [];
     try {
@@ -20156,6 +20258,13 @@
       if (el) { el.open = true; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       else { const sp = document.getElementById('subPartidos'); if (sp) sp.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     }, 120);
+  };
+
+  // v406 · de la tarjeta plegada de Último partido a Temporada → Química
+  window.irAQuimica406 = function () {
+    showTab('temporada');
+    try { const b = document.querySelector(`#temporada .subtab-btn[onclick*="'subQuimica'"]`); if (b) b.click(); } catch (e) {}
+    setTimeout(() => { const sp = document.getElementById('subQuimica'); if (sp) sp.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
   };
 
   // ══ v269 · VISOR MÁS PRO ══════════════════════════════════════════════════════════════════

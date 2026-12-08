@@ -2746,6 +2746,7 @@
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v405 (visor, sin cambios en la app) · 🔗 Química: la nota de cada partido (barras, ficha, media de la temporada y etiqueta) es la del once inicial; la media con los cambios queda en pequeño en la ficha del partido, junto a la barra de tramos.
   // v404 (visor, sin cambios en la app) · 🔴 Más rojo y con dibujos: fondo rojo con un campo dibujado detrás; rojo en vez de verde/azul/gris en tarjetas, aviso de notificaciones, tiempo, «Cómo llegar» y pestaña activa (el verde solo para lo que sube); dibujos suaves (sol en el tiempo, ruta hasta «Cómo llegar», balón en el pronóstico, jugada de pizarra en la previa IA); en el campo, fotos con aro rojo y flechas de tiza.
   // v403 (visor, sin cambios en la app) · ✨ Todo fluye: en Temporada el botón de cada apartado crece hasta ser su pantalla y al volver se encoge hasta su sitio; en la ficha de un niño, tras la foto que vuela, lo de debajo entra escalonado; en la Liga el escudo del equipo vuela a su ficha y vuelve al cerrarla; los partidos de Temporada → Partidos se despliegan y se pliegan suaves; la fila de donde se salió brilla al volver.
   // v397 (visor, sin cambios en la app) · 🔗 Química: no se sabía que las barras se tocan (el «Toca una barra» se había quedado plegado en «Cómo se lee»). Ahora hay un aviso fijo bajo el gráfico con 👆 (al tocarlo abre el último partido) y las barras brillan suave hasta el primer toque; con un partido abierto, «Toca otra barra o la misma para cerrar».
@@ -8818,7 +8819,7 @@
   // QUÍMICA (v224): cuánto se conocían los que estaban en el campo. Cada jugador se enlaza con sus vecinos en la pizarra
   //  (21 enlaces en el 1-4-2-3-1). Cada enlace vale de 0 a 10 según los minutos que esa pareja jugó junta en los
   //  QM_VENTANA partidos anteriores, sobre los minutos de esos partidos (4 partidos = 280'). Se calcula POR TRAMOS: en cada
-  //  cambio el que entra ocupa el hueco del que sale, y la química del partido es la media de los tramos según sus minutos.
+  //  cambio el que entra ocupa el hueco del que sale. v405: la nota del partido es la del once inicial (qMedia: media de los tramos según sus minutos).
   //  Los cambios salen de los guardados con el partido (v139) o se deducen de los minutos de cada uno.
   //  Solo partidos con los 11 titulares en el orden de la pizarra (los cargados a mano no; sí cuentan sus minutos juntos).
   const QM_VENTANA = 4, QM_MIN_BASE = 140; // v226: cada pareja, sobre los minutos del que menos jugó de los dos (nunca menos de 140')
@@ -8976,8 +8977,10 @@
           // tramos con la pizarra de cada momento (v227: guardada por la app, o deducida de cambios y puestos)
           const tramos = qmTramosPartido(t, p, tit, form, dur, filas).map(x => Object.assign({ ini: x.ini, fin: x.fin }, once(x.ids, x.form)));
           const tot = tramos.reduce((s, x) => s + (x.fin - x.ini), 0);
-          const q = tot ? tramos.reduce((s, x) => s + x.q * (x.fin - x.ini), 0) / tot : tramos[0].q;
-          res = { q, tramos, form, tit, base, nPrevios: i - desde, enlaces: tramos[0].enlaces };
+          // v405: la nota del partido es la del once inicial (los cambios son obligados y la media bajaba casi siempre); la media con los cambios queda aparte
+          const qMedia = tot ? tramos.reduce((s, x) => s + x.q * (x.fin - x.ini), 0) / tot : tramos[0].q;
+          const q = tramos[0].q;
+          res = { q, qMedia, tramos, form, tit, base, nPrevios: i - desde, enlaces: tramos[0].enlaces };
         }
       }
       // los minutos juntos de este partido (para los siguientes)
@@ -9041,7 +9044,7 @@
       <p style="margin:0 0 6px;">Cuánto se conocían los que estaban en el campo. Cada jugador se enlaza con sus vecinos en la pizarra (21 enlaces en el 1-4-2-3-1: defensas entre sí y con el portero, cada lateral con su pivote y su extremo, los pivotes con el mediapunta y con el extremo de su lado, y los extremos y el mediapunta con el delantero).</p>
       <p style="margin:0 0 6px;">Cada enlace vale de 0 a 10 según los minutos que esa pareja jugó junta en los <b>${QM_VENTANA} partidos anteriores</b>, sobre los minutos que jugó en ellos <b>el que menos jugó de los dos</b>. Si Mario jugó 200' y 160' de ellos con Rubén, ese enlace vale 8: cuando Mario está, casi siempre está con Rubén.</p>
       <p style="margin:0 0 6px;">Si el que menos jugó tiene menos de ${QM_MIN_BASE}' (dos partidos enteros), se divide entre ${QM_MIN_BASE}, para que unos minutos sueltos juntos no cuenten como pareja rodada: un niño que solo jugó 10', y con Rubén, da 10 ÷ ${QM_MIN_BASE} = 0,7. Así las rotaciones de minutos no la hunden, y quien vuelve de una lesión o sube de otro equipo sale como pareja casi nueva.</p>
-      <p style="margin:0;">Se calcula <b>por tramos</b>, con la pizarra de cada momento (cambios y recolocaciones). Desde la app v226 la pizarra se guarda cada vez que cambia; en los partidos anteriores se deduce de los cambios y de los puestos donde jugó cada niño (la recolocación, justo después de los cambios). La química del partido es la media de los tramos según los minutos de cada uno.</p></div>`;
+      <p style="margin:0;">Se calcula <b>por tramos</b>, con la pizarra de cada momento (cambios y recolocaciones). Desde la app v226 la pizarra se guarda cada vez que cambia; en los partidos anteriores se deduce de los cambios y de los puestos donde jugó cada niño (la recolocación, justo después de los cambios). La nota del partido es la del <b>once inicial</b>: como los cambios son obligados para que jueguen todos, la media con los cambios bajaba casi siempre. Esa media se ve aparte en la ficha del partido, con la barra de tramos.</p></div>`;
   }
   // Ficha del partido (Temporada → Partidos)
   function quimicaPartidoHTML(t, p) {
@@ -9057,7 +9060,7 @@
     if (TV.length > 1 && TV[TV.length - 1].corto) { const a2 = TV[TV.length - 2], b2 = TV.pop(), da = a2.fin - a2.ini, db = b2.fin - b2.ini; a2.q = (a2.q * da + b2.q * db) / Math.max(1, da + db); a2.fin = b2.fin; }
     const tramosHTML = TV.length > 1 ? `<div style="display:flex; gap:3px; height:26px; margin-top:10px; border-radius:7px; overflow:hidden;">${TV.map(x => { const c = x.q >= 6.5 ? '#2ed573' : x.q >= 4.5 ? '#f5a623' : '#ff5c7a'; return `<div style="flex:${Math.max(1, x.fin - x.ini)}; background:${c}; display:flex; align-items:center; justify-content:center; font-family:'Montserrat',sans-serif; font-weight:900; font-size:11px; color:#0a0e14; min-width:0; overflow:hidden;">${qmFmt(x.q)}</div>`; }).join('')}</div>
       <div style="display:flex; gap:3px; font-size:9.5px; color:#94a3b8; margin-top:3px;">${TV.map(x => `<div style="flex:${Math.max(1, x.fin - x.ini)}; text-align:center; min-width:0; overflow:hidden; white-space:nowrap;">${Math.round(x.ini)}'–${Math.round(x.fin)}'</div>`).join('')}</div>
-      <div style="font-size:10.5px; color:#94a3b8; margin-top:4px;">Química de cada tramo entre cambios (los de menos de 5' van con el siguiente). La del partido es la media según los minutos.</div>` : '';
+      <div style="font-size:10.5px; color:#94a3b8; margin-top:4px;">Química de cada tramo entre cambios (los de menos de 5' van con el siguiente). La nota del partido es la del once inicial.</div>` : '';
     const bajos = (tr) => tr.enlaces.filter(e => e.v < QM_RODADA).sort((a, b) => a.v - b.v);
     const tag = (e) => e.v >= QM_CASI_NUEVA ? `<span style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:10px; padding:2px 7px; border-radius:7px; background:rgba(245,166,35,.15); color:#f5a623; white-space:nowrap;">A MEDIAS</span>` : `<span style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:10px; padding:2px 7px; border-radius:7px; background:rgba(255,107,122,.15); color:#ff5c7a; white-space:nowrap;">CASI NUEVA</span>`;
     const filaB = (e) => `<div style="display:flex; align-items:center; gap:8px; padding:6px 0; border-top:1px solid rgba(255,255,255,.1); font-size:12px;">${tag(e)}<span style="flex:1; min-width:0; color:#e2e8f0;">${escHtml(qmNom(t, e.a))} – ${escHtml(qmNom(t, e.b))} <span style="color:#94a3b8;">· ${e.pa} y ${e.pb}</span></span><b style="font-family:'Montserrat',sans-serif; white-space:nowrap;">${e.min}' <span style="font-weight:600; color:#94a3b8; font-size:10.5px;">de ${e.den}'</span></b></div>`;
@@ -9071,6 +9074,7 @@
         <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:38px; line-height:1; color:#fff;">${qmFmt(r.q)}<span style="font-size:15px; color:#94a3b8;">/10</span></div>
         <div style="padding-bottom:3px;"><div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:13px; color:${col};">${et}</div>${media != null ? `<div style="font-size:11px; color:#94a3b8; margin-top:2px;">Media de la temporada: ${qmFmt(media)}</div>` : ''}</div>
       </div>
+      ${T.length > 1 && r.qMedia != null ? `<div style="font-size:11px; color:#94a3b8; margin-top:6px;">Nota del once inicial · media del partido con los cambios: <b style="color:#cbd5e1;">${qmFmt(r.qMedia)}</b></div>` : ''}
       <div style="font-size:11.5px; line-height:1.5; color:#cbd5e1; margin-top:8px;">Cuánto se conocían los que estaban en el campo: los minutos que cada pareja de vecinos había jugado junta en los partidos anteriores.</div>
       ${tramosHTML}
       ${bloque(T.length > 1 ? 'ONCE INICIAL' : 'EL ONCE', T[0])}${qmLeyenda(r)}

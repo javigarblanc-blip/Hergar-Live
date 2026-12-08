@@ -2748,6 +2748,7 @@
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v409 (visor, sin cambios en la app) · 🔗 «Sus socios en el campo» también en la ficha de cada jugador (pestaña Datos → 🤝 Con sus compañeros, arriba del todo), para ver los de cualquier niño.
   // v408 (visor, sin cambios en la app) · ⭐ Sus socios en el campo: cada socio en un puesto real de la formación (el vecino de su puesto habitual donde más ha jugado a su lado), con los demás puestos en tenue; el resto, en la lista.
   // v407 (visor, sin cambios en la app) · ⭐ Mi hijo · 🔗 Sus socios en el campo con otro enfoque: en vez del once de su último partido de titular, con quién ha jugado al lado en la pizarra en sus últimos 5 partidos (o la temporada), titular o no; él en su puesto habitual, cada socio donde suele estar respecto a él, línea más gruesa cuantos más minutos y color por el % de sus minutos.
   // v406 (visor, sin cambios en la app) · 🔗 Química más a la vista: en «Mi hijo», tarjeta «Sus socios en el campo» (el once de su último partido de titular, solo sus enlaces encendidos, su socio más rodado y la nota con cada vecino); en Último partido, tarjeta plegada bajo las estadísticas (nota, media, puesto, campo con enlaces y lo que la bajó); en el resumen tipo tele, los enlaces se encienden en la pantalla del once inicial y sale la nota (también en el vídeo descargado). No sale en el visor sencillo.
@@ -9138,13 +9139,13 @@
       <div style="margin-top:8px;">${D.L.slice(0, 8).map(fila).join('')}</div>
       <div style="font-size:10.5px; color:#94a3b8; margin-top:6px; line-height:1.45;">${escHtml(mhNombre(j.name))} va en su puesto habitual (${escHtml(D.hab.pu)}, ${escHtml(D.hab.form)}) y en cada puesto vecino, el compañero que más minutos ha jugado ahí a su lado. Cuenta los minutos que han jugado juntos como vecinos en la pizarra (de titular o desde el banquillo); la línea es más gruesa cuantos más minutos. El % es sobre los minutos de ${escHtml(mhNombre(j.name))}.</div>`;
   }
-  function mhQuimicaHTML(t, j) {
+  function mhQuimicaHTML(t, j, enFicha) {
     const D5 = mhSociosDatos(t, j, 5), DT = mhSociosDatos(t, j, null);
     if (!D5 && !DT) return '';
     const unico = !DT || !D5 || DT.n === D5.n;
     const btn = (v, txt, on) => `<button type="button" data-mhs="${v}" onclick="mhSociosVer(this)" style="flex:1; border:0; border-radius:8px; padding:7px; font-family:'Montserrat',sans-serif; font-weight:800; font-size:11px; cursor:pointer; background:${on ? '#b41438' : 'transparent'}; color:${on ? '#fff' : '#94a3b8'};">${txt}</button>`;
     const ver5 = window.mhSociosVista !== 'temp';
-    return `<div class="card mhs407"><div class="card-title">🔗 Sus socios en el campo</div>
+    return `<div class="${enFicha ? '' : 'card '}mhs407"${enFicha ? ' style="margin-bottom:14px;"' : ''}>${enFicha ? `<div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:12.5px; color:#fff; margin-bottom:2px;">🔗 Sus socios en el campo</div>` : `<div class="card-title">🔗 Sus socios en el campo</div>`}
       <div style="font-size:11.5px; color:#94a3b8; line-height:1.45;">Con quién juega al lado y cuánto.</div>
       ${unico ? '' : `<div style="display:flex; gap:4px; margin-top:8px; background:rgba(0,0,0,.3); border-radius:10px; padding:3px;">${btn('5', `Últimos ${D5.n} partidos`, ver5)}${btn('temp', `Temporada (${DT.n})`, !ver5)}</div>`}
       <div data-mhsv="5" style="${unico || ver5 ? '' : 'display:none;'}">${mhSociosVistaHTML(t, j, D5 || DT)}</div>
@@ -10707,7 +10708,7 @@
     const X = {
       goles: fdTry(() => mgJugadorHTML(ultimaTemporada, j), 'Mapa de goles'), // v169
       donde: vsS() ? fdTry(() => vsDondeHTML(j), 'Dónde ha jugado') : fdTry(() => lineasJugadorHTMLV(j, ultimaTemporada), 'Dónde ha jugado'), // v95 · v222 · v358: en el sencillo, solo los puestos
-      comp: fdTry(() => companeroJugadorHTML(ultimaTemporada, j, true, '#f5a623'), 'Compañeros') + fdTry(() => sociosJugadorHTML(ultimaTemporada, j.name), 'Socios') + fdTry(() => pegamentoJugadorHTML(ultimaTemporada, j), 'Pegamento'),
+      comp: (vsS() ? '' : fdTry(() => mhQuimicaHTML(ultimaTemporada, j, true), 'Socios en el campo')) + fdTry(() => companeroJugadorHTML(ultimaTemporada, j, true, '#f5a623'), 'Compañeros') + fdTry(() => sociosJugadorHTML(ultimaTemporada, j.name), 'Socios') + fdTry(() => pegamentoJugadorHTML(ultimaTemporada, j), 'Pegamento'),
       peso: fdTry(() => pesoJugadorHTML(ultimaTemporada, j, mmin, '#f5a623'), 'Peso') + fdTry(() => puntosMasMenosHTML(ultimaTemporada, j, mmin, '#f5a623'), 'Puntos/más-menos') + fdTry(() => proJugadorHTML(ultimaTemporada, ultimaLiga, j, mmin, '#f5a623'), 'Victorias añadidas')
         + fdTry(() => claveEchaHTML(ultimaTemporada, j, '#f5a623'), 'Momento clave') + fdTry(() => grandesJugadorHTML(ultimaTemporada, ultimaLiga, j), 'Grandes') + fdTry(() => b2bJugadorHTML(ultimaTemporada, j), 'Box-to-box') + fdTry(() => cadenasJugadorHTML(ultimaTemporada, j), 'Cadenas'),
       hitos: fdTry(() => hitosFichaHTML(ultimaTemporada, j), 'Hitos') // v231

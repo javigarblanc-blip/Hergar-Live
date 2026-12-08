@@ -2748,6 +2748,7 @@
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v407 (visor, sin cambios en la app) · ⭐ Mi hijo · 🔗 Sus socios en el campo con otro enfoque: en vez del once de su último partido de titular, con quién ha jugado al lado en la pizarra en sus últimos 5 partidos (o la temporada), titular o no; él en su puesto habitual, cada socio donde suele estar respecto a él, línea más gruesa cuantos más minutos y color por el % de sus minutos.
   // v406 (visor, sin cambios en la app) · 🔗 Química más a la vista: en «Mi hijo», tarjeta «Sus socios en el campo» (el once de su último partido de titular, solo sus enlaces encendidos, su socio más rodado y la nota con cada vecino); en Último partido, tarjeta plegada bajo las estadísticas (nota, media, puesto, campo con enlaces y lo que la bajó); en el resumen tipo tele, los enlaces se encienden en la pantalla del once inicial y sale la nota (también en el vídeo descargado). No sale en el visor sencillo.
   // v405 (visor, sin cambios en la app) · 🔗 Química: la nota de cada partido (barras, ficha, media de la temporada y etiqueta) es la del once inicial; la media con los cambios queda en pequeño en la ficha del partido, junto a la barra de tramos.
   // v404 (visor, sin cambios en la app) · 🔴 Más rojo y con dibujos: fondo rojo con un campo dibujado detrás; rojo en vez de verde/azul/gris en tarjetas, aviso de notificaciones, tiempo, «Cómo llegar» y pestaña activa (el verde solo para lo que sube); dibujos suaves (sol en el tiempo, ruta hasta «Cómo llegar», balón en el pronóstico, jugada de pizarra en la previa IA); en el campo, fotos con aro rojo y flechas de tiza.
@@ -9065,29 +9066,83 @@
     const [tx, c] = v >= QM_RODADA ? ['RODADA', '#2ed573'] : v >= QM_CASI_NUEVA ? ['A MEDIAS', '#f5a623'] : ['NUEVA', '#ff5c7a'];
     return `<span style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:9.5px; padding:2px 7px; border-radius:7px; background:${c}26; color:${c}; white-space:nowrap;">${tx}</span>`;
   }
-  // ⭐ Mi hijo · 🔗 Sus socios en el campo (once inicial del último partido en que fue titular)
-  function mhQuimicaHTML(t, j) {
-    const R = qmTemporada(t); if (!R || !j) return '';
+  // ⭐ Mi hijo · 🔗 Sus socios en el campo (v407): con quién ha jugado al lado en la pizarra en sus últimos 5 partidos (o la temporada),
+  //  titular o no, tramo a tramo. Él va en su puesto habitual y cada socio donde suele estar respecto a él.
+  function mhSociosDatos(t, j, n) {
+    const R = qmTemporada(t); if (!R || !j) return null;
     const id = String(j.id), ps = t.partidos || [];
-    let i = -1;
-    for (let k = R.partidos.length - 1; k >= 0; k--) { const r = R.partidos[k]; if (r && r.tramos && r.tramos[0] && r.tramos[0].tit.includes(id)) { i = k; break; } }
-    if (i < 0) return '';
-    const r = R.partidos[i], tr = r.tramos[0], p = ps[i] || {}, kYo = tr.tit.indexOf(id);
-    const mios = tr.enlaces.filter(e => e.x === kYo || e.y === kYo).map(e => { const otro = e.x === kYo ? e.b : e.a, pu = e.x === kYo ? e.pb : e.pa; return { otro: String(otro), pu, v: e.v, min: e.min }; }).sort((a, b) => b.v - a.v);
-    if (!mios.length) return '';
-    const top = mios[0], ultimo = i === R.partidos.map((x, k) => x && x.tramos ? k : -1).filter(k => k >= 0).pop();
-    const fila = m => { const jj = (t.jugadores || {})[m.otro] || {}; return `<div style="display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid rgba(255,255,255,.08); font-size:12.5px;">
-        <span style="width:26px; height:26px; border-radius:50%; background:rgb(180,20,56); border:1.5px solid #fff; display:flex; align-items:center; justify-content:center; font-family:'Montserrat',sans-serif; font-weight:900; font-size:10px; color:#fff; flex-shrink:0;">${escHtml(jj.dorsal ?? '')}</span>
-        <span style="color:#e2e8f0;">${escHtml(qmNom(t, m.otro))}</span><span style="color:#94a3b8; font-size:11px;">· ${escHtml(m.pu || '')}</span>${qmTagHTML(m.v)}
-        <b style="margin-left:auto; font-family:'Montserrat',sans-serif; font-weight:900; font-size:13px; color:${m.v >= QM_RODADA ? '#2ed573' : m.v >= QM_CASI_NUEVA ? '#f5a623' : '#ff5c7a'};">${qmFmt(m.v)}</b></div>`; };
-    return `<div class="card"><div class="card-title">🔗 Sus socios en el campo</div>
-      <div style="font-size:11.5px; color:#94a3b8; line-height:1.45;">Con quién jugó al lado en el once ${ultimo ? 'del último partido' : `de su último partido de titular (vs ${escHtml(p.rival || '')})`} y cuánto se conocen.</div>
-      ${qmCampoFocoHTML(t, r, tr, id)}${qmLeyenda(r)}
-      <div style="display:flex; align-items:center; gap:10px; margin-top:10px; padding:10px; border-radius:12px; background:rgba(255,209,102,.08); border:1px solid rgba(255,209,102,.3);">
-        <span style="font-size:24px;">🤝</span><div><div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; color:#ffd166;">Su socio más rodado: ${escHtml(qmNom(t, top.otro))}</div>
-        <div style="font-size:11px; color:#cbd5e1; margin-top:1px;">${escHtml(top.pu || '')} a su lado · ${top.min}' juntos en los ${QM_VENTANA} partidos anteriores (${qmFmt(top.v)})</div></div></div>
-      <div style="margin-top:8px;">${mios.map(fila).join('')}</div></div>`;
+    const tramosDe = (i) => { const r = R.partidos[i]; if (r && r.tramos) return r.tramos.map(x => ({ ini: x.ini, fin: x.fin, ids: x.tit, form: x.form }));
+      const p = ps[i]; if (!p || p.manual || !QM_ENLACES[p.formacion] || !Array.isArray(p.titulares) || p.titulares.length !== 11) return null;
+      try { const filas = proFilas(t, p), dur = mmDuracion(p, filas); return qmTramosPartido(t, p, p.titulares.map(String), p.formacion, dur, filas).map(x => ({ ini: x.ini, fin: x.fin, ids: x.ids, form: x.form })); } catch (e) { return null; } };
+    const jugados = [];
+    for (let i = ps.length - 1; i >= 0 && (n == null || jugados.length < n); i--) { const T = tramosDe(i); if (T && T.some(x => x.ids.includes(id) && x.fin > x.ini)) jugados.push({ i, T }); }
+    if (!jugados.length) return null;
+    const PUF = (typeof ACTA_PUESTOS_FORM !== 'undefined') ? ACTA_PUESTOS_FORM : {}, CO = (typeof COORDENADAS_FORMACIONES !== 'undefined') ? COORDENADAS_FORMACIONES : {};
+    let mio = 0; const slot = {}, soc = {};
+    jugados.forEach(({ T }) => T.forEach(x => { const d = x.fin - x.ini, h = x.ids.indexOf(id); if (!(d > 0) || h < 0) return;
+      mio += d; const pu = (PUF[x.form] || [])[h] || '', k = x.form + '|' + h; (slot[k] = slot[k] || { d: 0, pu, form: x.form, h }).d += d;
+      (QM_ENLACES[x.form] || []).forEach(([a, b]) => { if (a !== h && b !== h) return; const o = a === h ? b : a, oid = x.ids[o]; if (!oid) return;
+        const S = soc[oid] = soc[oid] || { id: String(oid), min: 0, pus: {}, rel: [] }; S.min += d;
+        const opu = (PUF[x.form] || [])[o] || ''; S.pus[opu] = (S.pus[opu] || 0) + d;
+        const A = (CO[x.form] || [])[h], B = (CO[x.form] || [])[o]; if (A && B) S.rel.push({ ax: A.x, dx: B.x - A.x, dy: B.y - A.y, d }); }); }));
+    const hab = Object.values(slot).sort((a, b) => b.d - a.d)[0]; if (!hab) return null;
+    const yoC = (CO[hab.form] || [])[hab.h] || { x: 50, y: 50 };
+    // si a ratos jugó en el lado contrario (MCD izquierdo / derecho), se da la vuelta para que sus socios caigan del mismo lado
+    Object.values(soc).forEach(S => S.rel.forEach(r => { if ((r.ax - 50) * (yoC.x - 50) < 0) r.dx = -r.dx; }));
+    const L = Object.values(soc).filter(S => S.min >= 5).map(S => {
+      const tot = S.rel.reduce((s2, r) => s2 + r.d, 0) || 1;
+      const x = Math.max(6, Math.min(94, yoC.x + S.rel.reduce((s2, r) => s2 + r.dx * r.d, 0) / tot)), y = Math.max(6, Math.min(94, yoC.y + S.rel.reduce((s2, r) => s2 + r.dy * r.d, 0) / tot));
+      const pu = Object.entries(S.pus).sort((a, b) => b[1] - a[1])[0][0];
+      return { id: S.id, min: S.min, pct: S.min / mio, pu, x, y };
+    }).sort((a, b) => b.min - a.min);
+    const enCampo = []; L.forEach(S => { if (enCampo.length < 8 && !enCampo.some(o => Math.hypot(o.x - S.x, (o.y - S.y) * 0.75) < 11)) enCampo.push(S); });
+    return { mio, n: jugados.length, hab, yoC, L, enCampo };
   }
+  function mhSociosVistaHTML(t, j, D) {
+    if (!D || !D.L.length) return `<div style="font-size:12px; color:#94a3b8; padding:10px 0;">Aún no hay minutos con compañeros al lado en la pizarra.</div>`;
+    const colP = p => p >= 0.65 ? '#2ed573' : p >= 0.25 ? '#f5a623' : '#ff5c7a';
+    const maxM = D.L[0].min, yo = D.yoC, dor = id => escHtml(((t.jugadores || {})[id] || {}).dorsal ?? '');
+    const lineas = D.enCampo.map(S => `<line x1="${yo.x}" y1="${yo.y}" x2="${S.x}" y2="${S.y}" stroke="${colP(S.pct)}" stroke-width="${(2 + 5 * S.min / maxM).toFixed(1)}" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".95"/>`).join('');
+    const nodo = (x, y, txt, nom, esYo) => `<div style="position:absolute; left:${x}%; top:${y}%; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; width:70px; z-index:${esYo ? 3 : 2};">
+        <span style="width:${esYo ? 40 : 30}px; height:${esYo ? 40 : 30}px; border-radius:50%; background:rgb(180,20,56); color:#fff; border:2px solid ${esYo ? '#ffd166' : '#fff'}; ${esYo ? 'box-shadow:0 0 0 3px rgba(255,209,102,.35), 0 0 16px rgba(255,209,102,.6); ' : ''}display:flex; align-items:center; justify-content:center; font-family:'Montserrat',sans-serif; font-weight:900; font-size:${esYo ? 13 : 11}px;">${txt}</span>
+        <span style="margin-top:2px; font-size:9.5px; font-weight:700; color:${esYo ? '#1a1200' : '#fff'}; background:${esYo ? '#ffd166' : 'rgba(10,14,20,.8)'}; padding:1px 5px; border-radius:5px; white-space:nowrap; max-width:70px; overflow:hidden; text-overflow:ellipsis;">${nom}</span></div>`;
+    const campo = `<div style="position:relative; width:100%; aspect-ratio:3/4; margin-top:10px; border-radius:12px; background:repeating-linear-gradient(180deg,#14471f 0 12.5%,#103b1a 12.5% 25%); border:1px solid rgba(255,255,255,.12); overflow:hidden;">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute; inset:0; width:100%; height:100%;" aria-hidden="true">
+          <g fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.2"><rect x="2" y="2" width="96" height="96" rx="1" vector-effect="non-scaling-stroke"/><line x1="2" y1="50" x2="98" y2="50" vector-effect="non-scaling-stroke"/><circle cx="50" cy="50" r="9" vector-effect="non-scaling-stroke"/></g>${lineas}</svg>
+        ${D.enCampo.map(S => nodo(S.x, S.y, dor(S.id), escHtml(qmNom(t, S.id)), false)).join('')}${nodo(yo.x, yo.y, dor(j.id), escHtml(mhNombre(j.name)), true)}</div>`;
+    const top = D.L[0];
+    const fila = S => `<div style="display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid rgba(255,255,255,.08); font-size:12.5px;">
+        <span style="width:26px; height:26px; border-radius:50%; background:rgb(180,20,56); border:1.5px solid #fff; display:flex; align-items:center; justify-content:center; font-family:'Montserrat',sans-serif; font-weight:900; font-size:10px; color:#fff; flex-shrink:0;">${dor(S.id)}</span>
+        <span style="color:#e2e8f0;">${escHtml(qmNom(t, S.id))}</span><span style="color:#94a3b8; font-size:11px;">· ${escHtml(S.pu)} · ${Math.round(S.min)}'</span>
+        <b style="margin-left:auto; font-family:'Montserrat',sans-serif; font-weight:900; font-size:13px; color:${colP(S.pct)};">${Math.round(S.pct * 100)} %</b></div>`;
+    return `${campo}
+      <div style="display:flex; gap:12px; flex-wrap:wrap; font-size:10.5px; color:#cbd5e1; margin-top:7px;">
+        <span><i style="display:inline-block; width:14px; height:4px; border-radius:2px; background:#2ed573; vertical-align:middle; margin-right:4px;"></i>Casi siempre (65 % o más)</span>
+        <span><i style="display:inline-block; width:14px; height:4px; border-radius:2px; background:#f5a623; vertical-align:middle; margin-right:4px;"></i>A ratos</span>
+        <span><i style="display:inline-block; width:14px; height:4px; border-radius:2px; background:#ff5c7a; vertical-align:middle; margin-right:4px;"></i>Poco</span></div>
+      <div style="display:flex; align-items:center; gap:10px; margin-top:10px; padding:10px; border-radius:12px; background:rgba(255,209,102,.08); border:1px solid rgba(255,209,102,.3);">
+        <span style="font-size:24px;">🤝</span><div><div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; color:#ffd166;">Su socio más rodado: ${escHtml(qmNom(t, top.id))}</div>
+        <div style="font-size:11px; color:#cbd5e1; margin-top:1px;">${Math.round(top.min)}' a su lado de sus ${Math.round(D.mio)}' (${Math.round(top.pct * 100)} %) · ${escHtml(top.pu)}</div></div></div>
+      <div style="margin-top:8px;">${D.L.slice(0, 8).map(fila).join('')}</div>
+      <div style="font-size:10.5px; color:#94a3b8; margin-top:6px; line-height:1.45;">${escHtml(mhNombre(j.name))} va en su puesto habitual (${escHtml(D.hab.pu)}) y cada compañero donde suele estar a su lado. Cuenta los minutos que han jugado juntos como vecinos en la pizarra (de titular o desde el banquillo); la línea es más gruesa cuantos más minutos. El % es sobre los minutos de ${escHtml(mhNombre(j.name))}.</div>`;
+  }
+  function mhQuimicaHTML(t, j) {
+    const D5 = mhSociosDatos(t, j, 5), DT = mhSociosDatos(t, j, null);
+    if (!D5 && !DT) return '';
+    const unico = !DT || !D5 || DT.n === D5.n;
+    const btn = (v, txt, on) => `<button type="button" data-mhs="${v}" onclick="mhSociosVer(this)" style="flex:1; border:0; border-radius:8px; padding:7px; font-family:'Montserrat',sans-serif; font-weight:800; font-size:11px; cursor:pointer; background:${on ? '#b41438' : 'transparent'}; color:${on ? '#fff' : '#94a3b8'};">${txt}</button>`;
+    const ver5 = window.mhSociosVista !== 'temp';
+    return `<div class="card mhs407"><div class="card-title">🔗 Sus socios en el campo</div>
+      <div style="font-size:11.5px; color:#94a3b8; line-height:1.45;">Con quién juega al lado y cuánto.</div>
+      ${unico ? '' : `<div style="display:flex; gap:4px; margin-top:8px; background:rgba(0,0,0,.3); border-radius:10px; padding:3px;">${btn('5', `Últimos ${D5.n} partidos`, ver5)}${btn('temp', `Temporada (${DT.n})`, !ver5)}</div>`}
+      <div data-mhsv="5" style="${unico || ver5 ? '' : 'display:none;'}">${mhSociosVistaHTML(t, j, D5 || DT)}</div>
+      ${unico ? '' : `<div data-mhsv="temp" style="${ver5 ? 'display:none;' : ''}">${mhSociosVistaHTML(t, j, DT)}</div>`}</div>`;
+  }
+  window.mhSociosVer = function (b) {
+    const card = b.closest('.mhs407'); if (!card) return; const v = b.dataset.mhs; window.mhSociosVista = v;
+    card.querySelectorAll('[data-mhs]').forEach(x => { const on = x.dataset.mhs === v; x.style.background = on ? '#b41438' : 'transparent'; x.style.color = on ? '#fff' : '#94a3b8'; });
+    card.querySelectorAll('[data-mhsv]').forEach(x => { x.style.display = x.dataset.mhsv === v ? '' : 'none'; });
+  };
   // ⚽ Último partido · 🔗 Química del once, plegada
   window.qm406Abierto = false;
   function qmUltimoHTML(t, p) {

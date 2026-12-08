@@ -2748,6 +2748,7 @@
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v410 (visor, sin cambios en la app) · 🔗 Sus socios en el campo: el campo cuenta todos los minutos en su puesto habitual, también con otra formación (cada vecino al hueco en la misma dirección) o en el lado gemelo, para que cuadre con la lista.
   // v409 (visor, sin cambios en la app) · 🔗 «Sus socios en el campo» también en la ficha de cada jugador (pestaña Datos → 🤝 Con sus compañeros, arriba del todo), para ver los de cualquier niño.
   // v408 (visor, sin cambios en la app) · ⭐ Sus socios en el campo: cada socio en un puesto real de la formación (el vecino de su puesto habitual donde más ha jugado a su lado), con los demás puestos en tenue; el resto, en la lista.
   // v407 (visor, sin cambios en la app) · ⭐ Mi hijo · 🔗 Sus socios en el campo con otro enfoque: en vez del once de su último partido de titular, con quién ha jugado al lado en la pizarra en sus últimos 5 partidos (o la temporada), titular o no; él en su puesto habitual, cada socio donde suele estar respecto a él, línea más gruesa cuantos más minutos y color por el % de sus minutos.
@@ -9093,10 +9094,16 @@
     //  (si a ratos jugó en el hueco gemelo del otro lado, MCD izquierdo / derecho, se da la vuelta)
     const COF = CO[hab.form] || [], espejo = k => { const c = COF[k]; if (!c) return k; let m = k, dm = 1e9; COF.forEach((o, q) => { const dd = Math.hypot(o.x - (100 - c.x), o.y - c.y); if (dd < dm) { dm = dd; m = q; } }); return dm < 6 ? m : k; };
     const huecos = {}; (QM_ENLACES[hab.form] || []).forEach(([a, b]) => { if (a === hab.h) huecos[b] = {}; if (b === hab.h) huecos[a] = {}; });
-    jugados.forEach(({ T }) => T.forEach(x => { const d = x.fin - x.ini, h = x.ids.indexOf(id); if (!(d > 0) || h < 0 || x.form !== hab.form) return;
-      const vuelta = h !== hab.h && espejo(h) === hab.h; if (h !== hab.h && !vuelta) return;
-      (QM_ENLACES[x.form] || []).forEach(([a, b]) => { if (a !== h && b !== h) return; const o = a === h ? b : a, oid = x.ids[o]; if (!oid) return;
-        const dest = vuelta ? espejo(o) : o; if (!huecos[dest]) return; huecos[dest][oid] = (huecos[dest][oid] || 0) + d; }); }));
+    // v410: cuentan todos los tramos en que jugó en su puesto habitual (también con otra formación o en el lado gemelo); cada vecino va al hueco
+    //  de la formación que queda en la misma dirección respecto a él (un ED del 4-3-3 cuenta como el MD del 4-2-3-1)
+    const huecoRel = Object.keys(huecos).map(Number).map(k => ({ k, rx: COF[k].x - yoC.x, ry: COF[k].y - yoC.y }));
+    jugados.forEach(({ T }) => T.forEach(x => { const d = x.fin - x.ini, h = x.ids.indexOf(id); if (!(d > 0) || h < 0) return;
+      const pu = (PUF[x.form] || [])[h] || '', C = CO[x.form] || []; if (pu !== hab.pu || !C[h]) return;
+      const vuelta = (C[h].x - 50) * (yoC.x - 50) < 0;
+      (QM_ENLACES[x.form] || []).forEach(([a, b]) => { if (a !== h && b !== h) return; const o = a === h ? b : a, oid = x.ids[o]; if (!oid || !C[o]) return;
+        const rx = (C[o].x - C[h].x) * (vuelta ? -1 : 1), ry = C[o].y - C[h].y;
+        let best = null, bd = 1e9; huecoRel.forEach(H => { const dd = Math.hypot(H.rx - rx, H.ry - ry); if (dd < bd) { bd = dd; best = H.k; } });
+        if (best == null || bd > 30) return; huecos[best][oid] = (huecos[best][oid] || 0) + d; }); }));
     const L = Object.values(soc).filter(S => S.min >= 5).map(S => {
       const tot = S.rel.reduce((s2, r) => s2 + r.d, 0) || 1;
       const x = Math.max(6, Math.min(94, yoC.x + S.rel.reduce((s2, r) => s2 + r.dx * r.d, 0) / tot)), y = Math.max(6, Math.min(94, yoC.y + S.rel.reduce((s2, r) => s2 + r.dy * r.d, 0) / tot));

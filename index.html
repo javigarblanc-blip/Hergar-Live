@@ -2748,6 +2748,7 @@
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v411 (visor, sin cambios en la app) · 🔗 Sus socios en el campo: en cada hueco, de los que han jugado ahí a su lado, el que más minutos lleva con él en total (como la lista); antes ganaba el de más minutos solo en ese hueco y podía salir uno con menos minutos que otro de la lista.
   // v410 (visor, sin cambios en la app) · 🔗 Sus socios en el campo: el campo cuenta todos los minutos en su puesto habitual, también con otra formación (cada vecino al hueco en la misma dirección) o en el lado gemelo, para que cuadre con la lista.
   // v409 (visor, sin cambios en la app) · 🔗 «Sus socios en el campo» también en la ficha de cada jugador (pestaña Datos → 🤝 Con sus compañeros, arriba del todo), para ver los de cualquier niño.
   // v408 (visor, sin cambios en la app) · ⭐ Sus socios en el campo: cada socio en un puesto real de la formación (el vecino de su puesto habitual donde más ha jugado a su lado), con los demás puestos en tenue; el resto, en la lista.
@@ -9097,13 +9098,15 @@
     // v410: cuentan todos los tramos en que jugó en su puesto habitual (también con otra formación o en el lado gemelo); cada vecino va al hueco
     //  de la formación que queda en la misma dirección respecto a él (un ED del 4-3-3 cuenta como el MD del 4-2-3-1)
     const huecoRel = Object.keys(huecos).map(Number).map(k => ({ k, rx: COF[k].x - yoC.x, ry: COF[k].y - yoC.y }));
+    // v411: la dirección de cada socio sale de los ratos en su puesto habitual; si varios caen en el mismo hueco, se queda el que más
+    //  minutos lleva a su lado en total (el orden de la lista) y los demás salen solo en la lista
+    const dir = {};
     jugados.forEach(({ T }) => T.forEach(x => { const d = x.fin - x.ini, h = x.ids.indexOf(id); if (!(d > 0) || h < 0) return;
-      const pu = (PUF[x.form] || [])[h] || '', C = CO[x.form] || []; if (pu !== hab.pu || !C[h]) return;
+      const C = CO[x.form] || []; if (!C[h] || ((PUF[x.form] || [])[h] || '') !== hab.pu) return;
       const vuelta = (C[h].x - 50) * (yoC.x - 50) < 0;
       (QM_ENLACES[x.form] || []).forEach(([a, b]) => { if (a !== h && b !== h) return; const o = a === h ? b : a, oid = x.ids[o]; if (!oid || !C[o]) return;
-        const rx = (C[o].x - C[h].x) * (vuelta ? -1 : 1), ry = C[o].y - C[h].y;
-        let best = null, bd = 1e9; huecoRel.forEach(H => { const dd = Math.hypot(H.rx - rx, H.ry - ry); if (dd < bd) { bd = dd; best = H.k; } });
-        if (best == null || bd > 30) return; huecos[best][oid] = (huecos[best][oid] || 0) + d; }); }));
+        const D = dir[oid] = dir[oid] || { sx: 0, sy: 0, d: 0 };
+        D.sx += (C[o].x - C[h].x) * (vuelta ? -1 : 1) * d; D.sy += (C[o].y - C[h].y) * d; D.d += d; }); }));
     const L = Object.values(soc).filter(S => S.min >= 5).map(S => {
       const tot = S.rel.reduce((s2, r) => s2 + r.d, 0) || 1;
       const x = Math.max(6, Math.min(94, yoC.x + S.rel.reduce((s2, r) => s2 + r.dx * r.d, 0) / tot)), y = Math.max(6, Math.min(94, yoC.y + S.rel.reduce((s2, r) => s2 + r.dy * r.d, 0) / tot));
@@ -9111,9 +9114,11 @@
       return { id: S.id, min: S.min, pct: S.min / mio, pu, x, y };
     }).sort((a, b) => b.min - a.min);
     const porId = {}; L.forEach(S => { porId[S.id] = S; });
-    const enCampo = [], usados = new Set();
-    Object.entries(huecos).map(([k, M]) => ({ k: Number(k), M: Object.entries(M).filter(([oid]) => porId[oid]).sort((a, b) => b[1] - a[1]) })).sort((a, b) => ((b.M[0] || [0, 0])[1]) - ((a.M[0] || [0, 0])[1]))
-      .forEach(({ k, M }) => { const el = M.find(([oid]) => !usados.has(oid)); const c = COF[k]; if (!el || !c) return; usados.add(el[0]); enCampo.push(Object.assign({}, porId[el[0]], { x: c.x, y: c.y })); });
+    const enCampo = [], libres = new Set(Object.keys(huecos).map(Number));
+    L.forEach(S => { const D = dir[S.id]; if (!D || !D.d) return; const rx = D.sx / D.d, ry = D.sy / D.d;
+      let best = null, bd = 1e9; huecoRel.forEach(H => { const dd = Math.hypot(H.rx - rx, H.ry - ry); if (dd < bd) { bd = dd; best = H.k; } });
+      const c = COF[best]; if (best == null || bd > 30 || !libres.has(best) || !c) return; libres.delete(best);
+      enCampo.push(Object.assign({}, S, { x: c.x, y: c.y })); });
     const vacios = COF.map((c, k) => ({ k, x: c.x, y: c.y })).filter(o => o.k !== hab.h && !huecos[o.k]);
     return { mio, n: jugados.length, hab, yoC, L, enCampo, vacios };
   }

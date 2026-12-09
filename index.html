@@ -2751,6 +2751,7 @@
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v414 (visor, sin cambios en la app) · 🧪 Estilos según el puesto (Ancla, Motor y Carrilero) calculados pero apagados (ESTILOS2 = false); vista de prueba con ?estilos=prueba para revisarlos niño a niño antes de enseñarlos.
   // v413 (visor, sin cambios en la app) · 🖼️ Ilustración de cada estilo (img/estilos) arriba de «Su estilo» en Mi hijo y en la ficha; Mi hijo sin repetidos en la cabecera (ni estilo ni último partido; puesto corto) y las fichas de prime, on fire, pegamento y box-to-box de dos en dos.
   // v412 (visor; app v304) · ⚠️ Cambio de horario: si cambia la hora o el día del próximo partido, aviso naranja bajo la fecha con la hora nueva y la de antes tachada, hasta que se juega.
   // v411 (visor, sin cambios en la app) · 🔗 Sus socios en el campo: en cada hueco, de los que han jugado ahí a su lado, el que más minutos lleva con él en total (como la lista); antes ganaba el de más minutos solo en ese hueco y podía salir uno con menos minutos que otro de la lista.
@@ -7399,8 +7400,46 @@
     mag: { n: 'Mago', pl: 'MAGOS', art: 'EL MAGO', frase: 'Se va de su par con el balón.', col: '#ffd27a', cola: 'con toque de Mago', ejes: ['reg'] },
     mur: { n: 'Muro', pl: 'MUROS', art: 'EL MURO', frase: 'Roba, corta y no deja pasar.', col: '#2ed573', cola: 'con alma de Muro', ejes: ['def'] },
     tod: { n: 'Todoterreno', pl: 'TODOTERRENO', art: 'TODOTERRENO', frase: 'Ataca, crea y defiende: está en todas.', col: '#c084fc' },
-    gua: { n: 'Guardián', pl: 'GUARDIÁN', art: 'EL GUARDIÁN', frase: 'La última palabra es suya.', col: '#e2e8f0' }
+    gua: { n: 'Guardián', pl: 'GUARDIÁN', art: 'EL GUARDIÁN', frase: 'La última palabra es suya.', col: '#e2e8f0' },
+    // v414 · el Muro según dónde juega: MCD que se queda → Ancla; MCD que además llega → Motor; lateral que además centra → Carrilero
+    anc: { n: 'Ancla', pl: 'ANCLAS', art: 'EL ANCLA', frase: 'Se queda, corta y protege a la defensa.', col: '#2dd4bf', cola: 'con alma de Ancla' },
+    mot: { n: 'Motor', pl: 'MOTORES', art: 'EL MOTOR', frase: 'Roba atrás y aparece arriba.', col: '#f472b6', cola: 'con alma de Motor' },
+    car: { n: 'Carrilero', pl: 'CARRILEROS', art: 'EL CARRILERO', frase: 'Defiende su banda y la pone dentro.', col: '#a3e635', cola: 'con alma de Carrilero' }
   };
+  // v414 · Vista de prueba de los estilos nuevos: abrir el visor con ?estilos=prueba (solo para Javi; no se enlaza en ningún sitio)
+  window.addEventListener('load', () => {
+    if (!/[?&]estilos=prueba/.test(location.search)) return;
+    const b = document.createElement('button');
+    b.textContent = '🧪 Estilos nuevos'; b.style.cssText = 'position:fixed; right:10px; bottom:96px; z-index:99999; padding:12px 14px; border-radius:14px; border:none; background:#f5a623; color:#1a1206; font-weight:900; font-family:Montserrat,sans-serif; box-shadow:0 6px 20px rgba(0,0,0,.5);';
+    b.onclick = () => {
+      const t = typeof ultimaTemporada !== 'undefined' ? ultimaTemporada : null; if (!t) { alert('Aún no han cargado los datos'); return; }
+      const R = estilosTemporada(t), L = Object.values(R).filter(x => !x.portero).sort((a, b) => (a.estilo1 === a.estilo2) - (b.estilo1 === b.estilo2) || String(a.j.nombre).localeCompare(String(b.j.nombre)));
+      const nm = (k) => ESTILOS[k] ? ESTILOS[k].n : k;
+      const filas = L.map(x => { let pu = ''; try { pu = puestoPrincipalV(x.j, posicionTemporada(x.j)) || ''; } catch (e) {} let b2 = 0; try { const r = b2bTemporada(t)[x.j.id]; b2 = (r && r.n) || 0; } catch (e) {}
+        const cambia = x.estilo1 !== x.estilo2, P = x.pct || {};
+        return `<tr style="${cambia ? 'background:rgba(245,166,35,.14);' : ''}"><td style="padding:7px 6px;"><b>${escHtml(estNom(x.j))}</b><br><span style="color:#94a3b8;">${escHtml(pu)}</span></td><td style="padding:7px 6px;">${escHtml(nm(x.estilo1))}${x.cola ? '<br><span style="color:#94a3b8; font-size:10.5px;">' + escHtml(x.cola) + '</span>' : ''}</td><td style="padding:7px 6px; font-weight:800; color:${cambia ? '#ffc65c' : '#e2e8f0'};">${escHtml(nm(x.estilo2))}</td><td style="padding:7px 6px; color:#94a3b8; font-size:10.5px;">Def ${P.def ?? '–'} · Tiro ${P.dis ?? '–'}<br>Área ${P.pa ?? '–'} · Pase ${P.up ?? '–'} · B2B ${b2}</td></tr>`; }).join('');
+      const d = document.createElement('div');
+      d.style.cssText = 'position:fixed; inset:0; z-index:100000; background:#0e0a0d; overflow:auto; padding:16px; color:#f4eef0; font-family:Inter,sans-serif; font-size:12.5px;';
+      d.innerHTML = `<button style="background:none; border:none; color:#ff8aa0; font-size:14px; font-weight:700; padding:6px 0;" onclick="this.parentNode.remove()">‹ Cerrar</button><div style="font-family:Montserrat,sans-serif; font-weight:900; font-size:22px; margin:4px 0 2px;">🧪 Estilos nuevos (prueba)</div><div style="color:#94a3b8; margin-bottom:10px;">Solo lo ves tú. En naranja, los niños que cambiarían. Los números son «sobre 100» del hexágono; B2B = partidos box-to-box.</div><table style="width:100%; border-collapse:collapse;"><tr style="color:#ff8aa0; font-size:10.5px; text-align:left;"><th style="padding:6px;">NIÑO</th><th style="padding:6px;">AHORA</th><th style="padding:6px;">NUEVO</th><th style="padding:6px;">DATOS</th></tr>${filas}</table>`;
+      document.body.appendChild(d);
+    };
+    document.body.appendChild(b);
+  });
+  // v414 · Interruptor: mientras esté en false, los estilos nuevos se calculan pero no se enseñan (solo en la vista de prueba ?estilos=prueba)
+  const ESTILOS2 = false;
+  function estiloPorPuesto(t, j, estilo, p) {
+    if (estilo !== 'mur') return estilo;
+    let linea = '', pu = '';
+    try { linea = posicionTemporada(j); pu = puestoPrincipalV(j, linea) || ''; } catch (e) {}
+    if (linea === 'centrocampista') {
+      let b2b = 0; try { const r = b2bTemporada(t)[j.id]; b2b = (r && r.n) || 0; } catch (e) {}
+      const llega = Math.max(p.dis || 0, p.pa || 0, p.up || 0) >= 60 || b2b >= 2;
+      if (/^(MI|MD)$/.test(pu)) return llega ? 'mot' : 'mur'; // por la banda no hay «ancla»
+      return llega ? 'mot' : 'anc';
+    }
+    if (linea === 'defensa' && /^(LD|LI|CAD|CAI)$/.test(pu)) return (p.pa || 0) >= 60 ? 'car' : 'mur';
+    return 'mur';
+  }
   const ESTILO_ORDEN = ['fra', 'pis', 'cer', 'mag', 'mur'];
   function estEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function estNom(j) { return ((j && j.name) || '').split(' ')[0] || '¿?'; }
@@ -7472,7 +7511,8 @@
         .map(e => ({ k: e.k, r: rank[j.id][e.k], txt: rank[j.id][e.k] === 1 ? e.top : e.pos.charAt(0).toUpperCase() + e.pos.slice(1) }));
       let fuerte = null;
       if (!sp.length) { const e = ESTILO_EJES.filter(e => p[e.k] != null).sort((a, b) => p[b.k] - p[a.k])[0]; if (e) fuerte = e; }
-      res[j.id] = { j, estilo, cola, seg, pct: p, rank: rank[j.id], val: V[j.id], fam, sp, fuerte };
+      const estilo2 = estiloPorPuesto(t, j, estilo, p); // v414
+      res[j.id] = { j, estilo: ESTILOS2 ? estilo2 : estilo, estilo1: estilo, estilo2, cola, seg, pct: p, rank: rank[j.id], val: V[j.id], fam, sp, fuerte };
     });
     // gemelo de estilo: el hexágono más parecido (100 − diferencia media entre ejes)
     cand.forEach(j => {
@@ -7546,6 +7586,10 @@
       pis: [['Tchouaméni', 'Recupera y dispara de lejos.'], ['Declan Rice', 'Recupera, empuja y dispara.', 'mag']],
       fra: [['Casemiro', 'Corta en el medio y aparece en el área para marcar.'], ['Tchouaméni', 'Corta y la mete a balón parado.', 'pis']]
     },
+    // v414 · estilos nuevos (solo futbolistas en activo)
+    anc: { puro: [['Rodri', 'Ordena, corta y protege a la defensa.'], ['Zubimendi', 'Siempre bien colocado: corta y la da.', 'cer'], ['Palhinha', 'Gana todos los balones divididos.', 'pis'], ['Marc Casadó', 'Recupera y la da fácil.', 'mag']] },
+    mot: { puro: [['Fede Valverde', 'Roba atrás y aparece arriba.'], ['Declan Rice', 'Recupera, empuja y llega.', 'cer'], ['Camavinga', 'Roba y sale conduciendo.', 'mag'], ['McTominay', 'Llega desde atrás y marca.', 'pis']] },
+    car: { puro: [['Grimaldo', 'Defiende su banda y la pone dentro.'], ['Hakimi', 'Sube y baja sin parar.', 'mag'], ['Nuno Mendes', 'Corre la banda entera.', 'pis'], ['Frimpong', 'Velocidad y centro.', 'cer']] },
     gua: [['Courtois', 'Seguridad total bajo palos.', 'pct'], ['Joan García', 'Para y para: siempre tiene trabajo.', 'vol'], ['Unai Simón', 'Aparece en las paradas difíciles.', 'dif']]
   };
   // Elige el futbolista de cada niño (se llama al final de estilosTemporada)
@@ -8282,7 +8326,7 @@
   function adnEquipoHTML(t, abrir) {
     const R = estilosTemporada(t), lista = Object.values(R);
     if (!lista.length) return `<div style="font-size:12px; color:#94a3b8;">Aún no hay niños con ${ESTILO_MIN}' jugados.</div>`;
-    const orden = ['mur', 'fra', 'pis', 'mag', 'cer', 'tod', 'gua'];
+    const orden = ['mur', 'anc', 'mot', 'car', 'fra', 'pis', 'mag', 'cer', 'tod', 'gua'];
     const fuerza = (x) => x.portero ? 0 : (x.fam[0] ? x.fam[0].s : 0);
     const idq = (x) => JSON.stringify(x.j.id).replace(/"/g, '&quot;');
     // v379 · cara del niño (su dibujo o, si no hay, su dorsal)

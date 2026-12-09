@@ -104,6 +104,9 @@
 
   .card { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:14px; padding:12px; margin-bottom:10px; }
   .card-title { font-family:'Montserrat',sans-serif; font-weight:800; font-size:11px; color:#94a3b8; text-transform:uppercase; letter-spacing:.5px; margin-bottom:8px; }
+  .mh413-g { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; margin-top:10px; } /* v413 · fichas de dos en dos en «Su estilo» de Mi hijo */
+  .mh413-g:empty { display:none; }
+  .mh413-g > * { margin:0 !important; font-size:12px !important; line-height:1.35 !important; padding:9px 10px !important; }
 
   .campo {
     position:relative; width:100%; aspect-ratio:3/4; border-radius:12px;
@@ -2748,6 +2751,7 @@
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v413 (visor, sin cambios en la app) · 🖼️ Ilustración de cada estilo (img/estilos) arriba de «Su estilo» en Mi hijo y en la ficha; Mi hijo sin repetidos en la cabecera (ni estilo ni último partido; puesto corto) y las fichas de prime, on fire, pegamento y box-to-box de dos en dos.
   // v412 (visor; app v304) · ⚠️ Cambio de horario: si cambia la hora o el día del próximo partido, aviso naranja bajo la fecha con la hora nueva y la de antes tachada, hasta que se juega.
   // v411 (visor, sin cambios en la app) · 🔗 Sus socios en el campo: en cada hueco, de los que han jugado ahí a su lado, el que más minutos lleva con él en total (como la lista); antes ganaba el de más minutos solo en ese hueco y podía salir uno con menos minutos que otro de la lista.
   // v410 (visor, sin cambios en la app) · 🔗 Sus socios en el campo: el campo cuenta todos los minutos en su puesto habitual, también con otra formación (cada vecino al hueco en la misma dirección) o en el lado gemelo, para que cuadre con la lista.
@@ -7615,6 +7619,14 @@
     if (k === 'pun') return `${estGolesTiro(j)} goles en ${estTiros(j)} tiros`;
     return `${estDec(v)} por partido`;
   }
+  // v413 · 🖼️ Ilustración de cada estilo (imágenes en img/estilos, una por estilo; el encuadre se ajusta a cada imagen)
+  const EST_IMG = { mur: '50% 12%', fra: '50% 28%', pis: '50% 40%', cer: '50% 60%', mag: '50% 22%', tod: '50% 70%', gua: '50% 22%' };
+  function estBannerHTML(k, inner, alto, margen) {
+    if (!EST_IMG[k]) return '';
+    return `<div style="position:relative; height:${alto || 220}px; margin:${margen || '-12px -12px 10px'}; background:#0b0608 url('img/estilos/${k}.webp') ${EST_IMG[k]} / cover no-repeat; border-radius:inherit;">
+      <div style="position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,8,12,0) 38%, rgba(10,8,12,.94) 95%);"></div>
+      <div style="position:absolute; left:0; right:0; bottom:10px; text-align:center; padding:0 10px;">${inner}</div></div>`;
+  }
   // Pestaña 🎨 Estilo de la ficha del niño
   function estiloJugadorHTML(t, j) {
     if (!t || !j) return '';
@@ -7624,9 +7636,9 @@
     if (x.portero) {
       const ps = j.paradas || 0, gr = j.golesRecibidos || 0, tot = ps + gr;
       return `<div style="border-radius:18px; overflow:hidden; border:1px solid rgba(226,232,240,.35); background:#141b27; text-align:center; padding:18px 14px;">
-        <div style="font-size:11px; font-weight:800; letter-spacing:2px; color:#cbd5e1;">SU ESTILO</div>
+        ${estBannerHTML('gua', `<div style="font-size:11px; font-weight:800; letter-spacing:2px; color:#cbd5e1;">SU ESTILO</div>
         <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:30px; letter-spacing:1px; color:#fff; line-height:1.15; margin-top:2px;">EL GUARDIÁN</div>
-        <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">${E.frase}</div>
+        <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">${E.frase}</div>`, 250, '-18px -14px 10px') || `<div style="font-size:11px; font-weight:800; letter-spacing:2px; color:#cbd5e1;">SU ESTILO</div><div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:30px; color:#fff;">EL GUARDIÁN</div><div style="font-size:12px; color:#cbd5e1; margin-top:4px;">${E.frase}</div>`}
       ${(() => { const jc = juegaComo(x); return jc ? `<div style="display:inline-block; margin-top:9px; background:#0f1520; border:1px solid #475569; border-radius:12px; padding:7px 12px;"><div style="font-size:13.5px; color:#fff;">⚽ Juega como <b>${estEsc(jc[0])}</b></div><div style="font-size:11px; color:#cbd5e1; margin-top:2px;">${estEsc(jc[1])}</div></div>` : ''; })()}
         <div style="display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:14px;">
           ${[[ps, 'paradas'], [j.paradasDificiles || 0, 'paradas difíciles'], [tot ? Math.round(ps / tot * 100) + ' %' : '—', 'de paradas']].map(([v, l]) => `<div style="background:#0f1520; border-radius:10px; padding:10px 6px;"><div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:20px;">${v}</div><div style="font-size:10.5px; color:#94a3b8; margin-top:2px;">${l}</div></div>`).join('')}
@@ -7653,10 +7665,13 @@
     }
     return `<div style="border-radius:18px; overflow:hidden; border:1px solid ${col}88; background:#141b27;">
       <div style="background:linear-gradient(160deg, ${col}33 0%, #141b27 60%); padding:14px 14px 4px; text-align:center;">
-        <div style="font-size:11px; font-weight:800; letter-spacing:2px; color:${col};">SU ESTILO</div>
+        ${estBannerHTML(x.estilo, `<div style="font-size:11px; font-weight:800; letter-spacing:2px; color:${col};">SU ESTILO</div>
+        <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:30px; letter-spacing:1px; color:${col}; line-height:1.15; text-shadow:0 2px 12px rgba(0,0,0,.8);">${E.art}</div>
+        ${x.cola ? `<div style="font-size:12.5px; color:#e2e8f0;">${x.cola}</div>` : ''}
+        <div style="font-size:11.5px; color:#cbd5e1; margin-top:3px;">${E.frase}</div>`, 250, '-14px -14px 6px') || `<div style="font-size:11px; font-weight:800; letter-spacing:2px; color:${col};">SU ESTILO</div>
         <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:30px; letter-spacing:1px; color:${col}; line-height:1.15;">${E.art}</div>
         ${x.cola ? `<div style="font-size:12.5px; color:#e2e8f0;">${x.cola}</div>` : ''}
-        <div style="font-size:11.5px; color:#cbd5e1; margin-top:3px;">${E.frase}</div>
+        <div style="font-size:11.5px; color:#cbd5e1; margin-top:3px;">${E.frase}</div>`}
         ${(() => { const jc = juegaComo(x); return jc ? `<div style="display:inline-block; margin-top:9px; background:rgba(10,14,20,.55); border:1px solid ${col}66; border-radius:12px; padding:7px 12px; max-width:290px;"><div style="font-size:13.5px; color:#fff;">⚽ Juega como <b style="color:${col};">${estEsc(jc[0])}</b></div><div style="font-size:11px; color:#cbd5e1; line-height:1.4; margin-top:2px;">${estEsc(jc[1])}</div></div>` : ''; })()}
       </div>
       <div style="padding:4px 6px 0;">${estHexSVG(x.pct, col, nom)}</div>
@@ -17358,7 +17373,7 @@
     let pos = ''; try { pos = etiquetaPosicionV(j); } catch (e) {}
     // v339 · cabecera destacada: foto, nombre, estilo, su último partido y el botón a su ficha (toda la tarjeta la abre)
     let estTxt = '';
-    if (!vsS()) try { const x = estilosTemporada(t)[j.id], E = x && ESTILOS[x.estilo]; if (x && E) { const jc = juegaComo(x); estTxt = `${escHtml(E.n)}${x.cola ? ' · ' + escHtml(x.cola) : ''}${jc ? `<br>Juega como ${escHtml(jc[0])}` : ''}`; } } catch (e) {}
+    // v413: el estilo y el último partido ya tienen su tarjeta debajo: la cabecera no los repite
     let ultTxt = '';
     try {
       const ps0 = t.partidos || [];
@@ -17376,9 +17391,9 @@
     if (window.__NAV) fotoH = `<span class="nv-fotow">${fotoH}${nvGorro()}</span>`; // v360 · 🎄 gorrito en Navidad
     h += `<div class="mh-hero" role="button" tabindex="0" aria-label="Ver la ficha completa de ${nom}" onclick="abrirPerfilJugadorTemporada('${escHtml(j.id)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
       <div class="mh-dor" aria-hidden="true">${escHtml(j.dorsal ?? '')}</div>
-      <div class="mh-k">MI JUGADOR${pos ? ' · ' + escHtml(String(pos).toUpperCase()) : ''}</div>
+      <div class="mh-k">MI JUGADOR${pos ? ' · ' + escHtml(String(pos).split(' · ')[0].toUpperCase()) : ''}</div>
       <div class="mh-fila">${fotoH}<div style="min-width:0;"><div class="mh-nom">${nom}</div>${estTxt ? `<div class="mh-sub">${estTxt}</div>` : ''}</div></div>
-      ${ultTxt}
+      ${vsS() ? ultTxt : ''}
       <div class="mh-btn">📇 Ver su ficha completa</div></div>`;
     const tvArriba = tvTarjetaArribaHTML(t, j); h += tvArriba; // v327
     // Su estilo: «Juega como…» y superpoderes (lo mismo que su pestaña Estilo, en corto)
@@ -17402,16 +17417,17 @@
         if (vsS()) { if (lineas) h += `<div class="card"><div class="card-title">${x.portero ? '🧤 Sus números' : '💪 Superpoderes'}</div>${lineas}</div>`; } // v358: en el sencillo, solo los superpoderes
         else h += `<div class="card" style="border-color:${col}55; background:linear-gradient(160deg, ${col}14, rgba(255,255,255,.02));">
           <div class="card-title">🎨 Su estilo</div>
+          ${estBannerHTML(x.portero ? 'gua' : x.estilo, `<div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:30px; letter-spacing:.5px; color:${col}; line-height:1.1; text-shadow:0 2px 12px rgba(0,0,0,.8);">${escHtml(E.art || E.n)}</div>${x.cola ? `<div style="font-size:12.5px; color:#e2e8f0; margin-top:2px;">${escHtml(x.cola)}</div>` : ''}`, 220, '0 -12px 10px')}
           <div style="text-align:center;">
-            <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:24px; letter-spacing:.5px; color:${col}; line-height:1.1;">${escHtml(E.art || E.n)}</div>
-            ${x.cola ? `<div style="font-size:12px; color:#cbd5e1; margin-top:2px;">${escHtml(x.cola)}</div>` : ''}
+            ${EST_IMG[x.portero ? 'gua' : x.estilo] ? '' : `<div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:24px; letter-spacing:.5px; color:${col}; line-height:1.1;">${escHtml(E.art || E.n)}</div>
+            ${x.cola ? `<div style="font-size:12px; color:#cbd5e1; margin-top:2px;">${escHtml(x.cola)}</div>` : ''}`}
             ${jc ? `<div style="display:inline-block; margin-top:10px; background:#0f1520; border:1px solid ${col}66; border-radius:12px; padding:8px 14px;"><div style="font-size:14px; color:#fff;">⚽ Juega como <b style="color:${col};">${escHtml(jc[0])}</b></div><div style="font-size:11.5px; color:#cbd5e1; margin-top:2px;">${escHtml(jc[1])}</div></div>` : ''}
           </div>
           ${lineas ? `<div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:10.5px; letter-spacing:1px; color:${col}; margin-top:12px;">${x.portero ? 'SUS NÚMEROS' : 'SUPERPODERES'}</div>${lineas}` : ''}
-          ${(() => { try { return primeLineaMiHijoHTML(t, j, col); } catch (e) { return ''; } })()}
+          <div class="mh413-g">${(() => { try { return primeLineaMiHijoHTML(t, j, col); } catch (e) { return ''; } })()}
           ${(() => { try { return ofLineaMiHijoHTML(t, j, col); } catch (e) { return ''; } })()}
           ${(() => { try { const P = pegamentoTemporada(t), x = P && P.lista.find(y => String(y.id) === String(j.id)); return x && x.n ? `<div style="margin-top:8px; background:#0f1520; border:1px solid ${col}55; border-radius:10px; padding:9px 11px; font-size:12.5px; line-height:1.4; color:#e2e8f0;">🧩 <b>El pegamento:</b> forma pareja rodada con ${x.n} ${x.n === 1 ? 'compañero' : 'compañeros'} en los últimos partidos</div>` : ''; } catch (e) { return ''; } })()}
-          ${(() => { try { const r = b2bTemporada(t)[j.id]; return r && r.n ? `<div style="margin-top:8px; background:#0f1520; border:1px solid ${col}55; border-radius:10px; padding:9px 11px; font-size:12.5px; line-height:1.4; color:#e2e8f0;">📦 <b>Box-to-box:</b> ${r.n} ${r.n === 1 ? 'partido' : 'partidos'} llegando a todo, arriba y abajo${r.nT ? ` · 📦📦 ${r.nT} total` : ''}</div>` : ''; } catch (e) { return ''; } })()}
+          ${(() => { try { const r = b2bTemporada(t)[j.id]; return r && r.n ? `<div style="margin-top:8px; background:#0f1520; border:1px solid ${col}55; border-radius:10px; padding:9px 11px; font-size:12.5px; line-height:1.4; color:#e2e8f0;">📦 <b>Box-to-box:</b> ${r.n} ${r.n === 1 ? 'partido' : 'partidos'} llegando a todo, arriba y abajo${r.nT ? ` · 📦📦 ${r.nT} total` : ''}</div>` : ''; } catch (e) { return ''; } })()}</div>
         </div>`;
       }
     } catch (e) { console.error('Mi hijo · estilo:', e); }

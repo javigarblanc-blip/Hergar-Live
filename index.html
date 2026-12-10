@@ -7664,7 +7664,7 @@
     return `${estDec(v)} por partido`;
   }
   // v413 · 🖼️ Ilustración de cada estilo (imágenes en img/estilos, una por estilo; el encuadre se ajusta a cada imagen)
-  const EST_IMG = { mur: '50% 12%', fra: '50% 28%', pis: '50% 40%', cer: '50% 60%', mag: '50% 22%', tod: '50% 70%', gua: '50% 22%' };
+  const EST_IMG = { mur: '50% 12%', fra: '50% 28%', pis: '50% 40%', cer: '50% 60%', mag: '50% 22%', tod: '50% 70%', gua: '50% 22%', anc: '50% 60%', mot: '50% 62%', car: '50% 55%' };
   function estBannerHTML(k, inner, alto, margen) {
     if (!EST_IMG[k]) return '';
     return `<div style="position:relative; height:${alto || 220}px; margin:${margen || '-12px -12px 10px'}; background:#0b0608 url('img/estilos/${k}.webp') ${EST_IMG[k]} / cover no-repeat; border-radius:inherit;">

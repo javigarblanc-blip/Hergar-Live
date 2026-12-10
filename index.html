@@ -250,7 +250,7 @@
   /* v399 · «← Volver» pegado arriba al bajar, como los chips del próximo partido */
   #temporada.tmp-dentro .tmp-volver { position:sticky; top:var(--tv399, 0px); z-index:30; margin:0 -12px 10px; padding:7px 12px; background:rgba(17,24,39,.94); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); border-bottom:1px solid rgba(255,255,255,.1); transition:top .25s ease; }
   #temporada.tmp-dentro > .tmp-hero, #temporada.tmp-dentro > #pmCardTemp, #temporada.tmp-dentro > .tmp-busca, #temporada.tmp-dentro > #tmpBuscaRes,
-  #temporada.tmp-dentro > .tmp-plab, #temporada.tmp-dentro > .tmp-main, #temporada.tmp-dentro > #tmpMasBtn, #temporada.tmp-dentro > #tmpMasPanel { display:none !important; }
+  #temporada.tmp-dentro > #ajFijos, #temporada.tmp-dentro > .tmp-plab, #temporada.tmp-dentro > .tmp-main, #temporada.tmp-dentro > #tmpMasBtn, #temporada.tmp-dentro > #tmpMasPanel { display:none !important; }
   #temporada.tmp-portada .sub-panel { display:none !important; }
   #temporada.tmp-portada #tmpMasBtn { display:none; }
   #temporada.tmp-portada .tmp-main .subtab-btn { background:linear-gradient(135deg,#7a1023,#3d0b16); border-color:rgba(255,92,122,.3); color:#fff; }
@@ -1466,6 +1466,52 @@
   .vs-op .k { flex:0 0 24px; width:24px; height:24px; border-radius:50%; border:2px solid rgba(255,255,255,.3); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; }
   .vs-op.on .k { background:#e00507; border-color:#ff5c7a; }
   #vsHoja .vh-cerrar { width:100%; min-height:46px; margin-top:14px; border-radius:14px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06); color:#e2e8f0; font-family:'Montserrat',sans-serif; font-weight:800; font-size:13px; cursor:pointer; }
+  /* v415 · ⚙️ MIS AJUSTES (la hoja de #vsHoja con todo lo personal de este móvil) */
+  .mini-cab .aj-rueda { font-size:14px; line-height:1; color:#fff; background:rgba(0,0,0,.22); border:none; border-radius:8px; padding:4px 7px; cursor:pointer; }
+  #vsHoja .vh-in.aj { max-height:90vh; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+  #vsHoja .vh-in.aj .vh-t, #vsHoja .vh-in.aj .vh-s { text-align:center; }
+  .aj-g { margin-top:16px; }
+  .aj-gt { display:flex; align-items:center; gap:6px; margin:0 2px 7px; font-family:'Montserrat',sans-serif; font-size:10.5px; font-weight:900; letter-spacing:1px; color:#94a3b8; text-transform:uppercase; }
+  .aj-box { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.09); border-radius:14px; overflow:hidden; }
+  .aj-row { display:flex; align-items:center; gap:11px; width:100%; padding:11px 12px; border:0; border-top:1px solid rgba(255,255,255,.06); background:transparent; color:#fff; font-family:'Inter',sans-serif; text-align:left; cursor:pointer; }
+  .aj-row:first-child { border-top:0; }
+  .aj-row .e { flex:0 0 24px; font-size:18px; text-align:center; }
+  .aj-row .t { flex:1; min-width:0; } .aj-row .t b { display:block; font-size:13px; font-weight:700; } .aj-row .t small { display:block; font-size:11px; color:#94a3b8; line-height:1.35; margin-top:1px; }
+  .aj-row[disabled] { opacity:.38; cursor:default; }
+  .aj-sw { flex:0 0 42px; height:24px; border-radius:14px; background:#3a3340; position:relative; transition:background .2s; }
+  .aj-sw::after { content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#cbd5e1; transition:left .2s, background .2s; }
+  .aj-sw.on { background:#e00507; } .aj-sw.on::after { left:21px; background:#fff; }
+  .aj-ck { flex:0 0 22px; width:22px; height:22px; border-radius:50%; border:2px solid #64748b; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; color:#fff; }
+  .aj-ck.on { background:#e00507; border-color:#e00507; } .aj-ck.on::after { content:'✓'; }
+  .aj-seg { display:flex; gap:6px; padding:10px 12px; }
+  .aj-seg button { flex:1; min-width:0; padding:9px 3px; border-radius:11px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.05); color:#cbd5e1; font-family:'Inter',sans-serif; font-size:11.5px; font-weight:700; line-height:1.2; cursor:pointer; }
+  .aj-seg button i { display:block; font-style:normal; font-size:18px; margin-bottom:2px; }
+  .aj-seg button.on { background:rgba(224,5,7,.2); border-color:#e00507; color:#fff; }
+  .aj-sub { padding:0 12px 10px; font-size:11px; color:#94a3b8; line-height:1.4; }
+  .aj-pie { font-size:11px; color:#94a3b8; line-height:1.4; margin:6px 2px 0; }
+  .aj-cols { display:flex; flex-wrap:wrap; gap:9px; padding:4px 12px 12px; }
+  .aj-cols button { width:32px; height:32px; border-radius:50%; border:3px solid transparent; box-shadow:0 0 0 1px rgba(255,255,255,.25); cursor:pointer; padding:0; font-size:13px; color:#94a3b8; background:transparent; }
+  .aj-cols button.on { border-color:#fff; }
+  .aj-fj { display:flex; flex-wrap:wrap; gap:6px; padding:10px 12px; }
+  .aj-fj button { padding:6px 10px; border-radius:18px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.05); color:#cbd5e1; font-family:'Inter',sans-serif; font-size:11.5px; font-weight:600; cursor:pointer; }
+  .aj-fj button.on { background:rgba(245,197,66,.14); border-color:#f5c542; color:#fff; }
+  .aj-act { display:block; width:calc(100% - 24px); margin:10px 12px; min-height:42px; border-radius:12px; border:1px solid #e00507; background:rgba(224,5,7,.18); color:#fff; font-family:'Montserrat',sans-serif; font-weight:800; font-size:12.5px; cursor:pointer; }
+  .aj-ver { text-align:center; font-size:10px; color:#64748b; margin-top:10px; }
+  /* 📌 apartados fijados: arriba de la portada de Temporada, en dorado */
+  #ajFijos { display:none; }
+  #temporada.tmp-portada #ajFijos.on { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:7px; margin:0 0 6px; }
+  #ajFijos .tmp-blq b { color:#f5c542; }
+  #ajFijos .ma-tile { align-items:center; justify-content:center; text-align:center; min-height:76px; padding:10px 5px; gap:5px; border-color:rgba(245,197,66,.55) !important; background:linear-gradient(160deg, rgba(245,197,66,.14), rgba(245,197,66,.04)) !important; }
+  #ajFijos .ma-tile .e { font-size:22px; }
+  body.sencillo #ajFijos { display:none !important; }
+  /* ⭐ color de su niño (solo en este móvil): su foto en Mi hijo, su fila del Ranking y Goleadores, su fila del Mapa de calor */
+  body.mhc .mh-hero .mh-foto { border-color:var(--mhc) !important; box-shadow:0 0 0 3px rgba(0,0,0,.3), 0 0 22px var(--mhcg) !important; }
+  body.mhc .mh-yo { outline:2px solid var(--mhc); outline-offset:-2px; border-radius:12px; }
+  body.mhc tr.mh-yo { outline:none; }
+  body.mhc tr.mh-yo > :first-child { color:var(--mhc) !important; box-shadow:inset 3px 0 0 var(--mhc); }
+  /* 🔋 modo ahorro: sin efectos que se mueven (tiempo, nieve, luces, confeti) y todo lo demás sin animar */
+  body.ahorro .c264, body.ahorro .nv-nieve, body.ahorro .nv-tmp, body.ahorro #nvLuces, body.ahorro .ft-capa, body.ahorro .par360 .par-trineo { display:none !important; }
+  body.ahorro *, body.ahorro *::before, body.ahorro *::after { animation-duration:.01ms !important; animation-delay:0s !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; transition-delay:0s !important; }
   #vsElegir { position:fixed; inset:0; z-index:1990; overflow-y:auto; background:radial-gradient(ellipse at 20% -5%, rgba(255,255,230,.22), transparent 40%), radial-gradient(ellipse at 80% -5%, rgba(255,255,230,.22), transparent 40%), linear-gradient(180deg,#0b1a2e 0%,#0a0e14 55%,#0d2e17 100%); display:flex; justify-content:center; }
   #vsElegir .ve-in { width:100%; max-width:440px; padding:34px 18px 28px; display:flex; flex-direction:column; min-height:100%; box-sizing:border-box; }
   #vsElegir .ve-esc { width:76px; height:76px; border-radius:50%; object-fit:cover; background:#fff; display:block; margin:0 auto; box-shadow:0 8px 30px rgba(224,5,7,.45); }
@@ -1482,7 +1528,7 @@
 <body>
 <script>/* v360 · 🎄 Navidad del 14 de diciembre al 6 de enero (o con ?navidad=1 para probarla) */(function(){try{var d=new Date(),m=d.getMonth()+1,dd=d.getDate(),q=/[?&]navidad=1\b/.test(location.search);window.__NAV=q||(m===12&&dd>=14)||(m===1&&dd<=6);if(window.__NAV)document.body.classList.add('navidad');}catch(e){window.__NAV=false;}})();</script>
 <script>/* v361 · 🎉 otras fechas: fin de año (31 dic – 1 ene), Carnaval (de viernes a martes de Carnaval), última jornada y campeones (7 días; se recuerdan de la visita anterior). Prueba: ?fiesta=anio|carnaval|ultima|campeon */(function(){try{var d=new Date(),y=d.getFullYear(),m=d.getMonth()+1,dd=d.getDate(),k=null;var a=y%19,b=Math.floor(y/100),c=y%100,e=Math.floor(b/4),f=b%4,g=Math.floor((b+8)/25),h=Math.floor((b-g+1)/3),i=(19*a+b-e-h+15)%30,j=Math.floor(c/4),l=c%4,q=(32+2*f+2*j-i-l)%7,u=Math.floor((a+11*i+22*q)/451),mes=Math.floor((i+q-7*u+114)/31),dia=((i+q-7*u+114)%31)+1;var pascua=new Date(y,mes-1,dia),mar=new Date(pascua);mar.setDate(mar.getDate()-47);var vie=new Date(mar);vie.setDate(vie.getDate()-4);var hoy=new Date(y,m-1,dd);if(hoy>=vie&&hoy<=mar)k='carnaval';if((m===12&&dd===31)||(m===1&&dd===1))k='anio';try{var z=JSON.parse(localStorage.getItem('hergarLive_fiesta')||'null');if(z&&z.k&&Date.now()<z.hasta)k=z.k;}catch(x){}var t=/[?&]fiesta=(anio|carnaval|ultima|campeon)\b/.exec(location.search);if(t)k=t[1];window.__FIESTA=k;window.__FIESTA_PRUEBA=!!t;if(k)document.body.classList.add('fiesta-'+k);}catch(x){window.__FIESTA=null;}})();</script>
-<script>/* v358 · visor sencillo: se decide antes de pintar nada */(function(){try{var m=localStorage.getItem('hergarLive_modo');window.__vsViejo=!!(localStorage.getItem('hergarLive_vid')||localStorage.getItem('hergarLive_miHijo'));if(m==='s')document.body.classList.add('sencillo');}catch(e){}})();</script>
+<script>/* v358 · visor sencillo: se decide antes de pintar nada */(function(){try{var m=localStorage.getItem('hergarLive_modo');window.__vsViejo=!!(localStorage.getItem('hergarLive_vid')||localStorage.getItem('hergarLive_miHijo'));if(m==='s')document.body.classList.add('sencillo');if(localStorage.getItem('hergarLive_ahorro')==='1')document.body.classList.add('ahorro','plano264');}catch(e){}})();</script>
 <div id="splashV260" aria-hidden="true"><div class="sp-bg"></div><img src="icon-192.png" alt=""><div class="sp-t">HERGAR LIVE</div><div class="sp-s">C.D. HERGAR · SALAMANCA</div></div>
 <script>/* v296: estadio de fondo en la entrada, aparece en cuanto carga */(function(){var b=document.querySelector("#splashV260 .sp-bg");if(!b)return;var i=new Image();i.onload=function(){b.classList.add("ok");};i.src="img/estadio.jpg";})();</script>
 <script>/* v360 · 🎄 entrada navideña: nieve, «Feliz Navidad» y gorrito en el escudo */(function(){try{if(!window.__NAV)return;var sp=document.getElementById("splashV260");if(!sp)return;var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap";document.head.appendChild(l);var img=sp.querySelector("img");var n=document.createElement("div");n.className="nv-nieve";var h="",r=7;function x(){r=(r*9301+49297)%233280;return r/233280;}for(var k=0;k<46;k++){var z=(2+x()*4).toFixed(1);h+='<i style="left:'+(x()*100).toFixed(1)+'%;width:'+z+'px;height:'+z+'px;opacity:'+(0.45+x()*0.5).toFixed(2)+';animation-duration:'+(7+x()*8).toFixed(1)+'s;animation-delay:'+(-x()*14).toFixed(1)+'s;--dx:'+((x()-0.5)*70).toFixed(0)+'px"></i>';}n.innerHTML=h;sp.insertBefore(n,sp.children[1]);var f=document.createElement("div");f.className="nv-feliz";f.textContent="Feliz Navidad";sp.insertBefore(f,img);var w=document.createElement("span");w.className="nv-spesc";img.parentNode.insertBefore(w,img);w.appendChild(img);w.insertAdjacentHTML("beforeend",'<svg class="nv-gorro" viewBox="0 0 120 100" aria-hidden="true"><path d="M14 78 C 30 40, 60 10, 96 14 C 104 15, 110 24, 106 34 C 98 30, 88 30, 80 36 C 72 50, 74 66, 78 80 Z" fill="#e2283a"/><path d="M14 78 C 30 40, 60 10, 96 14 C 90 22, 82 34, 78 52 C 74 64, 76 72, 78 80 Z" fill="#b0141f" opacity=".55"/><rect x="6" y="70" width="80" height="22" rx="11" fill="#f8fafc"/><circle cx="106" cy="36" r="11" fill="#f8fafc"/></svg>');}catch(e){}})();</script>
@@ -2751,6 +2797,7 @@
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v415 (visor; app v309) · ⚙️ Mis ajustes: rueda junto a 📺 TV (y «Mis ajustes» al pie) con Sencillo/Completo, Mi hijo y su color (foto, Ranking, Goleadores y Mapa de calor), avisos a la carta (etiquetas de OneSignal: goles del Hergar y del rival, descanso y final, resumen listo, alineación, cambios de hora y «cuando participa tu niño»), pestaña al abrir (el día de partido, siempre Partido), hasta 3 apartados fijados arriba de Temporada, vibración y sonido de gol, y modo ahorro.
   // v414 (visor, sin cambios en la app) · 🧪 Estilos según el puesto (Ancla, Motor y Carrilero) calculados pero apagados (ESTILOS2 = false); vista de prueba con ?estilos=prueba para revisarlos niño a niño antes de enseñarlos.
   // v413 (visor, sin cambios en la app) · 🖼️ Ilustración de cada estilo (img/estilos) arriba de «Su estilo» en Mi hijo y en la ficha; Mi hijo sin repetidos en la cabecera (ni estilo ni último partido; puesto corto) y las fichas de prime, on fire, pegamento y box-to-box de dos en dos.
   // v412 (visor; app v304) · ⚠️ Cambio de horario: si cambia la hora o el día del próximo partido, aviso naranja bajo la fecha con la hora nueva y la de antes tachada, hasta que se juega.
@@ -3037,7 +3084,7 @@
   // campo con césped y salida al campo, celebración tras ganar, cartel de partido, clasificación que
   // se mueve, cabecera de estrella en la ficha, pantalla de entrada. Con «reducir movimiento» en el
   // móvil, todo se queda quieto.
-  const V260_RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+  const V260_RM = (() => { try { return document.body.classList.contains('ahorro') || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })(); // v415: también en modo ahorro
   function v260Fecha(dmy) { const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(dmy || '').trim()); return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null; }
   function v260DiasDesde(dmy) { const d = v260Fecha(dmy); if (!d) return null; const h = new Date(); h.setHours(0, 0, 0, 0); return Math.round((h - d) / 864e5); }
 
@@ -8226,7 +8273,7 @@
         const est = x.valorado ? `background:${mapaCalorColor(x.dif)};` : 'border:1px dashed #64748b;';
         return `<td style="padding:0;"><div role="button" tabindex="0" onclick="mc365Celda(${i}, '${escHtml(id)}')" aria-label="${escHtml(mc365Nom(j))}, J${i + 1}" style="cursor:pointer; ${base} ${est}">${top ? '<span style="position:absolute; top:-6px; right:-5px; font-size:10px;">⭐</span>' : ''}${gol ? '<span style="position:absolute; bottom:-4px; left:-4px; font-size:9px;">⚽</span>' : ''}</div></td>`;
       }).join('');
-      return `<tr>${nombre}${celdas}</tr>`;
+      return `<tr${ajEsMio(id) ? ' class="mh-yo"' : ''}>${nombre}${celdas}</tr>`; // v415 · su color
     }).join('');
     const bo = (o, l) => `<button type="button" onclick="v206MapaOrdenar('${o}')" style="flex:1; min-height:36px; border-radius:9px; border:1px solid ${v206MapaOrden === o ? '#2ed573' : 'rgba(255,255,255,.08)'}; background:#0f141b; color:${v206MapaOrden === o ? '#2ed573' : '#94a3b8'}; font:800 10.5px Montserrat,sans-serif;">${l}</button>`;
     return `${mc365Historias(D)}
@@ -10152,7 +10199,7 @@
       el.innerHTML = `<span class="dot"></span><span class="tit">HERGAR ${escHtml(m.golesLocal ?? 0)} – ${escHtml(m.golesRival ?? 0)} ${escHtml(nombreCortoCabecera(m.rival || 'RIVAL'))}</span><span class="min">${escHtml(min)}</span><span style="color:#fff; font-size:13px;">›</span>`;
     } else {
       el.className = 'mini-cab';
-      el.innerHTML = `${window.__NAV ? `<span class="nv-escw"><span class="esc"><img src="${ESCUDO_HERGAR_SRC}" alt=""></span>${nvGorro()}</span>` : `<span class="esc"><img src="${ESCUDO_HERGAR_SRC}" alt=""></span>`}<span class="tit">HERGAR LIVE<small>${vsS() ? '<button type="button" class="vs-pill" onclick="event.stopPropagation(); vsAbrirHoja()" aria-label="Cambiar de visor">🙂 Visor sencillo ▾</button>' : `C.D. HERGAR · Temporada ${marcaTemporada()}`}</small></span><button type="button" class="tv" onclick="event.stopPropagation(); abrirModoTV();">📺 TV</button>`;
+      el.innerHTML = `${window.__NAV ? `<span class="nv-escw"><span class="esc"><img src="${ESCUDO_HERGAR_SRC}" alt=""></span>${nvGorro()}</span>` : `<span class="esc"><img src="${ESCUDO_HERGAR_SRC}" alt=""></span>`}<span class="tit">HERGAR LIVE<small>${vsS() ? '<button type="button" class="vs-pill" onclick="event.stopPropagation(); vsAbrirHoja()" aria-label="Cambiar de visor">🙂 Visor sencillo ▾</button>' : `C.D. HERGAR · Temporada ${marcaTemporada()}`}</small></span><button type="button" class="aj-rueda" onclick="event.stopPropagation(); ajAbrir();" aria-label="Mis ajustes">⚙️</button><button type="button" class="tv" onclick="event.stopPropagation(); abrirModoTV();">📺 TV</button>`; // v415: ⚙️ junto a TV
     }
     try { vsFranjaPintar(); } catch (e) {} // v358
   }
@@ -11058,7 +11105,8 @@
     b.classList.remove('visible'); void b.offsetWidth; b.classList.add('visible');
     clearTimeout(golBannerTimer);
     golBannerTimer = setTimeout(ocultarGolBanner, 7000);
-    try { if (navigator.vibrate && document.visibilityState === 'visible') navigator.vibrate([180, 80, 180]); } catch (e) {}
+    try { if (ajLeer().vibra && navigator.vibrate && document.visibilityState === 'visible') navigator.vibrate([180, 80, 180]); } catch (e) {} // v415: se puede apagar en Mis ajustes
+    try { if (ajLeer().sonido && document.visibilityState === 'visible') ajSonarGol(); } catch (e) {} // v415 · 🔊
   }
 
   // v144 · Cabecera: con el próximo partido publicado (y sin partido en juego) sale el próximo partido
@@ -11331,6 +11379,7 @@
   if (!V260_RM) { try { document.addEventListener('scroll', px333Pedir, { capture: true, passive: true }); addEventListener('resize', px333Pedir, { passive: true }); } catch (e) {} }
   function c264Poner(cont, T, suave) {
     if (!cont) return;
+    if (document.body.classList.contains('ahorro')) T = null; // v415 · 🔋 modo ahorro: sin efecto del tiempo
     let L = cont.querySelector(':scope > .c264');
     if (!T || (!T.k && !T.luz)) { if (L) L.remove(); return; }
     const clave = T.k + '|' + T.luz;
@@ -14986,7 +15035,7 @@
     };
     const fondo383 = j => nf383 && max383 > 0 ? `<span class="rk383-f" style="width:${Math.max(0, Math.min(100, nf383(j) / max383 * 100)).toFixed(1)}%;"></span>` : '';
     cont.innerHTML = lista.map((j, i) => `
-      <div class="rank-row rk383${i < 3 ? ' rk383-o' + (i + 1) : ''}" onclick="${esMvp ? `rkMvpVer('${j.id}')` : `abrirPerfilJugadorTemporada('${j.id}')`}" style="cursor:pointer;">
+      <div class="rank-row rk383${i < 3 ? ' rk383-o' + (i + 1) : ''}${ajEsMio(j.id) ? ' mh-yo' : ''}" onclick="${esMvp ? `rkMvpVer('${j.id}')` : `abrirPerfilJugadorTemporada('${j.id}')`}" style="cursor:pointer;">
         ${fondo383(j)}<div class="rank-pos">${i+1}</div>
         ${cara384(j, i)}<div class="rank-name">${(j.name||'').split(' ')[0]}${tr400(j)}</div>
         ${esImpacto ? `<div style="font-size:10px; color:#64748b; margin-right:6px;">${j.minutos || 0}'</div>` : ''}
@@ -16562,7 +16611,7 @@
     const p = document.getElementById('temporada'); if (!p) return;
     p.classList.toggle('tmp-dentro', !!dentro); p.classList.toggle('tmp-portada', !dentro);
     if (titulo != null) { const t = document.getElementById('tmpVolverTit'); if (t) t.textContent = titulo; }
-    if (!dentro) p.querySelectorAll('.tmp-main .subtab-btn.active, #tmpMasPanel .subtab-btn.active').forEach(b => b.classList.remove('active'));
+    if (!dentro) p.querySelectorAll('.tmp-main .subtab-btn.active, #tmpMasPanel .subtab-btn.active, #ajFijos .subtab-btn.active').forEach(b => b.classList.remove('active'));
   }
   function tmpIrPortada(sinScroll) {
     const p = document.getElementById('temporada'); if (!p || !p.classList.contains('tmp-dentro')) return;
@@ -16702,7 +16751,7 @@
       poster: () => 'La lámina de cada vuelta',
       vueltas: () => { try { const V = vtDatos(t); return V ? `Contra la 1.ª vuelta · ${V.B.length} ${V.B.length === 1 ? 'partido' : 'partidos'}` : ''; } catch (e) { return ''; } }
     };
-    document.querySelectorAll('#tmpMasPanel [data-pv]').forEach(el => { const f = PV[el.dataset.pv]; let h = ''; try { h = f ? f() : ''; } catch (e) {} el.innerHTML = h; });
+    document.querySelectorAll('#tmpMasPanel [data-pv], #ajFijos [data-pv]').forEach(el => { const f = PV[el.dataset.pv]; let h = ''; try { h = f ? f() : ''; } catch (e) {} el.innerHTML = h; });
   }
   function toggleMasTemp() {
     const panelMas = document.getElementById('tmpMasPanel');
@@ -20861,7 +20910,7 @@
       return `<div class="card"><div class="card-title">${tit}</div>${f.map((j, i) => {
         const v = Number(j[k]) || 0; if (v !== prev) { pos = i + 1; prev = v; }
         const foto = fotoNinoV(j.id);
-        return `<div role="button" tabindex="0" onclick="abrirPerfilJugadorTemporada('${escHtml(String(j.id))}')" style="display:flex; align-items:center; gap:10px; padding:8px 0; border-top:${i ? '1px solid rgba(255,255,255,.07)' : '0'}; cursor:pointer;">
+        return `<div role="button" tabindex="0" class="${ajEsMio(j.id) ? 'mh-yo' : ''}" onclick="abrirPerfilJugadorTemporada('${escHtml(String(j.id))}')" style="display:flex; align-items:center; gap:10px; padding:8px 0; border-top:${i ? '1px solid rgba(255,255,255,.07)' : '0'}; cursor:pointer;">
           <span style="width:22px; font-weight:800; color:#94a3b8; font-size:13px;">${pos}</span>
           ${foto ? `<img src="${foto}" alt="" style="width:38px; height:38px; border-radius:50%; object-fit:cover; flex-shrink:0;">` : `<span style="width:38px; height:38px; border-radius:50%; background:#1a2332; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; color:#ff5c7a; flex-shrink:0;">${escHtml(String(j.dorsal ?? ''))}</span>`}
           <span style="flex:1; min-width:0; font-weight:700; font-size:13.5px; color:#e2e8f0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escHtml(mhNombre(j.name))}</span>
@@ -20898,7 +20947,7 @@
     d.innerHTML = `<div class="ve-in"><img class="ve-esc" src="${ESCUDO_HERGAR_SRC}" alt=""><h2>¿Cómo quieres ver el visor?</h2><div class="ve-s">Elige uno. Lo puedes cambiar cuando quieras.</div>
       <button type="button" class="ve-op s" onclick="vsElegirModo('s')"><div class="f"><span>🙂</span><div><b>Sencillo</b><small>Lo importante, sin líos</small></div></div><div class="l">⚽ Resultados, goles y vídeos<br>⭐ Cómo le va a tu niño<br>📋 La clasificación</div></button>
       <button type="button" class="ve-op c" onclick="vsElegirModo('c')"><div class="f"><span>📊</span><div><b>Completo</b><small style="color:#94a3b8;">Todas las estadísticas</small></div></div><div class="l" style="color:#cbd5e1;">Todo lo del sencillo y además rankings, análisis, química, pronósticos, informes…</div></button>
-      <div class="ve-pie">Para cambiarlo después, toca «Cambiar ›» al final de cualquier pestaña.</div></div>`;
+      <div class="ve-pie">Para cambiarlo después, toca ⚙️ arriba o «Mis ajustes» al final de cualquier pestaña.</div></div>`;
     document.body.appendChild(d);
   }
   // Franja fina para quien ya usaba el visor (no en directo; hasta cerrarla, tocarla o 7 días)
@@ -20917,7 +20966,7 @@
   (function vsIniciar() {
     try {
       const s = vsS();
-      const pie = document.getElementById('vsPie'); if (pie) pie.innerHTML = `Estás en el <b>visor ${s ? 'sencillo' : 'completo'}</b> · <span>Cambiar ›</span>`;
+      const pie = document.getElementById('vsPie'); if (pie) pie.innerHTML = `⚙️ <b>Mis ajustes</b> · visor ${s ? 'sencillo' : 'completo'} <span>›</span>`; // v415
       if (s) { // la clasificación de la Liga pasa a Temporada
         const sc = document.getElementById('subLigaClasif'), pp = document.getElementById('subPartidos');
         if (sc && pp) { pp.parentNode.insertBefore(sc, pp); pp.classList.remove('active'); sc.classList.add('active'); } // v359: Temporada se abre en la Clasificación
@@ -21120,6 +21169,236 @@ document.addEventListener('click', (e) => {
     }
   } catch (err) { det._fl403 = false; det.open = !det.open; }
 }, true);
+
+// ════════ v415 · ⚙️ MIS AJUSTES ════════
+// Una hoja con todo lo personal de este móvil (se abre con la rueda ⚙️ junto a 📺 TV, la pastilla del sencillo y
+// «Mis ajustes» al pie): Sencillo/Completo, Mi hijo y su color, avisos a la carta (etiquetas de OneSignal que lee la app
+// para mandar cada aviso solo a quien lo quiere), pestaña al abrir, apartados fijados de Temporada, vibración y sonido de
+// gol, y modo ahorro. Todo se guarda solo en este móvil.
+const AJ_KEY = 'hergarLive_aj', AJ_TAGS_KEY = 'hergarLive_ajTags', AJ_AHORRO_KEY = 'hergarLive_ahorro';
+// [clave, icono, título, explicación, encendido por defecto] · nino = «cuando participa mi hijo» (etiqueta hijoAv)
+const AJ_AV = [
+  ['golH', '⚽', 'Goles del Hergar', 'Como hasta ahora', true],
+  ['golR', '🥅', 'Goles del rival', 'Para saber cómo va el partido', false],
+  ['desc', '⏸️', 'Descanso y final', 'Con el resultado', false],
+  ['res', '🎬', 'Resumen en vídeo listo', 'Cuando están subidos los goles', false],
+  ['conv', '📋', 'Alineación', 'Cuando se publica el once', true],
+  ['hora', '🕐', 'Cambios de hora o de día', 'Para no llegar tarde', true],
+  ['nino', '⭐', 'Cuando participa tu niño', 'Gol, asistencia o MVP, con su foto', true]
+];
+const AJ_COLORES = [null, '#22d3ee', '#a78bfa', '#f5c542', '#2ed573', '#fb923c', '#f472b6', '#ffffff'];
+function ajLeer() {
+  let a = null; try { a = JSON.parse(localStorage.getItem(AJ_KEY) || 'null'); } catch (e) {}
+  a = a && typeof a === 'object' ? a : {};
+  const av = {}; AJ_AV.forEach(([k, , , , d]) => { av[k] = a.av && typeof a.av[k] === 'boolean' ? a.av[k] : d; });
+  return { av, ini: a.ini || 'partido', diaP: a.diaP !== false, fijos: Array.isArray(a.fijos) ? a.fijos.slice(0, 3) : [], vibra: a.vibra !== false, sonido: !!a.sonido, color: a.color || null };
+}
+function ajGuardar(a) { try { localStorage.setItem(AJ_KEY, JSON.stringify(a)); } catch (e) {} }
+function ajAhorro() { return document.body.classList.contains('ahorro'); }
+
+// ── 🔔 etiquetas de OneSignal (solo si el móvil tiene los avisos permitidos; si no cambian, no se mandan) ──
+function ajTags() {
+  const a = ajLeer(), t = {};
+  ['golH', 'golR', 'desc', 'res', 'conv', 'hora'].forEach(k => { t[k] = a.av[k] ? '1' : '0'; });
+  t.hijoAv = a.av.nino ? '1' : '0';
+  let h = null; try { h = mhIdElegido(); } catch (e) {}
+  t.hijo = h != null ? String(h) : '0';
+  return t;
+}
+let ajTT = null;
+function ajTagsSync() {
+  clearTimeout(ajTT);
+  ajTT = setTimeout(() => {
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const tags = ajTags(), firma = JSON.stringify(tags);
+      if (localStorage.getItem(AJ_TAGS_KEY) === firma) return;
+      (window.OneSignalDeferred = window.OneSignalDeferred || []).push(async function (OS) {
+        try { await OS.User.addTags(tags); localStorage.setItem(AJ_TAGS_KEY, firma); } catch (e) { console.warn('Avisos (etiquetas):', e); }
+      });
+    } catch (e) {}
+  }, 700);
+}
+setTimeout(ajTagsSync, 4000);
+(function () { // al activar los avisos, se mandan sus preferencias
+  const f = window.activarNotificacionesGol; if (typeof f !== 'function') return;
+  window.activarNotificacionesGol = async function () { const r = await f.apply(this, arguments); try { localStorage.removeItem(AJ_TAGS_KEY); } catch (e) {} ajTagsSync(); try { if (document.getElementById('vsHoja')?.classList.contains('on')) ajPintar(); } catch (e) {} return r; };
+})();
+// cambiar de niño en «Mi hijo» actualiza su etiqueta y su color
+try { const mhG0 = mhGuardar; mhGuardar = function (v) { mhG0(v); try { ajTagsSync(); ajColorAplicar(); } catch (e) {} }; } catch (e) {}
+
+// ── ⭐ color de su niño ──
+function ajColorAplicar() {
+  const c = ajLeer().color; let h = null; try { h = mhIdElegido(); } catch (e) {}
+  const on = !!(c && h);
+  document.body.classList.toggle('mhc', on);
+  if (on) {
+    const n = parseInt(c.slice(1), 16);
+    document.body.style.setProperty('--mhc', c);
+    document.body.style.setProperty('--mhcg', `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},.5)`);
+  }
+}
+ajColorAplicar();
+function ajEsMio(id) { try { const h = mhIdElegido(); return h != null && String(h) === String(id); } catch (e) { return false; } }
+
+// ── 📳🔊 gol en directo ──
+let ajAC = null;
+function ajAudio() { if (ajAC) return ajAC; try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ajAC = new AC(); } catch (e) { ajAC = null; } return ajAC; }
+document.addEventListener('pointerdown', () => { try { if (ajLeer().sonido) { const a = ajAudio(); if (a && a.state === 'suspended') a.resume().catch(() => {}); } } catch (e) {} }, { capture: true, passive: true });
+function ajSonarGol() { // rugido corto de grada (ruido filtrado) y dos toques de bocina
+  const ac = ajAudio(); if (!ac || ac.state !== 'running') return;
+  try {
+    const t = ac.currentTime, dur = 2.2;
+    const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * dur), ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 850; bp.Q.value = 0.7;
+    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.55, t + 0.3); g.gain.setValueAtTime(0.55, t + 0.9); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(bp); bp.connect(g); g.connect(ac.destination); src.start(t); src.stop(t + dur);
+    [0, 0.32].forEach(k => {
+      const o = ac.createOscillator(), og = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(466, t + k);
+      og.gain.setValueAtTime(0.0001, t + k); og.gain.exponentialRampToValueAtTime(0.07, t + k + 0.03); og.gain.setValueAtTime(0.07, t + k + 0.22); og.gain.exponentialRampToValueAtTime(0.0001, t + k + 0.28);
+      o.connect(og); og.connect(ac.destination); o.start(t + k); o.stop(t + k + 0.3);
+    });
+  } catch (e) {}
+}
+
+// ── 📌 apartados fijados de Temporada ──
+function ajFijosPintar() {
+  const tmp = document.getElementById('temporada'); if (!tmp) return;
+  let box = document.getElementById('ajFijos');
+  if (!box) {
+    const plab = tmp.querySelector('.tmp-plab'); if (!plab) return;
+    box = document.createElement('div'); box.id = 'ajFijos'; box.className = 'tmp-sec';
+    box.innerHTML = '<div class="tmp-blq"><b>📌 Tus fijados</b><span>Solo en este móvil</span></div>';
+    plab.parentNode.insertBefore(box, plab);
+  }
+  const fij = vsS() ? [] : ajLeer().fijos;
+  const ph = (nom) => [...document.querySelectorAll('[data-ajph]')].find(x => x.dataset.ajph === nom);
+  [...box.querySelectorAll('.ma-tile')].forEach(b => { if (!fij.includes(b.dataset.nom)) { const p = ph(b.dataset.nom); if (p) p.parentNode.insertBefore(b, p); } });
+  fij.forEach(nom => {
+    const b = [...tmp.querySelectorAll('.ma-tile[data-nom]')].find(x => x.dataset.nom === nom); if (!b) return;
+    if (b.parentNode !== box && !ph(nom)) { const p = document.createElement('span'); p.hidden = true; p.dataset.ajph = nom; b.parentNode.insertBefore(p, b); }
+    box.appendChild(b);
+  });
+  box.classList.toggle('on', [...box.querySelectorAll('.ma-tile')].some(b => b.style.display !== 'none'));
+  try { maAdelantos(); } catch (e) {}
+}
+setTimeout(() => { try { ajFijosPintar(); } catch (e) { console.warn('Fijados:', e); } }, 0);
+
+// ── 🏠 pestaña al abrir ──
+function ajDiaDePartido() {
+  try { if (mhEnJuego()) return true; } catch (e) {}
+  try { const p = proximoPartidoActual(); if (p && v260DiasDesde(p.fechaPartido || '') === 0) return true; } catch (e) {}
+  return false;
+}
+(function ajInicio() {
+  if (/[?&](m|n|premios|tv)=/.test(location.search)) return; // se entró desde un aviso o un enlace: se respeta
+  const a = ajLeer(); if (a.ini === 'partido') return;
+  let tocado = false;
+  document.addEventListener('click', (e) => { if (e.target && e.target.closest && e.target.closest('.bottom-tabbar')) tocado = true; }, true);
+  let n = 0;
+  const t = setInterval(() => {
+    n++; if (!v260SplashOut && n < 40) return;
+    clearInterval(t);
+    if (tocado || document.getElementById('vsElegir')) return;
+    setTimeout(() => {
+      try {
+        if (tocado || (document.querySelector('.panel.active') || {}).id !== 'partido') return;
+        if (a.diaP && ajDiaDePartido()) return;
+        let id = a.ini;
+        if (id === 'mihijo' && !mhIdElegido()) return;
+        if (id === 'liga' && vsS()) id = 'temporada';
+        showTab(id);
+      } catch (e) { console.warn('Pestaña al abrir:', e); }
+    }, 350);
+  }, 250);
+})();
+
+// ── la hoja ──
+function ajFila(e, t, s, der, accion, off) { return `<button type="button" class="aj-row" ${off ? 'disabled' : `onclick="${accion}"`}><span class="e">${e}</span><span class="t"><b>${t}</b>${s ? `<small>${s}</small>` : ''}</span>${der || ''}</button>`; }
+function ajSeg(lista, actual, fn) { return `<div class="aj-seg">${lista.map(([v, e, t]) => `<button type="button" class="${v === actual ? 'on' : ''}" onclick="${fn}('${v}')"><i>${e}</i>${t}</button>`).join('')}</div>`; }
+function ajPintar() {
+  const h = document.getElementById('vsHoja'); if (!h) return;
+  const a = ajLeer(), s = vsS();
+  let hid = null; try { hid = mhIdElegido(); } catch (e) {}
+  let hj = null; try { hj = hid != null ? mhJugador(hid) : null; } catch (e) {}
+  const nomH = hj ? escHtml(mhNombre(hj.name)) : '';
+  let x = `<div class="vh-asa"></div><div class="vh-t">⚙️ Mis ajustes</div><div class="vh-s">Solo cambian en este móvil</div>`;
+  // 👀 cómo lo ves
+  x += `<div class="aj-g"><div class="aj-gt">👀 Cómo lo ves</div><div class="aj-box">${ajSeg([['s', '🙂', 'Sencillo'], ['c', '📊', 'Completo']], s ? 's' : 'c', 'ajVisor')}<div class="aj-sub">${s ? 'Resultados, goles, tu niño y la clasificación' : 'Todas las estadísticas y análisis'}</div></div></div>`;
+  // ⭐ mi hijo
+  x += `<div class="aj-g"><div class="aj-gt">⭐ Mi hijo</div><div class="aj-box">${ajFila('👦', hj ? `${nomH}${hj.dorsal != null && hj.dorsal !== '' ? ' · ' + escHtml(String(hj.dorsal)) : ''}` : 'Sin elegir', hj ? 'Cambiar de niño o quitar la pestaña' : 'Elige a tu niño y tendrás su pestaña', '<span style="color:#94a3b8;">›</span>', 'ajMiHijo()')}`;
+  if (hj) x += `<div class="aj-sub" style="padding-top:2px;"><b style="color:#e2e8f0; font-size:12px;">Su color</b> · en su foto, su fila del Ranking y del Mapa de calor</div><div class="aj-cols">${AJ_COLORES.map(c => c ? `<button type="button" class="${a.color === c ? 'on' : ''}" style="background:${c};" onclick="ajColor('${c}')" aria-label="Color ${c}"></button>` : `<button type="button" class="${!a.color ? 'on' : ''}" onclick="ajColor('')" aria-label="Sin color">✕</button>`).join('')}</div>`;
+  x += `</div></div>`;
+  // 🔔 avisos
+  let perm = '';
+  if (!('Notification' in window)) perm = `<div class="aj-sub" style="padding-top:10px;">Este navegador no admite avisos. En iPhone, añade el visor a la pantalla de inicio y ábrelo desde ahí.</div>`;
+  else if (Notification.permission === 'denied') perm = `<div class="aj-sub" style="padding-top:10px; color:#ff8aa3;">🔕 Los avisos están bloqueados para esta web. Actívalos en los ajustes del navegador (ⓘ junto a la dirección → Permisos → Notificaciones).</div>`;
+  else if (Notification.permission !== 'granted') perm = `<button type="button" class="aj-act" onclick="ajActivarAvisos()">🔔 Activar los avisos en este móvil</button>`;
+  x += `<div class="aj-g"><div class="aj-gt">🔔 Avisos</div><div class="aj-box">${perm}${AJ_AV.map(([k, e, t, sub]) => {
+    if (k === 'nino') return ajFila(e, hj ? `Cuando participa ${nomH}` : t, hj ? sub : 'Elige antes a tu niño en Mi hijo', `<span class="aj-ck${a.av[k] && hj ? ' on' : ''}"></span>`, `ajAv('${k}')`, !hj);
+    return ajFila(e, t, sub, `<span class="aj-ck${a.av[k] ? ' on' : ''}"></span>`, `ajAv('${k}')`);
+  }).join('')}</div><div class="aj-pie">Llegan con el visor cerrado. Lo de tu niño le llega solo a este móvil, con su foto.</div></div>`;
+  // 🏠 al abrir
+  const ops = [['partido', '⚽', 'Partido'], ['temporada', '🏆', 'Temporada']];
+  if (!s) ops.push(['liga', '📋', 'Liga']);
+  if (hj) ops.push(['mihijo', '⭐', nomH]);
+  x += `<div class="aj-g"><div class="aj-gt">🏠 Al abrir el visor</div><div class="aj-box">${ajSeg(ops, ops.some(o => o[0] === a.ini) ? a.ini : 'partido', 'ajIni')}${ajFila('🏟️', 'El día de partido, siempre en Partido', 'Para no perderte el directo', `<span class="aj-sw${a.diaP ? ' on' : ''}"></span>`, 'ajTog(\'diaP\')')}</div></div>`;
+  // 📌 fijados
+  if (!s) {
+    const tiles = [...document.querySelectorAll('#temporada .ma-tile[data-nom]')].filter(b => b.style.display !== 'none' || a.fijos.includes(b.dataset.nom));
+    x += `<div class="aj-g"><div class="aj-gt">📌 Mis apartados fijados</div><div class="aj-box"><div class="aj-sub" style="padding-top:10px; padding-bottom:0;">Hasta 3. Salen los primeros en Temporada, en dorado.</div><div class="aj-fj">${tiles.map(b => { const nom = b.dataset.nom, on = a.fijos.includes(nom); return `<button type="button" class="${on ? 'on' : ''}" data-fj="${escHtml(nom)}">${on ? '📌 ' : ''}${escHtml(nom)}</button>`; }).join('')}</div></div></div>`;
+  }
+  // ⚽ goles en directo
+  const vib = !!navigator.vibrate;
+  x += `<div class="aj-g"><div class="aj-gt">⚽ Goles en directo</div><div class="aj-box">${ajFila('📳', 'Vibrar con los goles', vib ? 'Con el visor abierto' : 'Este móvil no deja vibrar a las webs', `<span class="aj-sw${a.vibra && vib ? ' on' : ''}"></span>`, 'ajTog(\'vibra\')', !vib)}${ajFila('🔊', 'Sonido de gol', 'Un rugido corto de grada, con el visor abierto', `<span class="aj-sw${a.sonido ? ' on' : ''}"></span>`, 'ajTog(\'sonido\')')}</div></div>`;
+  // ✨ efectos
+  x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v415</div>`;
+  let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
+  h.innerHTML = `<div class="vh-in aj">${x}</div>`;
+  inn = h.querySelector('.vh-in.aj'); inn.scrollTop = sc;
+  inn.querySelectorAll('[data-fj]').forEach(b => b.onclick = () => ajFijo(b.dataset.fj));
+}
+function ajAbrir() {
+  let h = document.getElementById('vsHoja');
+  if (!h) { h = document.createElement('div'); h.id = 'vsHoja'; h.setAttribute('role', 'dialog'); h.setAttribute('aria-modal', 'true'); h.onclick = (e) => { if (e.target === h) vsCerrarHoja(); }; document.body.appendChild(h); }
+  h.setAttribute('aria-label', 'Mis ajustes');
+  h.innerHTML = '';
+  ajPintar();
+  h.classList.add('on');
+}
+window.ajAbrir = ajAbrir;
+window.vsAbrirHoja = ajAbrir; // la pastilla del sencillo, la franja y el pie abren ahora «Mis ajustes»
+window.ajVisor = (m) => vsElegirModo(m);
+window.ajMiHijo = () => {
+  vsCerrarHoja();
+  let hid = null; try { hid = mhIdElegido(); } catch (e) {}
+  if (hid) { showTab('mihijo'); window.mhCambiar(true); }
+  else { showTab('partido'); window.mhVolverAElegir(); }
+};
+window.ajColor = (c) => { const a = ajLeer(); a.color = c || null; ajGuardar(a); ajColorAplicar(); ajPintar(); };
+window.ajAv = (k) => { const a = ajLeer(); a.av[k] = !a.av[k]; ajGuardar(a); ajTagsSync(); ajPintar(); };
+window.ajIni = (v) => { const a = ajLeer(); a.ini = v; ajGuardar(a); ajPintar(); };
+window.ajTog = (k) => {
+  const a = ajLeer(); a[k] = !a[k]; ajGuardar(a);
+  if (k === 'sonido' && a.sonido) { const ac = ajAudio(); if (ac) { const p = ac.state === 'suspended' ? ac.resume() : Promise.resolve(); p.then(() => ajSonarGol()).catch(() => {}); } } // se oye cómo suena
+  if (k === 'vibra' && a.vibra) { try { navigator.vibrate([180, 80, 180]); } catch (e) {} }
+  ajPintar();
+};
+window.ajFijo = (nom) => {
+  const a = ajLeer(), i = a.fijos.indexOf(nom);
+  if (i >= 0) a.fijos.splice(i, 1); else { if (a.fijos.length >= 3) a.fijos.shift(); a.fijos.push(nom); }
+  ajGuardar(a); ajFijosPintar(); ajPintar();
+};
+window.ajEfectos = (v) => {
+  if ((v === 'ahorro') === ajAhorro()) return;
+  try { if (v === 'ahorro') localStorage.setItem(AJ_AHORRO_KEY, '1'); else localStorage.removeItem(AJ_AHORRO_KEY); } catch (e) {}
+  vsCerrarHoja(); try { window.scrollTo(0, 0); } catch (e) {}
+  location.reload(); // los efectos se ponen (o se quitan) al arrancar
+};
+window.ajActivarAvisos = async () => { try { await window.activarNotificacionesGol(); } catch (e) {} ajPintar(); };
 </script>
 <!-- v119 · REPRODUCTOR DE VÍDEO DE LOS GOLES -->
 <div id="videoGolModal" role="dialog" aria-modal="true" aria-label="Vídeo del gol">

@@ -136,6 +136,46 @@ h2{font:900 19px Montserrat;margin-bottom:4px}
 .bench span .x{font-style:normal;margin-left:7px;color:#ff6b7a;font-weight:900}
 .pbtn small.est{color:#f5a623}
 .pbtn.dudoso{border-color:rgba(245,166,35,.45)}
+/* v308 · 🎙️ MODO VOZ */
+.ctrl .voz{flex:0 0 70px;background:rgba(180,20,56,.12);color:var(--redL);border:1.5px dashed rgba(255,85,119,.6)}
+.ctrl .voz.on{background:var(--red);color:#fff;border:1.5px solid var(--red);animation:vozLat 1.6s ease-in-out infinite}
+@keyframes vozLat{0%,100%{box-shadow:0 0 0 0 rgba(255,85,119,.5)}50%{box-shadow:0 0 0 7px rgba(255,85,119,0)}}
+#vozPanel{display:none;flex-direction:column;gap:10px;margin-top:8px}
+#sDir.vozOn #vozPanel{display:flex}
+#sDir.vozOn #tAcc,#sDir.vozOn #tCam,#sDir.vozOn .dtabs,#sDir.vozOn .undo,#sDir.vozOn .feed{display:none!important}
+.vzcab{display:flex;align-items:center;justify-content:space-between;font:800 11px Montserrat;color:var(--redL);letter-spacing:.5px}
+.vzcab button{height:36px;padding:0 11px;border-radius:9px;border:1px solid var(--line);background:#0f141b;color:var(--mute);font:800 11.5px Montserrat}
+.vzcab button.on{color:var(--g);border-color:rgba(46,213,115,.5)}
+.hablar{width:100%;height:min(250px,36vh);min-height:190px;border-radius:26px;border:0;background:var(--red);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font:900 30px Montserrat;letter-spacing:1px;box-shadow:0 10px 30px rgba(180,20,56,.35);transition:transform .1s;cursor:pointer}
+.hablar:active{transform:scale(.98)}
+.hablar i{font-style:normal;font-size:62px;line-height:1}
+.hablar small{font:700 12.5px Inter;opacity:.85;letter-spacing:0}
+.hablar.esc{background:#7a0e27;animation:vozEsc 1s ease-in-out infinite}
+@keyframes vozEsc{0%,100%{box-shadow:0 0 0 0 rgba(255,85,119,.6)}50%{box-shadow:0 0 0 14px rgba(255,85,119,0)}}
+.ondas{display:flex;gap:5px;align-items:center;height:34px}
+.ondas span{width:7px;border-radius:4px;background:#fff;animation:vozOnda .9s ease-in-out infinite}
+.ondas span:nth-child(2){animation-delay:.15s}.ondas span:nth-child(3){animation-delay:.3s}.ondas span:nth-child(4){animation-delay:.45s}.ondas span:nth-child(5){animation-delay:.6s}
+@keyframes vozOnda{0%,100%{height:8px}50%{height:34px}}
+.oido{font:600 15px Inter;text-align:center;color:#fff;min-height:20px;padding:0 14px;letter-spacing:0}
+.vres{border-radius:16px;padding:14px;border:1.5px solid}
+.vres.ok{background:rgba(46,213,115,.09);border-color:rgba(46,213,115,.45)}
+.vres.duda{background:rgba(245,166,35,.09);border-color:rgba(245,166,35,.5)}
+.vres .q{font-size:11.5px;color:var(--mute);font-style:italic}
+.vres .a{font:900 18px Montserrat;margin-top:4px;line-height:1.25}
+.vres.ok .a{color:#8fe0a8}
+.vres.duda .a{color:#f5c26b;font-size:16px}
+.vres .b{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.vres .b button{flex:1;min-width:40%;min-height:64px;border-radius:14px;border:1px solid var(--line);background:#0f141b;color:var(--txt);font:800 15px Montserrat}
+.vres .b .si{background:rgba(46,213,115,.15);border-color:rgba(46,213,115,.5);color:var(--g)}
+.vres .b .dd{background:rgba(255,85,119,.1);border-color:rgba(255,85,119,.45);color:var(--redL)}
+.vult{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px}
+.chul{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.chul summary{font:800 12px Montserrat;color:#f5a623;list-style:none}
+.chul table{width:100%;border-collapse:collapse;margin-top:6px;font-size:12px}
+.chul td{padding:5px 2px;border-top:1px solid var(--line);vertical-align:top}
+.chul td:first-child{font-weight:700;width:44%}
+.chul td:last-child{color:var(--mute);font-style:italic}
+.vsalir{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--mute);font:800 13px Montserrat}
 </style>
 </head>
 <body>
@@ -196,6 +236,7 @@ h2{font:900 19px Montserrat;margin-bottom:4px}
       <button id="bReloj" class="go">▶ Reanudar</button>
       <button id="bDesc">⏸ Descanso</button>
       <button id="bFin" class="fin">🏁 Final</button>
+      <button id="bVoz" class="voz" style="display:none">🎙️ VOZ</button>
     </div>
     <div class="sync" id="sync">● Conectado</div>
     <div class="dtabs">
@@ -258,6 +299,35 @@ h2{font:900 19px Montserrat;margin-bottom:4px}
     <div class="ttl" style="margin-top:12px">BANQUILLO</div>
     <div class="bench" id="benchD"></div>
     <button class="addconv" id="btnAddConvD">➕ Llega un niño no convocado: al banquillo</button>
+  </div>
+
+  <!-- v308 · 🎙️ MODO VOZ: un toque en HABLAR, se dice la acción y se apunta con las mismas funciones que los botones -->
+  <div id="vozPanel">
+    <div class="vzcab"><span>🎙️ MODO VOZ</span><button id="bVozOir" class="on">🔊 Me lo repite</button></div>
+    <button class="hablar" id="bHablar"></button>
+    <div id="vozRes"></div>
+    <div class="vult"><div class="ttl" style="margin:2px 0 2px">LO ÚLTIMO</div><div id="vozUlt"></div></div>
+    <details class="chul">
+      <summary>💬 Qué se puede decir ›</summary>
+      <table>
+        <tr><td>Gol nuestro</td><td>«gol de Adrián, pase de Diego»</td></tr>
+        <tr><td>Gol del rival</td><td>«gol de ellos» · «gol rival»</td></tr>
+        <tr><td>Tiros</td><td>«tiro a puerta Samuel» · «tiro fuera Diego» · «al palo Hugo»</td></tr>
+        <tr><td>Pases y regates</td><td>«pase clave Diego» · «pase al área Samuel» · «regate Hugo»</td></tr>
+        <tr><td>Defensa</td><td>«robo Alejandro» · «defensa clave Alejandro»</td></tr>
+        <tr><td>Fallos</td><td>«fallo Diego» · «fallo importante Diego»</td></tr>
+        <tr><td>Nuestro portero</td><td>«parada» · «paradón»</td></tr>
+        <tr><td>Tiros del rival</td><td>«tiro fuera de ellos» · «palo de ellos»</td></tr>
+        <tr><td>Córners y faltas</td><td>«córner a favor» · «córner en contra» · «falta a Diego» · «falta en contra»</td></tr>
+        <tr><td>Fuera de juego</td><td>«fuera de juego Adrián» · «fuera de juego de ellos»</td></tr>
+        <tr><td>Cambio</td><td>«entra Hugo por Samuel»</td></tr>
+        <tr><td>Tarjetas</td><td>«amarilla Diego» · «amarilla de ellos» · «roja de ellos»</td></tr>
+        <tr><td>Penaltis</td><td>«penalti Adrián gol» · «penalti de ellos parado»</td></tr>
+        <tr><td>Por dorsal</td><td>«tiro a puerta el 9»</td></tr>
+        <tr><td>Corregir</td><td>«deshacer» · «borra lo último»</td></tr>
+      </table>
+    </details>
+    <button class="vsalir" id="bVozSalir">✕ Salir del modo voz · volver a los botones</button>
   </div>
 
   <div class="undo"><button class="ghost" id="bUndo">↩ Deshacer lo último</button></div>
@@ -908,7 +978,7 @@ let PL = null; // plantilla completa del club
 const ESTADO_TXT = { lesionado: 'Lesionado', sancionado: 'Sancionado', no_disponible: 'No disponible' };
 function convLista() {
   return Object.keys(J).map(Number).sort((a, b) => ((J[a].dorsal || 99) - (J[b].dorsal || 99)))
-    .map(id => { const p = J[id], o = { id, name: p.name || '', dorsal: p.dorsal == null ? '' : p.dorsal }; if (p.sube) o.sube = p.sube; return o; });
+    .map(id => { const p = J[id], o = { id, name: p.name || '', dorsal: p.dorsal == null ? '' : p.dorsal }; if (p.sube) o.sube = p.sube; if (Array.isArray(p.apodos) && p.apodos.length) o.apodos = p.apodos.slice(); return o; }); // v308: apodos para la voz
 }
 function aplicarConv() {
   if (!S || !Array.isArray(S.conv) || !S.conv.length) return;
@@ -981,7 +1051,7 @@ async function abrirAnadir() {
     const choca = dorsal !== '' && Object.keys(J).find(x => String(J[x].dorsal) === String(dorsal));
     guardarOrig();
     const id = Number(p.id);
-    J[id] = { id, name: p.name || '', dorsal }; if (p.sube) J[id].sube = p.sube;
+    J[id] = { id, name: p.name || '', dorsal }; if (p.sube) J[id].sube = p.sube; if (p.apodos) J[id].apodos = Array.isArray(p.apodos) ? p.apodos : Object.values(p.apodos); // v308
     if (S.fase === 'directo') procesarTiempo();
     S.banco.push(id); ordenarBanco();
     if (S.fase === 'directo') { hist = []; guardarHist(); S.lines.push(`[${minAhora()}'] ➕ Llega #${dorsal} ${nombre} (convocado en el campo)`); } // lo anterior ya no se puede deshacer: el banquillo ha cambiado
@@ -1085,7 +1155,12 @@ function accionJugador(k) {
         a => { cerrar(); gol(id, a); }, { excl: [id], skipTxt: 'Sin asistencia', skipCb: () => { cerrar(); gol(id, null); } });
       return;
     }
-    cerrar(); snapshot();
+    cerrar(); apuntarJugador(k, id);
+  }, { banco: tarj ? S.banco.slice() : [], propia: k === 'gol', nadie: k === 'fr' });
+}
+// v308 · lo mismo que el toque, sin la hoja: lo usan los botones y la voz
+function apuntarJugador(k, id) {
+    snapshot();
     if (k === 'am') { tarjeta(id, false); return; }
     if (k === 'ro') { tarjeta(id, true); return; }
     if (k === 'palo') { // v205 · al palo: cuenta como tiro a puerta y se apunta aparte
@@ -1117,7 +1192,6 @@ function accionJugador(k) {
     if (k === 'tp') mom(1); if (k === 'tf' || k === 'pc') mom(.5);
     suceso({ k, j: id }, `${LBL[k]} #${J[id].dorsal} ${nom(id)}`);
     toast(`✔ ${NOM[k]} · ${nom(id)}`);
-  }, { banco: tarj ? S.banco.slice() : [], propia: k === 'gol', nadie: k === 'fr' });
 }
 // v205 · gol en propia puerta del rival: sube nuestro marcador y suma a los del campo, sin goleador
 function golPropia() {
@@ -1151,7 +1225,7 @@ function tarjeta(id, roja) {
   suceso({ k: roja ? 'ro' : 'am', j: id }, linea);
   toast(expulsa ? `🟥 Expulsado ${nom(id)}` : `🟨 Amarilla a ${nom(id)}`);
 }
-function accionRival(k) {
+function accionRival(k, sinPreguntar) {
   snapshot();
   const por = S.slots[0];
   if (k === 'golR') {
@@ -1170,7 +1244,7 @@ function accionRival(k) {
   } else if (k === 'tfR') {
     S.team.tfR++; enCampo().forEach(x => imp(x, -.05)); mom(-.5); suceso({ k }, '💨 Tiro rival sin peligro'); toast('💨 Tiro sin peligro del rival');
   } else if (k === 'taR' || k === 'trR') { // v220 · tarjetas del rival: solo el minuto, sin puntos
-    if (k === 'trR' && !confirm('🟥 ¿Roja al rival?\n\nSi es su segunda amarilla, apúntala también así.')) { hist.pop(); guardarHist(); return; }
+    if (k === 'trR' && !sinPreguntar && !confirm('🟥 ¿Roja al rival?\n\nSi es su segunda amarilla, apúntala también así.')) { hist.pop(); guardarHist(); return; }
     suceso({ k }, k === 'trR' ? '🟥 Roja al rival' : '🟨 Amarilla al rival'); toast(k === 'trR' ? '🟥 Roja al rival' : '🟨 Amarilla al rival');
   } else if (k === 'fjR') { // v236 · fuera de juego del rival: sin jugador ni puntos
     S.team.fjR = (S.team.fjR || 0) + 1; suceso({ k }, '🚩 Fuera de juego del rival'); toast('🚩 Fuera de juego del rival');
@@ -1183,7 +1257,7 @@ function accionRival(k) {
   }
 }
 document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => accionJugador(b.dataset.a));
-document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => accionRival(b.dataset.r));
+document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => accionRival(b.dataset.r, false));
 
 // ── Cambios, puestos y sistema ───────────────────────────────────────
 function sustituir(i) {
@@ -1335,7 +1409,7 @@ function pintarTodo() {
   $('bDesc').style.display = S.parte === 1 ? '' : 'none';
   $('avisoParado').style.display = S.desde ? 'none' : '';
   $('feed').innerHTML = S.lines.length ? S.lines.slice(-10).reverse().map(l => { const m = /^\[(\d+)'\]\s*(.*)$/.exec(l); return `<div class="ev"><span class="m">${m ? m[1] + "'" : ''}</span>${esc(m ? m[2] : l)}</div>`; }).join('') : '<div class="sm mute">Aún nada. Toca un botón.</div>';
-  pintarCampo(); pintarSync();
+  pintarCampo(); pintarSync(); vozPintarUlt(); // v308
 }
 function cambiosConvRow() { // v189
   const c = S.convCambios; if (!c || !((c.mas || []).length + (c.menos || []).length)) return '';
@@ -1425,6 +1499,397 @@ function pintarRelevo(abierta) {
   setInterval(pantallaEncendida, 3000);
   document.addEventListener('visibilitychange', pantallaEncendida);
 })();
+
+// ── v308 · 🎙️ MODO VOZ ───────────────────────────────────────────────
+// 🎙️ VOZ (junto al reloj) enciende y apaga el modo voz. En modo voz, un botón HABLAR muy grande (para guantes):
+// un toque, se habla al móvil y deja de escuchar solo al callarse. Lo que entiende se apunta con LAS MISMAS
+// funciones que los botones (mismo minuto, mismos puntos) y sale en verde con ↩ Deshacer. Si duda entre dos
+// niños, pregunta con botones y no apunta nada hasta que se toque uno. «🔊 Me lo repite» (encendido por defecto)
+// dice en voz alta lo apuntado. Mismo motor de frases que la voz de la app de Javi; los apodos vienen con el partido.
+const VSR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const VKEY = 'hergarDelegado_voz_' + CODE, VOIR = 'hergarDelegado_vozOir';
+let vozOn = false, vozOir = true, vRec = null, vEsc = false, vOyendo = '', vPend = null;
+try { vozOn = localStorage.getItem(VKEY) === '1'; vozOir = localStorage.getItem(VOIR) !== '0'; } catch (e) {}
+
+// ───────── Texto ─────────
+const V_NUM = { cero: 0, uno: 1, un: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, trece: 13, catorce: 14, quince: 15, dieciseis: 16, diecisiete: 17, dieciocho: 18, diecinueve: 19, veinte: 20, veintiuno: 21, veintidos: 22, veintitres: 23, veinticuatro: 24, veinticinco: 25, veintiseis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29, treinta: 30 };
+const V_OIDO = { gold: 'gol', goal: 'gol', gool: 'gol', goool: 'gol', corne: 'corner', korner: 'corner', penal: 'penalti' };
+function vNorm(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/(\d+)\s*º/g, '$1').replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean)
+    .map(w => (V_NUM[w] != null ? String(V_NUM[w]) : (V_OIDO[w] || w))).join(' ');
+}
+const V_STOP = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'al', 'a', 'y', 'o', 'san', 'van', 'von', 'da', 'dos']);
+const V_PAL = new Set(('gol golazo goles marca marcan marcamos pase pases clave area regate regatea jugada jugadon individual defensa defensiva recupera recuperacion robo roba corte corta despeje despeja intercepta intercepcion ' +
+  'tiro tira tiran disparo dispara chut chuta chutan remate remata fuera puerta palo poste larguero parada paradon dificil buena gran falta faltas amarilla roja tarjeta corner esquina saque cambio cambios entra entran sale salen ' +
+  'por asistencia asiste centro fallo falla fallazo perdida pierde importante gordo grave ellos rival rivales suyo suya nuestro nuestra favor contra juego penalti penalty provoca provocado borra borrar deshaz deshacer anula anular elimina ' +
+  'propia autogol peligro sin desviado alto flojo para parado dentro hacen hace hecho sobre recibe recibida nosotros otro otra ese esa ahi bien mal vale accion sube quita mordido ultimo').split(' '));
+const V_DIM = { alejandro: ['alex', 'ale'], alexis: ['alex'], sebastian: ['sebas'], ignacio: ['nacho'], jose: ['pepe'], daniel: ['dani'], javier: ['javi'], francisco: ['fran', 'paco'],
+  rafael: ['rafa'], eduardo: ['edu'], guillermo: ['guille'], nicolas: ['nico'], gonzalo: ['gonza'], santiago: ['santi'], miguel: ['migue'], manuel: ['manu'], antonio: ['toni', 'tony'],
+  adrian: ['adri'], samuel: ['samu'], gabriel: ['gabi'], jesus: ['chus'], enrique: ['quique'], roberto: ['rober'], alberto: ['alber'], fernando: ['fer', 'nando'],
+  joaquin: ['joaco'], ismael: ['isma'], cristian: ['cris'], rodrigo: ['rodri'], leonardo: ['leo'], leon: ['leo'], alvaro: ['alva'] };
+const vTokNom = n => vNorm(n).split(' ').filter(t => t.length >= 3 && !V_STOP.has(t) && !/^\d+$/.test(t));
+function vLev(a, b) {
+  if (a === b) return 0;
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, i) => i);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+const vTol = t => t.length >= 7 ? 2 : t.length >= 4 ? 1 : 0;
+
+// ───────── Los niños de hoy (campo + banquillo) ─────────
+let VJ = [], VCAMPO = new Set();
+function vCargar() {
+  let ids = [...S.slots.filter(Boolean), ...S.banco].filter((id, i, a) => a.indexOf(id) === i && J[id]);
+  if (!ids.length) ids = Object.keys(J).map(Number);
+  VJ = ids.map(id => J[id]).filter(p => p && p.name && p.dorsal != null && p.dorsal !== '').map(p => {
+    const toks = vTokNom(p.name), dim = new Set();
+    toks.forEach(k => (V_DIM[k] || []).forEach(a => dim.add(a)));
+    const ap = Array.isArray(p.apodos) ? p.apodos : (p.apodos ? Object.values(p.apodos) : []);
+    return { id: Number(p.id), name: String(p.name).trim(), dorsal: Number(p.dorsal), toks, dimin: [...dim], apodos: [...new Set(ap.map(vNorm).filter(Boolean).flatMap(a => { const w = a.split(' '); return w.length > 1 && V_STOP.has(w[0]) ? [a, w.slice(1).join(' ')] : [a]; }))] }; // «el flaco» también vale como «flaco» («gol del flaco»)
+  }).sort((a, b) => a.dorsal - b.dorsal);
+  const cuenta = {};
+  VJ.forEach(j => { const f = j.name.split(/\s+/)[0]; cuenta[f] = (cuenta[f] || 0) + 1; });
+  VJ.forEach(j => { const pt = j.name.split(/\s+/); j.corto = cuenta[pt[0]] > 1 && pt[1] ? pt[0] + ' ' + pt[1] : pt[0]; });
+  VCAMPO = new Set(S.slots.filter(Boolean).map(Number));
+}
+// Busca niños en la frase → [{ j, pos }] o { error, duda, tok }
+function vBuscar(tokens) {
+  const out = [];
+  const meter = (j, i) => { if (!out.length || out[out.length - 1].j !== j || i - out[out.length - 1].pos > 2) out.push({ j, pos: i }); };
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    if (/^\d{1,2}$/.test(t)) {
+      const d = Number(t), j = VJ.find(x => x.dorsal === d);
+      if (!j) return { error: 'Hoy no hay nadie con el ' + d };
+      meter(j, i); continue;
+    }
+    const dos = tokens[i + 1] ? t + ' ' + tokens[i + 1] : null;
+    let cand = [], usados = 0;
+    if (dos) { const c2 = VJ.filter(j => j.apodos.includes(dos)); if (c2.length) { cand = c2.map(j => ({ j, d: -1 })); usados = 1; } } // «el flaco»
+    if (!cand.length && (t.length < 2 || V_PAL.has(t) || V_STOP.has(t))) { const c1 = VJ.filter(j => j.apodos.includes(t)); if (!c1.length || V_STOP.has(t)) continue; cand = c1.map(j => ({ j, d: -1 })); }
+    if (!cand.length) VJ.forEach(j => {
+      let mejor = 99;
+      if (j.apodos.includes(t)) mejor = -1;
+      else if (j.dimin.includes(t)) mejor = 0.5;
+      j.toks.forEach(k => {
+        const d = vLev(t, k); if (d <= vTol(k) && d < mejor) mejor = d;
+        if (mejor > 1 && t.length >= 4 && k.length > t.length && k.startsWith(t)) mejor = 1; // «Sebas» → Sebastián
+      });
+      j.apodos.forEach(a => { if (a.length >= 4 && vLev(t, a) <= 1 && mejor > 1) mejor = 1; });
+      if (mejor < 99) cand.push({ j, d: mejor });
+    });
+    if (!cand.length) continue;
+    const min = Math.min(...cand.map(c => c.d));
+    cand = cand.filter(c => c.d === min).map(c => c.j);
+    if (cand.length > 1 && tokens[i + 1]) {
+      const sig = tokens[i + 1];
+      const conAp = cand.filter(j => j.toks.some(k => k !== t && vLev(sig, k) <= vTol(k)));
+      if (conAp.length >= 1) { cand = conAp; usados = 1; }
+    }
+    if (cand.length > 1) { const enC = cand.filter(j => VCAMPO.has(j.id)); if (enC.length === 1) cand = enC; }
+    if (cand.length > 1) return { error: 'Hay varios «' + t + '»', duda: cand.slice(0, 4), tok: t };
+    meter(cand[0], i);
+    i += usados;
+  }
+  return out;
+}
+
+// ───────── Frases → acciones ─────────
+const VACC = {
+  GOL: ['⚽', 'Gol'], ASISTENCIA: ['👟', 'Asistencia'], TIRO_PUERTA: ['🎯', 'Tiro a puerta'], TIRO_FUERA: ['💨', 'Tiro sin peligro'], PALO: ['🪵', 'Al palo'],
+  PASE_CLAVE: ['🔑', 'Pase clave'], PASE_AREA: ['📯', 'Pase al área'], REGATE: ['🌀', 'Regate'], DEFENSA: ['🛡️', 'Acción defensiva'], DEFENSA_CLAVE: ['🛡️⭐', 'Defensa clave'],
+  FALLO: ['❌', 'Fallo'], FALLO_IMP: ['💥', 'Fallo importante'], PARADA: ['🧤', 'Parada'], PARADA_DIFICIL: ['🧤⭐', 'Paradón'], FUERA_JUEGO: ['🚩', 'Fuera de juego'],
+  AMARILLA: ['🟨', 'Amarilla'], ROJA: ['🟥', 'Roja'], FALTA_FAVOR: ['🟡', 'Falta a favor'], FALTA_CONTRA: ['🟠', 'Falta en contra'],
+  CORNER_FAVOR: ['⛳', 'Córner a favor'], CORNER_CONTRA: ['⛳', 'Córner en contra'], GOL_RIVAL: ['🥅', 'Gol del rival'], TIRO_RIVAL_PUERTA: ['🧤', 'Parada'],
+  TIRO_RIVAL_FUERA: ['💨', 'Tiro del rival sin peligro'], PALO_RIVAL: ['🪵', 'Al palo del rival'], FJ_RIVAL: ['🚩', 'Fuera de juego del rival'], GOL_PROPIA_RIVAL: ['⚽', 'Gol en propia del rival'], TARJ_RIVAL_A: ['🟨', 'Amarilla al rival'], TARJ_RIVAL_R: ['🟥', 'Roja al rival'],
+  PEN_FAVOR: ['🎯', 'Penalti'], PEN_RIVAL: ['🎯', 'Penalti del rival'], CAMBIO: ['🔄', 'Cambio'], DESHACER: ['↩', 'Borrar lo último']
+};
+const V_RES = { GOL: 'gol', PARADO: 'parado', FUERA: 'fuera o al palo' };
+const vOk = o => Object.assign({ ok: true }, o);
+const vMal = (msg, seguir) => ({ ok: false, msg, seguir: !!seguir });
+const vDeR = r => Object.assign(vMal(r.error), { duda: r.duda, tok: r.tok });
+const vRival = t => / (ellos|rival|rivales|suyo|suya|contrario|contrarios) /.test(t);
+const vRivalAcc = t => vRival(t) || / en contra /.test(t);
+const vFuera = t => / (fuera|sin peligro|desviado|alto|flojo|mordido) /.test(t);
+function vConJug(t, act, obligatorio) {
+  const r = vBuscar(t.trim().split(' '));
+  if (r.error) return vDeR(r);
+  if (!r.length) return obligatorio ? vMal(VACC[act][1] + ', ¿de quién?', true) : vOk({ act });
+  return vOk({ act, j: r[0].j });
+}
+function vGol(t) {
+  const tok = t.trim().split(' ');
+  const r = vBuscar(tok);
+  if (r.error) return vDeR(r);
+  const iGol = tok.findIndex(w => /^(gol|golazo|marca|marcamos)$/.test(w));
+  const iAsi = tok.findIndex(w => /^(asistencia|asiste|pase|centro)$/.test(w));
+  let g = null, a = null;
+  if (iGol >= 0) g = r.find(x => x.pos > iGol && !(iAsi > iGol && x.pos > iAsi)) || null;
+  if (!g) g = r.find(x => iAsi < 0 || x.pos < iAsi) || null;
+  if (iAsi >= 0) a = r.find(x => x.pos > iAsi && (!g || x.j !== g.j)) || null;
+  if (!g) return vMal('Gol, ¿de quién?', true);
+  return vOk({ act: 'GOL', j: g.j, asist: a && a.j !== g.j ? a.j : null });
+}
+function vCambio(t) {
+  const tok = t.trim().split(' ');
+  const r = vBuscar(tok);
+  if (r.error) return vDeR(r);
+  const entran = [], salen = [];
+  r.forEach(x => {
+    let rol = null;
+    for (let k = x.pos - 1; k >= 0; k--) {
+      if (/^(entra|entran|sube)$/.test(tok[k])) { rol = 'entra'; break; }
+      if (/^(sale|salen|por|quita)$/.test(tok[k])) { rol = 'sale'; break; }
+    }
+    if (!rol) rol = VCAMPO.has(x.j.id) ? 'sale' : 'entra';
+    (rol === 'entra' ? entran : salen).push(x.j);
+  });
+  if (!entran.length || !salen.length || entran.length !== salen.length) return vMal('Cambio, ¿quién entra y quién sale?', true);
+  const pares = entran.map((e, i) => {
+    let en = e, sa = salen[i];
+    if (VCAMPO.has(en.id) && !VCAMPO.has(sa.id)) { const x = en; en = sa; sa = x; } // dicho al revés
+    return { entra: en, sale: sa };
+  });
+  return vOk({ act: 'CAMBIO', pares });
+}
+function vPenalti(t) {
+  const rival = vRival(t) || / (en contra|para ellos) /.test(t);
+  let res = null;
+  if (/ (gol|dentro|marca|marcado|adentro) /.test(t)) res = 'GOL';
+  else if (/ (parado|para|parada|paradon|detiene) /.test(t)) res = 'PARADO';
+  else if (/ (fuera|falla|fallado|palo|poste|larguero) /.test(t)) res = 'FUERA';
+  if (!res) return vMal('Penalti, ¿cómo acabó?', true);
+  if (rival) return vOk({ act: 'PEN_RIVAL', res });
+  const tok = t.trim().split(' ');
+  const r = vBuscar(tok);
+  if (r.error) return vDeR(r);
+  const iProv = tok.findIndex(w => /^(provoca|provocado|provoco)$/.test(w));
+  const lanza = r.find(x => iProv < 0 || x.pos < iProv);
+  if (!lanza) return vMal('Penalti, ¿quién lo tira?', true);
+  return vOk({ act: 'PEN_FAVOR', j: lanza.j, res });
+}
+function vFalta(t) {
+  if (vRival(t) || / (a favor|favor|le hacen|le han hecho|nos hacen|sobre|recibe|recibida|para nosotros) /.test(t) || / falta (al|a) /.test(t)) return vConJug(t, 'FALTA_FAVOR', false);
+  if (/ (en contra|contra|comete|nuestra) /.test(t)) return vOk({ act: 'FALTA_CONTRA' });
+  const r = vBuscar(t.trim().split(' '));
+  if (r.error) return vDeR(r);
+  if (r.length) return vOk({ act: 'FALTA_CONTRA' });
+  return vMal('Falta, ¿a favor o en contra?', true);
+}
+function vParse(raw) {
+  const t = ' ' + vNorm(raw) + ' ';
+  const has = re => re.test(t);
+  if (!t.trim()) return vMal('No he oído nada');
+  if (has(/ (borra|borrar|deshaz|deshacer|anula|anular|elimina) /)) return vOk({ act: 'DESHACER' });
+  if (has(/ (cambio|cambios|entra|entran|sale|salen) /)) return vCambio(t);
+  if (has(/ fuera (de )?juego /)) return vRival(t) ? vOk({ act: 'FJ_RIVAL' }) : vConJug(t, 'FUERA_JUEGO', true);
+  if (has(/ (autogol|en propia|propia puerta|propia meta) /)) return vOk({ act: 'GOL_PROPIA_RIVAL' });
+  if (has(/ (penalti|penalty) /)) return vPenalti(t);
+  if ((has(/ (gol|golazo) /) && vRivalAcc(t)) || has(/ (nos marcan|nos meten|nos han metido|marcan ellos|gol en contra) /)) return vOk({ act: 'GOL_RIVAL' });
+  if (has(/ (palo|poste|larguero) /) && vRivalAcc(t)) return vOk({ act: 'PALO_RIVAL' });
+  if (has(/ (tiro|tira|tiran|disparo|dispara|chut|chuta|chutan|remate|remata|rematan) /) && vRivalAcc(t)) return vOk({ act: vFuera(t) ? 'TIRO_RIVAL_FUERA' : 'TIRO_RIVAL_PUERTA' });
+  if (has(/ (corner|esquina) /)) {
+    if (vRival(t) || has(/ (en contra|contra|para ellos) /)) return vOk({ act: 'CORNER_CONTRA' });
+    if (has(/ (nuestro|a favor|favor|para nosotros) /)) return vOk({ act: 'CORNER_FAVOR' });
+    return vMal('Córner, ¿a favor o en contra?', true);
+  }
+  if (has(/ falta /)) return vFalta(t);
+  if (has(/ (amarilla|roja|tarjeta|tarjetas|expulsion|expulsado|expulsan) /) && vRivalAcc(t)) return vOk({ act: has(/ (roja|expulsion|expulsado|expulsan|segunda amarilla|doble amarilla) /) ? 'TARJ_RIVAL_R' : 'TARJ_RIVAL_A' });
+  if (has(/ amarilla /)) return vConJug(t, 'AMARILLA', true);
+  if (has(/ roja /)) return vConJug(t, 'ROJA', true);
+  if (has(/ (paradon|parada dificil|parada buena|gran parada|parada clave) /)) return vOk({ act: 'PARADA_DIFICIL' });
+  if (has(/ parada /)) return vOk({ act: 'PARADA' });
+  if (has(/ pase clave /)) return vConJug(t, 'PASE_CLAVE', true);
+  if (has(/ (pase al area|centro al area|centro) /) && !has(/ (gol|golazo|marca) /)) return vConJug(t, 'PASE_AREA', true);
+  if (has(/ (defensa|defensiva|recupera|recuperacion|robo|roba|corte|corta|intercepta|intercepcion|despeje|despeja) /)) return vConJug(t, has(/ clave /) ? 'DEFENSA_CLAVE' : 'DEFENSA', true);
+  if (has(/ (regate|regatea|jugada individual|jugadon) /)) return vConJug(t, 'REGATE', true);
+  if (has(/ (fallo|falla|fallazo|perdida|pierde) /)) return vConJug(t, has(/ (importante|gordo|grave|fallazo) /) ? 'FALLO_IMP' : 'FALLO', true);
+  if (has(/ (palo|poste|larguero) /)) return vConJug(t, 'PALO', true);
+  const tg = t.replace(/ pase de gol /g, ' asistencia ');
+  if (/ (gol|golazo|marca|marcamos) /.test(tg)) return vGol(tg);
+  if (/ (asistencia|asiste) /.test(tg)) return vMal('Di el gol y el pase juntos: «gol de Adrián, pase de Diego»');
+  if (has(/ (tiro|tira|disparo|dispara|chut|chuta|remate|remata|a puerta) /)) return vConJug(t, vFuera(t) ? 'TIRO_FUERA' : 'TIRO_PUERTA', true);
+  return vMal('No te he entendido');
+}
+const vQuien = j => j ? '#' + j.dorsal + ' ' + j.corto : '';
+function vTextoLog(r) {
+  const [ic, n] = VACC[r.act];
+  if (r.act === 'CAMBIO') return ic + ' ' + r.pares.map(p => 'Entra ' + vQuien(p.entra) + ' · sale ' + vQuien(p.sale)).join(' | ');
+  if (r.act === 'TIRO_RIVAL_PUERTA') return '🧤 Parada (tiro del rival a puerta)';
+  let s = ic + ' ' + n + (r.j ? ' · ' + vQuien(r.j) : '');
+  if (r.asist) s += ' · pase de ' + vQuien(r.asist);
+  if (r.res) s += ' · ' + V_RES[r.res];
+  return s;
+}
+function vTextoVoz(r) {
+  const marc = () => `${S.gl} a ${S.gr}`;
+  if (r.act === 'CAMBIO') return r.pares.map(p => 'Entra ' + p.entra.corto + ' por ' + p.sale.corto).join('. ');
+  if (r.act === 'GOL') return 'Gol de ' + r.j.corto + (r.asist ? ', pase de ' + r.asist.corto : '') + '. ' + marc();
+  if (r.act === 'GOL_RIVAL') return 'Gol del rival. ' + marc();
+  if (r.act === 'GOL_PROPIA_RIVAL') return 'Gol en propia del rival. ' + marc();
+  if (r.act === 'PEN_FAVOR') return 'Penalti de ' + r.j.corto + ', ' + V_RES[r.res] + (r.res === 'GOL' ? '. ' + marc() : '');
+  if (r.act === 'PEN_RIVAL') return 'Penalti del rival, ' + V_RES[r.res] + (r.res === 'GOL' ? '. ' + marc() : '');
+  if (r.act === 'DESHACER') return 'Borrado';
+  return VACC[r.act][1] + (r.j ? ', ' + r.j.corto : '');
+}
+
+// ───────── Apuntar (las mismas funciones que los botones) ─────────
+const V_K = { TIRO_PUERTA: 'tp', TIRO_FUERA: 'tf', PALO: 'palo', PASE_CLAVE: 'pc', PASE_AREA: 'pa', REGATE: 'reg', DEFENSA: 'def', DEFENSA_CLAVE: 'defC', FALLO: 'fa', FALLO_IMP: 'faI', FUERA_JUEGO: 'fj', FALTA_FAVOR: 'fr', AMARILLA: 'am', ROJA: 'ro' };
+const V_R = { PARADA: 'par', PARADA_DIFICIL: 'parD', TIRO_RIVAL_PUERTA: 'par', GOL_RIVAL: 'golR', TIRO_RIVAL_FUERA: 'tfR', PALO_RIVAL: 'palR', FJ_RIVAL: 'fjR', TARJ_RIVAL_A: 'taR', TARJ_RIVAL_R: 'trR', FALTA_CONTRA: 'fc', CORNER_FAVOR: 'cf', CORNER_CONTRA: 'cc' };
+const V_PEN = { GOL: 'G', PARADO: 'P', FUERA: 'F' };
+// Devuelve null si se ha apuntado, o el motivo si no se puede
+function vAplicar(r) {
+  const enC = j => j && S.slots.includes(j.id);
+  if (r.act === 'DESHACER') {
+    if (!hist.length) return 'No hay nada que borrar';
+    Object.assign(S, JSON.parse(hist.pop())); cambio(); guardarHist(); return null;
+  }
+  if (V_K[r.act]) {
+    const k = V_K[r.act];
+    if (!r.j) { if (k === 'fr') { apuntarJugador('fr', 'nadie'); return null; } return VACC[r.act][1] + ', ¿de quién?'; }
+    if (k === 'am' || k === 'ro') { if (!enC(r.j) && !S.banco.includes(r.j.id)) return r.j.corto + ' no está ni en el campo ni en el banquillo'; }
+    else if (!enC(r.j)) return r.j.corto + ' no está en el campo';
+    apuntarJugador(k, r.j.id); return null;
+  }
+  if (V_R[r.act]) { accionRival(V_R[r.act], true); return null; }
+  if (r.act === 'GOL') {
+    if (!enC(r.j)) return r.j.corto + ' no está en el campo';
+    gol(r.j.id, r.asist && enC(r.asist) ? r.asist.id : null); return null;
+  }
+  if (r.act === 'GOL_PROPIA_RIVAL') { golPropia(); return null; }
+  if (r.act === 'PEN_FAVOR') { if (!enC(r.j)) return r.j.corto + ' no está en el campo'; penaltiFavor(r.j.id, V_PEN[r.res]); return null; }
+  if (r.act === 'PEN_RIVAL') { penaltiRival(V_PEN[r.res]); return null; }
+  if (r.act === 'CAMBIO') {
+    for (const p of r.pares) {
+      if (!enC(p.sale)) return p.sale.corto + ' no está en el campo';
+      if (!S.banco.includes(p.entra.id)) return p.entra.corto + ' no está en el banquillo';
+    }
+    r.pares.forEach(p => {
+      const i = S.slots.indexOf(p.sale.id), s = p.sale.id, e = p.entra.id;
+      snapshot();
+      S.slots[i] = e; S.banco = S.banco.filter(x => x !== e); S.fuera.push(s);
+      if (i === 0) S.porteros[e] = true;
+      suceso({ k: 'sub', s, e }, `🔄 Sale #${J[s].dorsal} ${nom(s)} ➡️ Entra #${J[e].dorsal} ${nom(e)}`);
+    });
+    return null;
+  }
+  return 'No te he entendido';
+}
+
+// ───────── Hablar y escuchar ─────────
+let vVozEs = null;
+function vElegirVoz() { if (!window.speechSynthesis) return; const vs = speechSynthesis.getVoices(); vVozEs = vs.find(v => /^es[-_]ES/i.test(v.lang)) || vs.find(v => /^es/i.test(v.lang)) || null; }
+if (window.speechSynthesis) { vElegirVoz(); speechSynthesis.onvoiceschanged = vElegirVoz; }
+function vDecir(txt) {
+  if (!vozOir || !txt || !window.speechSynthesis) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'es-ES'; if (vVozEs) u.voice = vVozEs; u.rate = 1.15; speechSynthesis.speak(u); } catch (e) {}
+}
+function vPintarBoton() {
+  const b = $('bHablar'); if (!b) return;
+  if (vEsc) { b.className = 'hablar esc'; b.innerHTML = `<div class="ondas"><span></span><span></span><span></span><span></span><span></span></div>ESCUCHANDO…<div class="oido">${vOyendo ? '«' + esc(vOyendo) + '»' : ''}</div><small>Toca otra vez para cancelar</small>`; }
+  else { b.className = 'hablar'; b.innerHTML = `<i>🎙️</i>HABLAR<small>${vPend ? esc(vPend.msg) + ' Dilo ahora' : 'Toca una vez y di la acción'}</small>`; }
+}
+function vEscuchar() {
+  if (!VSR || soloLectura || relevo || !S || S.fase !== 'directo') return;
+  if (vEsc) { try { vRec && vRec.abort(); } catch (e) {} vEsc = false; vOyendo = ''; vPintarBoton(); return; }
+  try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {}
+  $('vozRes').innerHTML = '';
+  let finales = null, error = null;
+  vRec = new VSR();
+  vRec.lang = 'es-ES'; vRec.interimResults = true; vRec.maxAlternatives = 5; vRec.continuous = false;
+  vRec.onstart = () => { vEsc = true; vOyendo = ''; vPintarBoton(); };
+  vRec.onresult = e => { const r = e.results[e.results.length - 1]; const alts = Array.from(r).map(a => a.transcript); vOyendo = alts[0]; vPintarBoton(); if (r.isFinal) finales = alts; };
+  vRec.onerror = e => { error = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'El navegador no deja usar el micro. Dale permiso al micrófono y vuelve a probar.' : e.error === 'no-speech' ? 'No he oído nada' : e.error === 'network' ? 'Sin cobertura: la voz necesita internet' : e.error === 'aborted' ? null : 'No he podido escuchar (' + e.error + ')'; };
+  vRec.onend = () => {
+    const habia = vEsc; vEsc = false; const oido = vOyendo; vOyendo = ''; vPintarBoton();
+    if (!habia) return;
+    if (!finales && oido) finales = [oido];
+    if (!finales) { if (error) vMostrarMal(error, ''); return; }
+    vResolver(finales);
+  };
+  try { vRec.start(); } catch (e) { vEsc = false; vPintarBoton(); }
+}
+function vResolver(alts) {
+  if (!S || S.fase !== 'directo' || soloLectura) return;
+  vCargar();
+  const oido = alts[0] || '';
+  const prev = vPend && Date.now() - vPend.ts < 25000 ? vPend.txt : null;
+  vPend = null;
+  const intentos = alts.map(a => ({ txt: a, oido: a })); // primero lo dicho solo; si no vale, unido a lo que faltaba («tiro a puerta» … «Hugo»)
+  if (prev) alts.forEach(a => intentos.push({ txt: prev + ' ' + a, oido: a }));
+  let res = null, usado = intentos[0];
+  for (const it of intentos) { const r = vParse(it.txt); if (r.ok) { res = r; usado = it; break; } }
+  if (!res) { usado = intentos[0]; res = vParse(usado.txt); }
+  if (res.ok) { vHacer(res, oido); return; }
+  if (res.duda && res.duda.length > 1) { vMostrarDuda(res, usado.txt, oido); return; }
+  if (res.seguir) { vPend = { txt: vNorm(usado.txt), msg: res.msg, ts: Date.now() }; vPintarBoton(); }
+  vMostrarMal(res.msg, oido);
+  vDecir(res.msg);
+}
+function vHacer(res, oido) {
+  const h0 = hist.length, texto = vTextoLog(res);
+  const motivo = vAplicar(res);
+  if (motivo) { vMostrarMal(motivo, oido); vDecir(motivo); return; }
+  const deshacible = res.act !== 'DESHACER' && hist.length > h0;
+  $('vozRes').innerHTML = `<div class="vres ok"><div class="q">Ha oído: «${esc(oido)}»</div><div class="a">✔ ${esc(res.act === 'DESHACER' ? '↩ Borrado lo último' : texto)}</div>${deshacible ? '<div class="b"><button class="dd" id="vDes">↩ Deshacer</button></div>' : ''}</div>`;
+  if (deshacible) $('vDes').onclick = () => {
+    if (hist.length <= h0) { toast('Ya no se puede deshacer desde aquí'); return; }
+    const snap = hist[h0]; hist.length = h0;
+    Object.assign(S, JSON.parse(snap)); cambio(); guardarHist();
+    $('vozRes').innerHTML = '<div class="vres duda"><div class="a">↩ Deshecho. No se ha apuntado nada.</div></div>';
+    vDecir('Deshecho');
+  };
+  vDecir(vTextoVoz(res));
+}
+function vMostrarMal(msg, oido) {
+  $('vozRes').innerHTML = `<div class="vres duda">${oido ? `<div class="q">Ha oído: «${esc(oido)}»</div>` : ''}<div class="a">❓ ${esc(msg)}</div></div>`;
+}
+function vMostrarDuda(res, txt, oido) {
+  $('vozRes').innerHTML = `<div class="vres duda"><div class="q">Ha oído: «${esc(oido)}»</div><div class="a">${esc(res.msg)} · ¿cuál?</div><div class="b">${res.duda.map(j => `<button class="si" data-d="${j.dorsal}">#${j.dorsal} ${esc(j.corto)}</button>`).join('')}</div><div class="b" style="margin-top:8px"><button id="vNada" style="min-height:48px;font-size:13px">✕ Ninguno, lo repito</button></div></div>`;
+  vDecir(res.msg + '. ¿Cuál?');
+  $('vozRes').querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
+    vCargar();
+    const tok = vNorm(txt).split(' '), i = tok.indexOf(res.tok);
+    if (i >= 0) tok[i] = b.dataset.d;
+    const r = vParse(tok.join(' '));
+    if (r.ok) vHacer(r, oido); else { vMostrarMal(r.msg, oido); vDecir(r.msg); }
+  });
+  $('vNada').onclick = () => { $('vozRes').innerHTML = ''; };
+}
+
+// ───────── Encender / apagar y pintar ─────────
+function vozPintar() {
+  const b = $('bVoz'); if (!b) return;
+  b.style.display = VSR ? '' : 'none';
+  const on = !!VSR && vozOn;
+  b.classList.toggle('on', on);
+  $('sDir').classList.toggle('vozOn', on);
+  $('bVozOir').classList.toggle('on', vozOir);
+  $('bVozOir').textContent = vozOir ? '🔊 Me lo repite' : '🔇 En silencio';
+  if (on) vozPintarUlt();
+}
+function vozPintarUlt() {
+  if (!S || !$('vozUlt') || !vozOn) return;
+  $('vozUlt').innerHTML = S.lines.length ? S.lines.slice(-4).reverse().map(l => { const m = /^\[(\d+)'\]\s*(.*)$/.exec(l); return `<div class="ev"><span class="m">${m ? m[1] + "'" : ''}</span>${esc(m ? m[2] : l)}</div>`; }).join('') : '<div class="sm mute">Aún nada.</div>';
+}
+function vozActivar(on) {
+  vozOn = on; vPend = null;
+  try { localStorage.setItem(VKEY, on ? '1' : '0'); } catch (e) {}
+  if (!on) { try { vRec && vRec.abort(); } catch (e) {} vEsc = false; try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} }
+  $('vozRes').innerHTML = ''; vPintarBoton(); vozPintar(); window.scrollTo(0, 0);
+  if (on) {
+    // pide ya el permiso del micro, para que no salga en mitad de una jugada
+    try { if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) navigator.mediaDevices.getUserMedia({ audio: true }).then(s => s.getTracks().forEach(t => t.stop())).catch(() => {}); } catch (e) {}
+    vDecir('Modo voz. Toca hablar y di la acción.');
+  }
+}
+$('bVoz').onclick = () => vozActivar(!vozOn);
+$('bVozSalir').onclick = () => vozActivar(false);
+$('bHablar').onclick = vEscuchar;
+$('bVozOir').onclick = () => { vozOir = !vozOir; try { localStorage.setItem(VOIR, vozOir ? '1' : '0'); } catch (e) {} if (!vozOir) { try { speechSynthesis.cancel(); } catch (e) {} } vozPintar(); };
+vPintarBoton(); vozPintar();
 
 // Si otro móvil ha seguido el partido, se actualiza (solo si es más nuevo)
 cargar().then(() => {

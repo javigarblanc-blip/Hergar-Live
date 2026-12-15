@@ -80,6 +80,7 @@ h2{font:900 19px Montserrat;margin-bottom:4px}
 .ctrl .fin{background:var(--red);border-color:var(--red)}
 .sync{font-size:10.5px;text-align:center;margin-top:5px;color:var(--g)}
 .sync.pend{color:#f5c26b}.sync.bad{color:#ff6b7a}
+.sync.fuerte{font-size:13px;font-weight:800;color:#1a1206;background:#f5a623;border-radius:10px;padding:7px 10px}
 .dtabs{display:flex;gap:6px;margin-top:6px}
 .dtabs button{flex:1;min-height:42px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--mute);font:800 13px Montserrat}
 .dtabs button.on{background:#1f2937;border-color:#f5a623;color:#f5a623}
@@ -432,14 +433,33 @@ let pendientes = 0, ultimoError = null, pubTimer = null;
 function pintarSync() {
   const el = $('sync'), f = $('fSync');
   let txt, cls;
+  const sinNube = sinConexion();
   if (ultimoError) { txt = '⚠️ No se pudo enviar: ' + ultimoError; cls = 'bad'; }
-  else if (!navigator.onLine || pendientes > 0) { txt = navigator.onLine ? '⏳ Enviando…' : '📵 Sin cobertura · se guarda en el móvil y se enviará al volver'; cls = 'pend'; }
+  else if (sinNube) {
+    const min = desconectadoDesde ? Math.floor((Date.now() - desconectadoDesde) / 60000) : 0;
+    txt = '📵 Sin conexión con la nube' + (min >= 1 ? ' desde hace ' + min + ' min' : '') + ' · lo apuntado se guarda en el móvil y se enviará solo al volver';
+    cls = (desconectadoDesde && Date.now() - desconectadoDesde > 30000) ? 'pend fuerte' : 'pend';
+  }
+  else if (pendientes > 0) { txt = '⏳ Enviando…'; cls = 'pend'; }
   else if (S && S.fase === 'directo' && !(S.prueba || PRUEBA) && visorCode && visorCode !== CODE) { txt = '⚠️ El visor estaba en otro partido · volviendo a ponerlo en este…'; cls = 'pend'; } // v272
   else { txt = S && S.fase === 'directo' && !(S.prueba || PRUEBA) ? '● En directo en el visor · guardado en la nube' : '● Guardado en la nube'; cls = ''; }
   if (el) { el.textContent = txt; el.className = 'sync ' + cls; }
-  if (f) { const ok = soloLectura || (!ultimoError && navigator.onLine && pendientes === 0); f.className = 'ok ' + (ok ? 'si' : 'no'); f.textContent = soloLectura ? '✔ Javi ya ha cargado este partido en su app. ¡Gracias!' : ok ? '✔ Enviado. Javi lo revisará y lo guardará en la temporada.' : txt; }
+  if (f) { const ok = soloLectura || (!ultimoError && !sinNube && pendientes === 0); f.className = 'ok ' + (ok ? 'si' : 'no'); f.textContent = soloLectura ? '✔ Javi ya ha cargado este partido en su app. ¡Gracias!' : ok ? '✔ Enviado. Javi lo revisará y lo guardará en la temporada.' : txt; }
 }
 window.addEventListener('online', pintarSync); window.addEventListener('offline', pintarSync);
+// Conexión real con la nube (no solo «hay cobertura»): Firebase avisa en .info/connected. Al abrir tarda un
+// momento en conectar, así que solo se avisa si lleva más de 6 s sin conexión. Se repinta cada 5 s para el «desde hace».
+let conectado = null, desconectadoDesde = Date.now();
+function sinConexion() {
+  if (!navigator.onLine) return true;
+  return conectado !== true && desconectadoDesde && Date.now() - desconectadoDesde > 6000;
+}
+onValue(ref(db, '.info/connected'), snap => {
+  conectado = snap.val() === true;
+  if (conectado) desconectadoDesde = null; else if (!desconectadoDesde) desconectadoDesde = Date.now();
+  pintarSync();
+});
+setInterval(pintarSync, 5000);
 function publicar(inmediato) {
   if (!S || S.fase === 'alineacion' || soloLectura) return;
   clearTimeout(pubTimer);

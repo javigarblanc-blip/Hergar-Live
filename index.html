@@ -698,6 +698,18 @@
   .tv-cambio .ent { color:#2ed573; } .tv-cambio .sal { color:#ff5c7a; font-size:26px; }
   #tvSalir { position:absolute; top:18px; right:18px; display:none; align-items:center; gap:12px; z-index:5; }
   #tvSalir.visible { display:flex; }
+  #tvSalir button#tvLocBtn { width:auto; padding:0 22px; border-radius:32px; font-size:24px; font-weight:800; white-space:nowrap; } /* v416 · locutor */
+  #tvSalir button#tvLocBtn.on { background:rgba(180,20,56,.95); border-color:#fff; }
+  #tvSalir button#tvLocBtn[hidden] { display:none; }
+  #tvLocHoja { position:absolute; top:100px; right:18px; width:520px; display:none; z-index:6; background:rgba(12,8,10,.96); border:2px solid rgba(255,255,255,.25); border-radius:22px; padding:22px; color:#fff; box-shadow:0 20px 60px rgba(0,0,0,.6); }
+  #tvLocHoja.visible { display:block; }
+  #tvLocHoja .tvl-tit { font-family:'Montserrat',sans-serif; font-weight:900; font-size:30px; }
+  #tvLocHoja .tvl-sub { font-size:18px; color:#cbd5e1; margin:4px 0 10px; }
+  #tvLocHoja .tvl-op { display:block; width:100%; text-align:left; margin-top:10px; padding:14px 18px; border-radius:16px; background:rgba(255,255,255,.06); border:2px solid transparent; color:#fff; cursor:pointer; }
+  #tvLocHoja .tvl-op b { display:block; font-size:24px; }
+  #tvLocHoja .tvl-op span { font-size:17px; color:#cbd5e1; }
+  #tvLocHoja .tvl-op.sel { border-color:#f5c542; background:rgba(245,197,66,.12); }
+  #tvLocHoja .tvl-cred { margin-top:12px; font-size:15px; color:#94a3b8; text-align:right; }
   #tvSalir button { width:64px; height:64px; border-radius:50%; background:rgba(17,24,39,.92); border:2px solid rgba(255,255,255,.5); color:#fff; font-size:30px; font-weight:700; cursor:pointer; }
   #tvSalir span { background:rgba(17,24,39,.92); padding:8px 14px; border-radius:10px; font-size:16px; color:#e2e8f0; }
   @media (prefers-reduced-motion: reduce) { .tv-gol, .tv-cambio, .tv-dot { animation:none; } .tv-confeti { display:none; } }
@@ -2004,7 +2016,16 @@
   <div id="tvStage">
     <div id="tvBase"></div>
     <div id="tvRotulo" aria-live="polite"></div>
-    <div id="tvSalir"><span>Salir del modo TV</span><button type="button" onclick="cerrarModoTV(event)" aria-label="Salir del modo TV">✕</button></div>
+    <div id="tvSalir"><button type="button" id="tvLocBtn" onclick="locMenu(event)" aria-label="Locutor del partido" hidden>🔇</button><span>Salir del modo TV</span><button type="button" onclick="cerrarModoTV(event)" aria-label="Salir del modo TV">✕</button></div>
+    <div id="tvLocHoja" onclick="event.stopPropagation()" role="dialog" aria-label="Locutor del partido"><!-- v416 -->
+      <div class="tvl-tit">🎙️ Locutor del partido</div>
+      <div class="tvl-sub">Solo en este móvil · sube el volumen</div>
+      <button type="button" class="tvl-op" data-m="off" onclick="locElegir(event,'off')"><b>🔇 Apagado</b><span>El Modo TV de siempre, sin sonido</span></button>
+      <button type="button" class="tvl-op" data-m="goles" onclick="locElegir(event,'goles')"><b>⚽ Solo goles</b><span>Goles, inicio, descanso y final</span></button>
+      <button type="button" class="tvl-op" data-m="imp" onclick="locElegir(event,'imp')"><b>⭐ Lo importante</b><span>Además ocasiones, paradas, cambios, tarjetas y datos de cada gol</span></button>
+      <button type="button" class="tvl-op" data-m="todo" onclick="locElegir(event,'todo')"><b>🎙️ Todo</b><span>Cada acción y datos del partido en los ratos tranquilos</span></button>
+      <div class="tvl-cred">Voz: ElevenLabs</div>
+    </div>
   </div>
 </div>
 
@@ -2797,6 +2818,7 @@
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v416 (visor; app v310) · 🎙️ Locutor del Modo TV: narración hablada opcional (apagada por defecto, cada móvil elige en el botón junto a «Salir del modo TV»): Solo goles · Lo importante · Todo. Voz grabada con ElevenLabs desde la app (locutor/locutor.mp3 + locutor.json); encadena frase + nombre + marcador, datos de cada gol, Liga al inicio, resumen en descanso y final, y un dato en los ratos tranquilos.
   // v415 (visor; app v309) · ⚙️ Mis ajustes: rueda junto a 📺 TV (y «Mis ajustes» al pie) con Sencillo/Completo, Mi hijo y su color (foto, Ranking, Goleadores y Mapa de calor), avisos a la carta (etiquetas de OneSignal: goles del Hergar y del rival, descanso y final, resumen listo, alineación, cambios de hora y «cuando participa tu niño»), pestaña al abrir (el día de partido, siempre Partido), hasta 3 apartados fijados arriba de Temporada, vibración y sonido de gol, y modo ahorro.
   // v414 (visor, sin cambios en la app) · 🧪 Estilos según el puesto (Ancla, Motor y Carrilero) calculados pero apagados (ESTILOS2 = false); vista de prueba con ?estilos=prueba para revisarlos niño a niño antes de enseñarlos.
   // v413 (visor, sin cambios en la app) · 🖼️ Ilustración de cada estilo (img/estilos) arriba de «Su estilo» en Mi hijo y en la ficha; Mi hijo sin repetidos en la cabecera (ni estilo ni último partido; puesto corto) y las fichas de prime, on fire, pegamento y box-to-box de dos en dos.
@@ -4082,7 +4104,7 @@
         clearTimeout(ofRotT); ofRotT = setTimeout(() => el.classList.remove('on'), 3500);
       }
     } catch (e) { console.error('On fire (rótulo):', e); }
-    try { tvEncolar({ tipo: 'accion', k: 'onfire', of: true, az: nivel === 2, ic: nivel === 2 ? '☄️' : '🔥', eq: 'h', min: Number(m.minuto) || 0, quien: 'HERGAR', titulo: tit.replace(/^\S+\s/, ''), sub, frase: false }); } catch (e) {}
+    try { tvEncolar({ tipo: 'accion', k: 'onfire', idOf: id, of: true, az: nivel === 2, ic: nivel === 2 ? '☄️' : '🔥', eq: 'h', min: Number(m.minuto) || 0, quien: 'HERGAR', titulo: tit.replace(/^\S+\s/, ''), sub, frase: false }); } catch (e) {}
   }
   function ofHumo(id) {
     try {
@@ -13720,6 +13742,7 @@
   // ── Rótulos (gol y cambio): uno detrás de otro ──
   function tvEncolar(r) {
     if (!tvActivo) return;
+    try { locDeRotulo(r); } catch (e) {} // v416 · récord del club y on fire, también hablados
     tvCola.push(r);
     if (!tvRotuloEnCurso) tvSiguienteRotulo();
   }
@@ -13817,6 +13840,7 @@
   }
 
   function tvAlActualizarPartido(m) {
+    try { locAlActualizar(m); } catch (e) { console.error('Locutor:', e); } // v416
     try { tvRevisarEventos(m); } catch (e) { console.error('Modo TV eventos:', e); }
     try { const Q = tvQm(m); tvQmUlt = Q ? Q.q : null; } catch (e) {} // v230
     if (tvActivo) tvRender();
@@ -13861,6 +13885,7 @@
     try { if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (e) {}
     tvPedirWakeLock();
     setTimeout(tvAjustarEscala, 300);
+    try { locAlAbrirTV(); } catch (e) {} // v416
   };
 
   window.cerrarModoTV = function (ev) {
@@ -13869,6 +13894,7 @@
     tvActivo = false; tvFullscreen = false;
     tv322Bloq = !tvPorGiroCierre && tv322Horizontal(); tvPorGiro = false; tvPorGiroCierre = false; // v322
     tvCola = []; tvRotuloEnCurso = false;
+    try { locAlCerrarTV(); } catch (e) {} // v416
     clearInterval(tvTick); tvTick = null;
     clearInterval(tvVistaTimer); tvVistaTimer = null; // v321
     const cont = document.getElementById('tvRotulo'); cont.classList.remove('visible'); cont.innerHTML = '';
@@ -13883,7 +13909,328 @@
     try { if (tvWakeLock) { tvWakeLock.release(); tvWakeLock = null; } } catch (e) {}
   };
 
-  window.tvToque = function () { if (tvActivo) tvMostrarSalir(4000); };
+  window.tvToque = function () { if (tvActivo) { tvMostrarSalir(4000); if (locModo !== 'off') locContexto(); const lh = document.getElementById('tvLocHoja'); if (lh) lh.classList.remove('visible'); } }; // v416: el toque también despierta el audio del locutor
+
+  // ── v416 · 🎙️ LOCUTOR DEL MODO TV ─────────────────────────────────────────────────────
+  // Narración hablada opcional (apagada por defecto, cada móvil elige): voz de locutor grabada con ElevenLabs desde
+  // la app (Ajustes → 🎙️ Locutor del Modo TV), que sube a GitHub un solo archivo locutor/locutor.mp3 (todos los
+  // audios seguidos) y locutor/locutor.json (dónde empieza cada audio y qué dice). Aquí se encadenan trozos:
+  // frase de locutor + nombre del niño + marcador. Tres niveles: solo goles · lo importante · todo (con datos).
+  const LOC_KEY = 'hergarLive_locutor';
+  const LOC_NIVELES = { off: 0, goles: 1, imp: 2, todo: 3 };
+  const LOC_TXT = { off: '🔇', goles: '🔊 Goles', imp: '🔊 Importante', todo: '🔊 Todo' };
+  let locModo = 'off'; try { locModo = localStorage.getItem(LOC_KEY) || 'off'; if (!LOC_NIVELES.hasOwnProperty(locModo)) locModo = 'off'; } catch (e) {}
+  let locMan = null, locBuf = null, locCtx = null, locCargando = null, locHayBanco = null;
+  const locDec = new Map();
+  let locSonando = null, locPend = null, locFin = 0, locUltMenor = 0, locUltDato = 0, locUltHabla = 0, locDatoN = 0;
+  let locCod = null, locVistas = {}, locPrev = null, locDatoTimer = null, locDicho = {};
+
+  function locBase() { return 'locutor/'; }
+  async function locMirarBanco() {
+    if (locHayBanco !== null) return locHayBanco;
+    try {
+      const r = await fetch(locBase() + 'locutor.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw 0;
+      locMan = await r.json();
+      locHayBanco = !!(locMan && locMan.clips && Object.keys(locMan.clips).length);
+    } catch (e) { locHayBanco = false; }
+    return locHayBanco;
+  }
+  async function locCargarAudio() {
+    if (locBuf) return locBuf;
+    if (locCargando) return locCargando;
+    locCargando = (async () => {
+      if (!(await locMirarBanco())) return null;
+      const url = locBase() + 'locutor.mp3?v=' + encodeURIComponent(locMan.fecha || '1');
+      let res = null, cache = null;
+      try { cache = await caches.open('hergar-locutor'); res = await cache.match(url); } catch (e) {}
+      if (!res) {
+        res = await fetch(url);
+        if (!res.ok) throw new Error('sin audio');
+        try { if (cache) { const ks = await cache.keys(); await Promise.all(ks.map(k => cache.delete(k))); await cache.put(url, res.clone()); } } catch (e) {}
+      }
+      locBuf = await res.arrayBuffer();
+      return locBuf;
+    })().catch(e => { console.error('Locutor:', e); locCargando = null; return null; });
+    return locCargando;
+  }
+  function locContexto() {
+    try {
+      if (!locCtx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; locCtx = new C(); }
+      if (locCtx.state === 'suspended') locCtx.resume().catch(() => {});
+    } catch (e) { return null; }
+    return locCtx;
+  }
+  async function locDecodificar(k) {
+    if (locDec.has(k)) return locDec.get(k);
+    const c = locMan && locMan.clips[k], ctx = locContexto();
+    if (!c || !locBuf || !ctx) return null;
+    const p = new Promise(ok => {
+      const trozo = locBuf.slice(c.o, c.o + c.l);
+      const listo = b => {
+        if (!b) return ok(null);
+        // fuera el silencio del principio y del final, para que los trozos se peguen bien
+        const d = b.getChannelData(0), n = d.length, u = 0.012;
+        let a = 0, z = n - 1;
+        while (a < n && Math.abs(d[a]) < u) a++;
+        while (z > a && Math.abs(d[z]) < u) z--;
+        a = Math.max(0, a - Math.round(b.sampleRate * 0.02)); z = Math.min(n - 1, z + Math.round(b.sampleRate * 0.06));
+        ok({ b, ini: a / b.sampleRate, dur: Math.max(0.05, (z - a) / b.sampleRate) });
+      };
+      try { const r = ctx.decodeAudioData(trozo, listo, () => ok(null)); if (r && r.then) r.then(listo, () => ok(null)); } catch (e) { ok(null); }
+    });
+    locDec.set(k, p);
+    return p;
+  }
+  // Elige al azar una versión de la frase («golH» → golH.1 / golH.2 / golH.3)
+  function locVar(base) {
+    if (!locMan) return null;
+    if (locMan.clips[base]) return base;
+    const L = Object.keys(locMan.clips).filter(k => k.indexOf(base + '.') === 0 && /^\d+$/.test(k.slice(base.length + 1)));
+    return L.length ? L[Math.floor(Math.random() * L.length)] : null;
+  }
+  function locHay(k) { return !!(locMan && k && locMan.clips[k]); }
+  function locParar() {
+    locPend = null;
+    if (locSonando) { locSonando.fuentes.forEach(s => { try { s.stop(); } catch (e) {} }); locSonando = null; }
+    clearTimeout(locFin);
+  }
+  // prio: 3 gol (corta lo que suene) · 2 inicio/descanso/final · 1 lo importante · 0 detalle (se descarta si hay algo sonando)
+  function locDecir(claves, prio) {
+    if (locModo === 'off' || !tvActivo) return;
+    claves = claves.filter(locHay);
+    if (!claves.length) return;
+    if (locSonando) {
+      if (prio >= 3 && locSonando.prio < 3) locParar();
+      else { if (prio > 0 && (!locPend || prio >= locPend.prio)) locPend = { claves, prio }; return; }
+    }
+    locSonar(claves, prio);
+  }
+  async function locSonar(claves, prio) {
+    const ctx = locContexto();
+    if (!ctx || !(await locCargarAudio())) return;
+    const yo = { prio, fuentes: [] }; locSonando = yo;
+    const trozos = (await Promise.all(claves.map(locDecodificar))).filter(Boolean);
+    if (locSonando !== yo) return;
+    let t = ctx.currentTime + 0.05;
+    trozos.forEach(x => {
+      const s = ctx.createBufferSource(); s.buffer = x.b; s.connect(ctx.destination);
+      s.start(t, x.ini, x.dur); yo.fuentes.push(s); t += x.dur + 0.12;
+    });
+    locUltHabla = Date.now();
+    clearTimeout(locFin);
+    locFin = setTimeout(() => {
+      if (locSonando !== yo) return;
+      locSonando = null; locUltHabla = Date.now();
+      if (locPend) { const p = locPend; locPend = null; locSonar(p.claves, p.prio); }
+    }, Math.max(300, (t - ctx.currentTime) * 1000));
+  }
+  const locNivel = () => LOC_NIVELES[locModo] || 0;
+
+  // ── Qué decir ──
+  function locNum(n) { n = Math.round(Number(n) || 0); return n >= 0 && n <= 30 ? 'n.' + n : null; }
+  function locNumA(n) { n = Math.round(Number(n) || 0); return n >= 0 && n <= 30 ? 'na.' + n : null; }
+  function locEquipo(m) { let eq = null; try { eq = equipoLigaPorNombre(m.rival); } catch (e) {} return eq && locHay('e.' + eq.id) ? 'e.' + eq.id : 'e.rival'; }
+  function locMarcador(m) {
+    const h = Number(m.golesLocal) || 0, r = Number(m.golesRival) || 0;
+    if (h > 15 || r > 30) return [];
+    return ['h.' + h, locEquipo(m), locNum(r)];
+  }
+  function locIdPorDorsal(m, d) {
+    if (d == null) return null;
+    const e = Object.entries(m.jugadores || {}).find(([, p]) => String(p.dorsal) === String(d));
+    return e ? e[0] : null;
+  }
+  function locJ(id, tipo) { return id != null ? `j.${id}.${tipo}` : null; }
+  function locTempJug(id) {
+    const t = ultimaTemporada; if (!t || !t.jugadores) return null;
+    return t.jugadores[id] || Object.values(t.jugadores).find(j => String(j.id) === String(id)) || null;
+  }
+  function locDatosGol(m, id) {
+    const out = [];
+    const vivo = (m.jugadores || {})[id]; if (!vivo) return out;
+    const hoy = Number(vivo.goles) || 0;
+    const tj = locTempJug(id), antes = tj ? (Number(tj.goles) || 0) : null;
+    if (hoy === 2) out.push(locVar('d.doblete')); else if (hoy === 3) out.push(locVar('d.hat')); else if (hoy >= 4) out.push(locVar('d.poker'));
+    if (antes != null) {
+      const total = antes + hoy;
+      if (total === 1) out.push(locVar('d.primero'));
+      else if (hoy < 2 && total <= 30) out.push(locVar('d.lleva'), locNum(total), locVar('d.golesTemp'));
+      // ¿se pone pichichi del equipo con este gol?
+      try {
+        const totalDe = j => (Number(j.goles) || 0) + (Number(((m.jugadores || {})[j.id] || {}).goles) || 0);
+        const otros = Object.values(ultimaTemporada.jugadores).filter(j => String(j.id) !== String(id)).map(totalDe);
+        Object.entries(m.jugadores || {}).forEach(([k, p]) => { if (String(k) !== String(id) && !locTempJug(k)) otros.push(Number(p.goles) || 0); });
+        const max = otros.length ? Math.max(...otros) : 0;
+        if (total > max && total - 1 <= max && total >= 3) out.push(locVar('d.pichichi'));
+      } catch (e) {}
+    }
+    return out.filter(Boolean).slice(0, 3);
+  }
+  function locLiga(m) {
+    try {
+      if (!ultimaLiga) return [];
+      const eq = equipoLigaPorNombre(m.rival), H = (ultimaLiga.equipos || []).find(e => e.esHergar);
+      if (!eq || !H) return [];
+      const f = ligaClasifViewer(ultimaLiga), fh = f.find(x => x.id === H.id), fr = f.find(x => x.id === eq.id);
+      if (!fh || !fr || !fh.pj || fh.pos > 12 || fr.pos > 12) return [];
+      return [locVar('d.elHergar'), 'o.' + fh.pos, locVar('d.contra'), locEquipo(m), 'o.' + fr.pos];
+    } catch (e) { return []; }
+  }
+  function locResumen(m) {
+    const n = v => Number(v) || 0, th = n(m.tirosNuestrosPuerta), tr = n(m.tirosRivalesPuerta);
+    return th + tr > 0 ? [locVar('d.tirosP'), locNum(th), locNumA(tr)] : [];
+  }
+  function locDestacado(m) {
+    const n = v => Number(v) || 0, minMVP = (reglasImpacto && reglasImpacto.minMinutosMVP) || 10;
+    const top = Object.entries(m.jugadores || {}).filter(([, p]) => n(p.minutos) >= minMVP).sort((a, b) => n(b[1].impactoPond) - n(a[1].impactoPond))[0];
+    return top ? [locVar('d.destacado'), locJ(top[0], 'nom')] : [];
+  }
+  function locDatoTranquilo(m) {
+    const n = v => Number(v) || 0, op = [];
+    if (n(m.tirosNuestrosPuerta) + n(m.tirosRivalesPuerta) > 0) op.push(() => locResumen(m));
+    if (n(m.cornersFavor) + n(m.cornersContra) > 0) op.push(() => [locVar('d.corners'), locNum(m.cornersFavor), locNumA(m.cornersContra)]);
+    op.push(() => {
+      try {
+        const p = wpGanarAhora(m, n(m.golesLocal)); if (p == null || isNaN(p)) return [];
+        const k = Math.max(0, Math.min(100, Math.round(p * 20) * 5));
+        return [locVar('d.opciones'), 'p.' + k];
+      } catch (e) { return []; }
+    });
+    const f = op[locDatoN++ % op.length];
+    return f ? f() : [];
+  }
+
+  // Una línea de la cronología → lo que dice el locutor
+  function locDeLinea(m, linea, sig) {
+    const L = locNivel();
+    const t = String(linea).replace(/^\[\d+'\]\s*/, '').replace(/\s*\(Z\d+\)/g, '').trim();
+    const d1 = (/#(\S+)/.exec(t) || [])[1], id = locIdPorDorsal(m, d1);
+    const grito = locJ(id, 'grito'), nom = locJ(id, 'nom');
+    const menor = (claves) => { if (L < 3) return; if (Date.now() - locUltMenor < 15000 || locSonando) return; locUltMenor = Date.now(); locDecir(claves, 0); };
+    if (/^⚽ Gol en propia/.test(t)) return locDecir([locVar('propia'), ...locMarcador(m)], 3);
+    if (/^⚽ Gol/.test(t)) {
+      const pen = /^⚽ Gol de penalti/.test(t);
+      const as = sig && /^(\[\d+'\]\s*)?👟 Asistencia #(\S+)/.exec(sig);
+      const aid = as ? locIdPorDorsal(m, as[2]) : null;
+      const c = [locVar(pen ? 'golPen' : 'golH'), locJ(id, 'gol')];
+      if (aid && L >= 2) c.push(locJ(aid, 'asis'));
+      c.push(...locMarcador(m));
+      if (L >= 2 && id) c.push(...locDatosGol(m, id));
+      return locDecir(c, 3);
+    }
+    if (/^🥅 Gol rival/.test(t)) return locDecir([locVar(/penalti/.test(t) ? 'golRPen' : 'golR'), ...locMarcador(m)], 3);
+    if (L < 2) return;
+    if (/^🎯 Disparo a puerta/.test(t)) return /\(al palo\)/.test(t) ? locDecir([grito, locVar('palo')], 1) : locDecir([grito, locVar('tiro')], 1);
+    if (/^🥅 Tiro rival a puerta \(al palo\)/.test(t)) return locDecir([locVar('paloR')], 1);
+    if (/^🧤 Parada difícil/.test(t)) return locDecir([locVar('paradon'), grito], 1);
+    if (/^🧤 Penalti parado/.test(t)) return locDecir([locVar('penParado'), grito], 2);
+    if (/^🧤 Penalti rival parado/.test(t)) return locDecir([locVar('penParado')], 2);
+    if (/^💨 Penalti rival fallado/.test(t)) return locDecir([locVar('penRFallo')], 1);
+    if (/^❌ Penalti fallado/.test(t)) return locDecir([locVar('penFallo')], 1);
+    if (/^🟨 Amarilla al rival/.test(t)) return locDecir([locVar('amarillaR')], 1);
+    if (/^🟥 Roja al rival/.test(t)) return locDecir([locVar('rojaR')], 1);
+    if (/^🟥/.test(t) || (/^🟨/.test(t) && /ROJA/.test(t))) return locDecir([locVar('roja'), nom], 1);
+    if (/^🟨/.test(t)) return locDecir([locVar('amarilla'), nom], 1);
+    if (/^🔄 Sale/.test(t)) {
+      const c = /🔄 Sale #(\S+) \S+ ➡️ Entra #(\S+)/.exec(t); if (!c) return;
+      return locDecir([locVar('cambio'), locJ(locIdPorDorsal(m, c[2]), 'entra'), locJ(locIdPorDorsal(m, c[1]), 'sale')], 1);
+    }
+    // ── solo en «Todo» ──
+    if (/^🧤 Parada/.test(t)) return menor([locVar('parada'), nom]);
+    if (/^🔑 Pase clave/.test(t)) return menor([locVar('paseClave'), nom]);
+    if (/^📯 Pase al área/.test(t)) return menor([locVar('paseArea'), nom]);
+    if (/^🌀 Regate/.test(t)) return menor([locVar('regate'), nom]);
+    if (/^🛡️⭐ Acción defensiva clave/.test(t)) return menor([locVar('defClave'), nom]);
+    if (/^🛡️ Acción defensiva/.test(t)) return menor([locVar('defensa'), nom]);
+    if (/^🟡 Falta a favor/.test(t)) return menor(id ? [locVar('faltaSobre'), nom] : [locVar('falta')]);
+    if (/^⛳ Córner a favor/.test(t)) return menor([locVar('corner')]);
+    if (/^🚩 Fuera de juego del rival/.test(t)) return menor([locVar('fjR')]);
+    if (/^💨 Disparo fuera/.test(t)) return menor([locVar('tiroFuera')]);
+  }
+
+  function locAlActualizar(m) {
+    if (!m) return;
+    const cod = codigoPartidoActual;
+    const lineas = (Array.isArray(m.eventos) ? m.eventos : Object.values(m.eventos || {})).map(String);
+    const cuenta = {}; lineas.forEach(l => { cuenta[l] = (cuenta[l] || 0) + 1; });
+    const est = { run: !!m.matchRunning, parte: Number(m.parte) || 1, fin: !!m.matchFinished, min: Number(m.minuto) || 0 };
+    if (locCod !== cod) { locCod = cod; locVistas = cuenta; locPrev = est; locDicho = {}; return; } // al entrar: nada de lo que ya pasó
+    const nuevas = [], visto = Object.assign({}, locVistas);
+    lineas.forEach((l, i) => { if ((visto[l] || 0) > 0) visto[l]--; else nuevas.push(i); });
+    locVistas = cuenta;
+    const prev = locPrev || est; locPrev = est;
+    if (locModo === 'off' || !tvActivo) return;
+    const L = locNivel();
+    // inicio, descanso, segunda parte y final
+    if (!prev.fin && est.fin) {
+      const h = Number(m.golesLocal) || 0, r = Number(m.golesRival) || 0;
+      const c = [locVar(h > r ? 'finV' : h === r ? 'finE' : 'finD'), ...locMarcador(m)];
+      if (L >= 2) c.push(...locResumen(m), ...locDestacado(m));
+      return locDecir(c, 2);
+    }
+    // (cada cosa una vez por partido: una pausa a mitad de parte no vuelve a decir «arranca el partido»)
+    if (!prev.run && est.run && !est.fin) {
+      if (est.parte >= 2) { if (!locDicho.seg) { locDicho.seg = 1; locDecir([locVar('segunda')], 2); } }
+      else if (!locDicho.ini) { locDicho.ini = 1; locDecir([locVar('inicio'), ...(L >= 2 ? locLiga(m) : [])], 2); }
+    } else if (prev.run && !est.run && !est.fin && est.parte === 2 && est.min <= 36 && !locDicho.desc) {
+      locDicho.desc = 1;
+      locDecir([locVar('descanso'), ...locMarcador(m), ...(L >= 2 ? locResumen(m) : [])], 2);
+    }
+    // las acciones nuevas (si llegan muchas a la vez, el gol primero y como mucho dos más)
+    const goles = nuevas.filter(i => /⚽ Gol|🥅 Gol rival/.test(lineas[i]));
+    const resto = nuevas.filter(i => !goles.includes(i));
+    goles.forEach(i => locDeLinea(m, lineas[i], lineas[i + 1]));
+    if (!goles.length) resto.slice(-2).forEach(i => locDeLinea(m, lineas[i], lineas[i + 1]));
+  }
+  // Rótulos que nacen en el visor: récord del club y on fire
+  function locDeRotulo(r) {
+    if (locModo === 'off' || locNivel() < 2) return;
+    if (r.tipo === 'record' && !r.personal) locDecir([locVar('record')], 1);
+    else if (r.tipo === 'accion' && r.k === 'onfire') locDecir([locJ(r.idOf, 'grito'), locVar(r.az ? 'imparable' : 'onfire')], 1);
+  }
+  // «Todo»: un dato del partido en los ratos sin nada, cada 8 minutos como mucho
+  function locTickDato() {
+    const m = ultimoMatchData;
+    if (locModo !== 'todo' || !tvActivo || !m || !m.matchRunning || m.matchFinished || locSonando) return;
+    const ahora = Date.now();
+    if (ahora - locUltDato < 8 * 60000 || ahora - locUltHabla < 90000) return;
+    locUltDato = ahora;
+    locDecir(locDatoTranquilo(m), 0);
+  }
+
+  // ── Botón y hoja del Modo TV ──
+  function locPintarBoton() {
+    const b = document.getElementById('tvLocBtn'); if (!b) return;
+    b.hidden = !locHayBanco;
+    b.textContent = LOC_TXT[locModo] || '🔇';
+    b.classList.toggle('on', locModo !== 'off');
+    document.querySelectorAll('#tvLocHoja .tvl-op').forEach(o => o.classList.toggle('sel', o.dataset.m === locModo));
+  }
+  async function locAlAbrirTV() {
+    await locMirarBanco();
+    locPintarBoton();
+    if (locModo !== 'off' && locHayBanco) { locContexto(); locCargarAudio(); }
+    clearInterval(locDatoTimer); locDatoTimer = setInterval(locTickDato, 30000);
+  }
+  function locAlCerrarTV() { locParar(); clearInterval(locDatoTimer); locDatoTimer = null; const h = document.getElementById('tvLocHoja'); if (h) h.classList.remove('visible'); }
+  window.locMenu = function (ev) {
+    if (ev) ev.stopPropagation();
+    locContexto();
+    const h = document.getElementById('tvLocHoja'); if (!h) return;
+    h.classList.toggle('visible');
+    tvMostrarSalir(8000);
+  };
+  window.locElegir = function (ev, modo) {
+    if (ev) ev.stopPropagation();
+    locModo = LOC_NIVELES.hasOwnProperty(modo) ? modo : 'off';
+    try { localStorage.setItem(LOC_KEY, locModo); } catch (e) {}
+    locPintarBoton();
+    document.getElementById('tvLocHoja').classList.remove('visible');
+    if (locModo === 'off') { locParar(); return; }
+    locContexto();
+    locCargarAudio().then(ok => { if (ok) locSonar([locVar('hola')].filter(locHay), 1); });
+  };
 
   function tvCambioFullscreen() {
     const dentro = !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -21355,7 +21702,7 @@ function ajPintar() {
   x += `<div class="aj-g"><div class="aj-gt">⚽ Goles en directo</div><div class="aj-box">${ajFila('📳', 'Vibrar con los goles', vib ? 'Con el visor abierto' : 'Este móvil no deja vibrar a las webs', `<span class="aj-sw${a.vibra && vib ? ' on' : ''}"></span>`, 'ajTog(\'vibra\')', !vib)}${ajFila('🔊', 'Sonido de gol', 'Un rugido corto de grada, con el visor abierto', `<span class="aj-sw${a.sonido ? ' on' : ''}"></span>`, 'ajTog(\'sonido\')')}</div></div>`;
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v415</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v416</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   inn = h.querySelector('.vh-in.aj'); inn.scrollTop = sc;

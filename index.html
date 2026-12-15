@@ -1666,8 +1666,8 @@
         <button type="button" class="subtab-btn vs-solo" onclick="showSub(event,'subGoleadores')">⚽ Goleadores</button>
       </div>
       <button type="button" class="tmp-mas" id="tmpMasBtn" onclick="toggleMasTemp()" aria-expanded="false" aria-controls="tmpMasPanel">
-        <span>📊 Más análisis</span><span class="txt" id="tmpMasTxt">20 apartados en 3 bloques ▾</span>
-        <span class="tmp-mas-pv" aria-hidden="true"><i>🎯 Mapa de goles</i><i>🏅 Once ideal</i><i>🔗 Química</i><i>🔥 Rachas</i><i>+16</i></span>
+        <span>📊 Más análisis</span><span class="txt" id="tmpMasTxt">21 apartados en 3 bloques ▾</span>
+        <span class="tmp-mas-pv" aria-hidden="true"><i>🎯 Mapa de goles</i><i>🏅 Once ideal</i><i>🔗 Química</i><i>🔥 Rachas</i><i>+17</i></span>
       </button>
       <div class="tmp-sec" id="tmpMasPanel"><!-- v276 · galería: cada apartado con su adelanto -->
         <div class="tmp-blq"><b>🏟️ Equipo</b><span>Cómo es el equipo y cómo va</span></div>
@@ -1677,6 +1677,7 @@
         <button type="button" class="subtab-btn ma-tile" data-nom="🧬 ADN del equipo" onclick="showSub(event,'subAdn')"><span class="e" aria-hidden="true">🧬</span><b>ADN del equipo</b><small data-pv="adn"></small></button>
         <button type="button" class="subtab-btn ma-tile" data-nom="🍀 Suerte y nivel" onclick="showSub(event,'subSuerte')"><span class="e" aria-hidden="true">🍀</span><b>Suerte y nivel</b><small data-pv="suerte"></small></button>
         <button type="button" class="subtab-btn ma-tile" data-nom="📊 Medias" onclick="showSub(event,'subMedias')"><span class="e" aria-hidden="true">📊</span><b>Medias</b><small data-pv="medias"></small></button>
+        <button type="button" class="subtab-btn ma-tile" data-nom="💓 Pulso" onclick="showSub(event,'subPulso')"><span class="e" aria-hidden="true">💓</span><b>Pulso</b><small data-pv="pulso"></small></button><!-- v417 -->
         <button type="button" class="subtab-btn ma-tile" data-nom="🔁 El Hergar de ahora" id="vtBtn" style="display:none;" onclick="showSub(event,'subVueltas')"><span class="e" aria-hidden="true">🔁</span><b>El Hergar de ahora</b><small data-pv="vueltas"></small></button>
         <button type="button" class="subtab-btn ma-tile" data-nom="🖼️ Pósteres" id="pstBtnEquipo" style="display:none;" onclick="pstAbrir()"><span class="e" aria-hidden="true">🖼️</span><b>Pósteres</b><small data-pv="poster"></small></button>
         <button type="button" class="subtab-btn ma-tile" data-nom="🏆 Premios" id="pmBtnEquipo" style="display:none;" onclick="pmAbrir()"><span class="e" aria-hidden="true">🏆</span><b>Premios</b><small data-pv="premios"></small></button>
@@ -1822,6 +1823,9 @@
       </div>
       <div id="subCadenas" class="sub-panel"><!-- v397: varias tarjetas, las pinta cadenasEquipoHTML (las sociedades van dentro como «Las conexiones») -->
         <div id="cadenasLista"><div class="card"><div class="loader">Cargando...</div></div></div>
+      </div>
+      <div id="subPulso" class="sub-panel"><!-- v417 -->
+        <div id="pulsoLista"><div class="card"><div class="loader">Cargando...</div></div></div>
       </div>
       <div id="subPrime" class="sub-panel">
         <div class="card">
@@ -2818,6 +2822,7 @@
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v417 (visor, sin cambios en la app) · 💓 Pulso del equipo: la energía de las acciones de todos los niños cada 5' (registro minuto a minuto); en cada partido de Temporada → Partidos (📊 Estadísticas, con goles y cambios y frente a la media) y en Más análisis → Equipo → 💓 Pulso (media de la temporada, últimos 3 partidos, patrones, antes/después de los cambios y de encajar). El de cada niño sigue en ⚡ Prime.
   // v416 (visor; app v310) · 🎙️ Locutor del Modo TV: narración hablada opcional (apagada por defecto, cada móvil elige en el botón junto a «Salir del modo TV»): Solo goles · Lo importante · Todo. Voz grabada con ElevenLabs desde la app (locutor/locutor.mp3 + locutor.json); encadena frase + nombre + marcador, datos de cada gol, Liga al inicio, resumen en descanso y final, y un dato en los ratos tranquilos.
   // v415 (visor; app v309) · ⚙️ Mis ajustes: rueda junto a 📺 TV (y «Mis ajustes» al pie) con Sencillo/Completo, Mi hijo y su color (foto, Ranking, Goleadores y Mapa de calor), avisos a la carta (etiquetas de OneSignal: goles del Hergar y del rival, descanso y final, resumen listo, alineación, cambios de hora y «cuando participa tu niño»), pestaña al abrir (el día de partido, siempre Partido), hasta 3 apartados fijados arriba de Temporada, vibración y sonido de gol, y modo ahorro.
   // v414 (visor, sin cambios en la app) · 🧪 Estilos según el puesto (Ancla, Motor y Carrilero) calculados pero apagados (ESTILOS2 = false); vista de prueba con ?estilos=prueba para revisarlos niño a niño antes de enseñarlos.
@@ -6354,6 +6359,7 @@
                 if (s.g + s.e + s.p > 0) h += `<div style="font-size:11px; font-weight:700; color:#cbd5e1; margin:12px 0 4px;">⏳ Tiempo por marcador <span style="font-weight:400; color:#94a3b8;">(${Math.round(s.g)}' ganando · ${Math.round(s.e)}' empatando · ${Math.round(s.p)}' perdiendo)</span></div>${proBarra(s, 18)}${PRO_LEYENDA}`;
             }
         } catch (e) {}
+        try { h += pulsoPartidoHTML(t, p); } catch (e) { console.error('Pulso:', e); } // v417
         // Tarjetas
         const T = epTarjetas(t, p);
         if (T.am.length || T.ro.length) h += `<div style="font-size:11.5px; color:#cbd5e1; margin-top:10px; line-height:1.5;">${T.am.length ? `🟨 ${T.am.join(', ')}` : ''}${T.am.length && T.ro.length ? ' · ' : ''}${T.ro.length ? `🟥 ${T.ro.join(', ')}` : ''}</div>`;
@@ -7868,6 +7874,152 @@
     if (R.primeQ >= 0) p.push('aparece más ' + PRIME_Q[R.primeQ][4]);
     return p.length ? p.join(' · ') : 'rinde parecido en todos los tramos';
   }
+
+  // ── v417 · 💓 PULSO DEL EQUIPO ─────────────────────────────────────────────────────────────
+  // La energía del Hergar en cada tramo de 5': la suma de los puntos de las acciones de todos los niños (lo que guarda
+  // el registro minuto a minuto de cada partido, partido.minutos, desde el 17 oct; lo mismo que usa el Prime, pero
+  // del equipo entero). Por partido (Temporada → Partidos → Estadísticas) y la media de la temporada con sus patrones
+  // (Más análisis → Equipo → 💓 Pulso). Solo partidos apuntados en directo o por el delegado.
+  const PULSO_TR = ['0-5', '5-10', '10-15', '15-20', '20-25', '25-30', '30-35', '35-40', '40-45', '45-50', '50-55', '55-60', '60-65', '65-70'];
+  const pulsoCache = new WeakMap();
+  function pulsoDatos(p) {
+    if (!p) return null;
+    if (pulsoCache.has(p)) return pulsoCache.get(p);
+    let r = null;
+    const M = p.minutos;
+    if (M && Number(M.v) === 1 && M.j && Object.keys(M.j).length) {
+      const ini = Math.max(0, Number(M.ini) || 0);
+      const min = new Array(70).fill(0), hay = new Array(70).fill(false), cam = new Set();
+      Object.values(M.j).forEach(J => {
+        const c = v206Lee(J.c), a = v206Lee(J.a);
+        const n = Math.max(c.length, a.length);
+        for (let k = 0; k < n; k++) {
+          const kk = Math.min(69, k);
+          if ((c[k] || 0) > 0) hay[kk] = true;
+          if (k >= ini) min[kk] += a[k] || 0;
+          if (k > 0 && k !== 35 && k !== 36 && k > ini && (c[k] || 0) > 0 && !((c[k - 1] || 0) > 0)) cam.add(k);
+        }
+      });
+      if (hay.some(Boolean)) {
+        const v = PULSO_TR.map((_, i) => {
+          if ((i + 1) * 5 <= ini) return null; // llegó tarde: ese tramo no tiene las acciones
+          let s = 0; for (let k = i * 5; k < i * 5 + 5; k++) s += min[k];
+          return Math.max(0, s);
+        });
+        const cambios = [...cam].sort((a, b) => a - b).filter((k, i, A) => i === 0 || k - A[i - 1] > 2);
+        const goles = (Array.isArray(p.goles) ? p.goles : []).filter(g => g && g.min != null).map(g => ({ min: Number(g.min), nuestro: g.equipo !== 'rival' }));
+        r = { v, min, ini, cambios, goles };
+      }
+    }
+    pulsoCache.set(p, r);
+    return r;
+  }
+  function pulsoSuma(min, d, h, ini) { let s = 0, n = 0; for (let k = Math.max(d, ini || 0); k < Math.min(h, 70); k++) { s += min[k]; n++; } return n ? s / n : null; }
+  function pulsoPct(a, b) { return b > 0 ? Math.round((a / b - 1) * 100) : null; }
+  function pulsoMedia(arrs) {
+    return PULSO_TR.map((_, i) => { const xs = arrs.map(a => a[i]).filter(x => x != null); return xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null; });
+  }
+  // Efecto de los cambios y de encajar: lo que se mueve el pulso antes y después (dentro de la misma parte)
+  function pulsoAntesDespues(D, k, ancho) {
+    const ini = D.ini || 0, parteIni = k < 35 ? 0 : 35, parteFin = k < 35 ? 35 : 70;
+    const d0 = Math.max(parteIni, k - ancho), h1 = Math.min(parteFin, k + ancho);
+    if (k - d0 < 3 || h1 - k < 3 || d0 < ini) return null;
+    return { a: pulsoSuma(D.min, d0, k), d: pulsoSuma(D.min, k, h1) };
+  }
+  function pulsoSVG(series, o) {
+    o = o || {};
+    const W = 340, H = o.h || 170, L = 6, R = 6, T = o.ev ? 22 : 10, B = 30;
+    const vals = series.flatMap(s => s.v.filter(x => x != null)); const max = Math.max(0.01, ...vals) * 1.12;
+    const n = PULSO_TR.length, x = i => L + (W - L - R) * (i + 0.5) / n, y = v => T + (H - T - B) * (1 - v / max);
+    let s = '';
+    for (let k = 1; k <= 3; k++) { const yy = T + (H - T - B) * k / 3; s += `<line x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}" stroke="rgba(255,255,255,.07)"/>`; }
+    const hx = (x(6) + x(7)) / 2;
+    s += `<line x1="${hx}" x2="${hx}" y1="${T - 4}" y2="${H - B}" stroke="rgba(255,255,255,.3)" stroke-dasharray="3 3"/><text x="${hx}" y="${H - B + 25}" fill="#94a3b8" font-size="9" text-anchor="middle">descanso</text>`;
+    PULSO_TR.forEach((t, i) => { if (i % 2 === 0) s += `<text x="${x(i)}" y="${H - B + 12}" fill="#94a3b8" font-size="9" text-anchor="middle">${t}'</text>`; });
+    series.forEach(se => {
+      const pts = se.v.map((v, i) => v == null ? null : [x(i), y(v)]);
+      let d = '', prev = null;
+      pts.forEach(pt => { if (!pt) { prev = null; return; } if (!prev) d += `M${pt[0].toFixed(1)},${pt[1].toFixed(1)}`; else { const m = (prev[0] + pt[0]) / 2; d += ` C${m.toFixed(1)},${prev[1].toFixed(1)} ${m.toFixed(1)},${pt[1].toFixed(1)} ${pt[0].toFixed(1)},${pt[1].toFixed(1)}`; } prev = pt; });
+      if (!d) return;
+      const v1 = pts.filter(Boolean);
+      if (se.fill) s += `<path d="${d} L${v1[v1.length - 1][0].toFixed(1)},${H - B} L${v1[0][0].toFixed(1)},${H - B}Z" fill="url(#pulsoGr)" opacity=".55"/>`;
+      s += `<path d="${d}" fill="none" stroke="${se.c}" stroke-width="${se.w || 2.4}" ${se.dash ? 'stroke-dasharray="5 4"' : ''} stroke-linecap="round" class="${se.anim ? 'pulso-ln' : ''}"/>`;
+      if (se.dots) { const mx = Math.max(...se.v.filter(v => v != null)); pts.forEach((pt, i) => { if (pt) s += `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="${se.v[i] === mx ? 4.5 : 2.6}" fill="${se.v[i] === mx ? '#f5c542' : se.c}"/>`; }); }
+    });
+    if (o.ev) { const cnt = {}; o.ev.forEach(e => { const i = Math.max(0, Math.min(13, Math.floor(Math.max(0, e.min - 0.01) / 5))); cnt[i] = (cnt[i] || 0) + 1; if (cnt[i] <= 2) s += `<text x="${x(i)}" y="${T - 14 + cnt[i] * 11}" font-size="11" text-anchor="middle">${e.k}</text>`; }); }
+    return `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;" role="img" aria-label="${o.aria || 'Pulso del Hergar por tramos de 5 minutos'}"><defs><linearGradient id="pulsoGr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e00507" stop-opacity=".7"/><stop offset="1" stop-color="#e00507" stop-opacity="0"/></linearGradient></defs>${s}</svg>`;
+  }
+  function pulsoLeyenda(items) { return `<div style="display:flex; flex-wrap:wrap; gap:10px; font-size:10.5px; color:#94a3b8; margin-top:2px;">${items.map(([c, t, dash]) => `<span><i style="display:inline-block; width:14px; height:0; border-top:3px ${dash ? 'dashed' : 'solid'} ${c}; vertical-align:middle; margin-right:4px;"></i>${t}</span>`).join('')}</div>`; }
+  function pulsoFrases(fr) { return `<div style="display:grid; gap:6px; margin-top:8px;">${fr.map(([k, t]) => `<div style="background:rgba(0,0,0,.25); border-left:3px solid ${k === 'up' ? '#2ed573' : k === 'down' ? '#ff8a3d' : '#4c8dff'}; border-radius:8px; padding:7px 10px; font-size:12px; line-height:1.45; color:#e2e8f0;">${t}</div>`).join('')}</div>`; }
+  function pulsoTemporada(t) {
+    const ps = ((t && t.partidos) || []).filter(p => pulsoDatos(p));
+    return { ps, D: ps.map(pulsoDatos) };
+  }
+  // Bloque de cada partido (Temporada → Partidos → 📊 Estadísticas del partido)
+  function pulsoPartidoHTML(t, p) {
+    const D = pulsoDatos(p); if (!D) return '';
+    const vs = D.v.filter(x => x != null); if (vs.length < 6 || vs.every(x => x <= 0)) return '';
+    const T = pulsoTemporada(t), med = T.D.length >= 3 ? pulsoMedia(T.D.filter(x => x !== D).map(x => x.v)) : null;
+    const ev = [...D.goles.map(g => ({ min: g.min, k: g.nuestro ? '⚽' : '🥅' })), ...D.cambios.map(k => ({ min: k + 1, k: '🔄' }))];
+    const fr = [];
+    const best = D.v.indexOf(Math.max(...vs));
+    fr.push(['info', `Su mejor tramo: <b>${PULSO_TR[best]}'</b>.`]);
+    const h1 = pulsoSuma(D.min, 0, 35, D.ini), h2 = pulsoSuma(D.min, 35, 70, D.ini);
+    if (h1 != null && h2 != null && h1 > 0) { const q = pulsoPct(h2, h1); if (q >= 15) fr.push(['up', `La <b>2.ª parte</b> tuvo más pulso que la 1.ª (+${q} %).`]); else if (q <= -15) fr.push(['down', `El ritmo bajó en la <b>2.ª parte</b> (${q} %).`]); }
+    const c = D.cambios.find(k => k >= 5 && k <= 64);
+    if (c != null) { const x = pulsoAntesDespues(D, c, 10); if (x && x.a > 0) { const q = pulsoPct(x.d, x.a); if (q >= 15) fr.push(['up', `Tras los <b>cambios del ${c}'</b>, el ritmo sube un <b>${q} %</b>.`]); else if (q <= -15) fr.push(['down', `Tras los <b>cambios del ${c}'</b>, el ritmo baja un <b>${-q} %</b>.`]); } }
+    const g = D.goles.find(x => !x.nuestro && x.min >= 3 && x.min <= 66);
+    if (g) { const x = pulsoAntesDespues(D, Math.round(g.min), 5); if (x && x.a != null && x.d != null) fr.push(x.d > x.a * 1.1 ? ['up', `Después de encajar en el ${Math.round(g.min)}', <b>el Hergar reaccionó</b>: más ritmo en los 5' siguientes.`] : x.d < x.a * 0.9 ? ['down', `Después de encajar en el ${Math.round(g.min)}', <b>al Hergar le costó reaccionar</b>.`] : ['info', `Después de encajar en el ${Math.round(g.min)}', el Hergar siguió al mismo ritmo.`]); }
+    if (med) { const tot = vs.reduce((s, x) => s + x, 0), tm = D.v.reduce((s, x, i) => s + (x != null && med[i] != null ? med[i] : 0), 0); const q = pulsoPct(tot, tm); if (q != null && Math.abs(q) >= 10) fr.push([q > 0 ? 'up' : 'down', `En conjunto, un <b>${q > 0 ? '+' : ''}${q} %</b> de pulso frente a su media de la temporada.`]); }
+    const leg = [['#e00507', 'Este partido']]; if (med) leg.push(['rgba(255,255,255,.45)', 'Media de la temporada', 1]);
+    return `<div style="font-size:11px; font-weight:700; color:#cbd5e1; margin:12px 0 4px;">💓 Pulso del Hergar <span style="font-weight:400; color:#94a3b8;">(la energía de sus acciones cada 5')</span></div>`
+      + pulsoSVG([...(med ? [{ v: med, c: 'rgba(255,255,255,.45)', w: 1.6, dash: 1 }] : []), { v: D.v, c: '#e00507', fill: 1, dots: 1 }], { ev, h: 160 })
+      + pulsoLeyenda(leg) + pulsoFrases(fr.slice(0, 4));
+  }
+  // Más análisis → Equipo → 💓 Pulso
+  function pulsoEquipoHTML(t) {
+    const T = pulsoTemporada(t);
+    if (T.D.length < 2) return `<div style="font-size:12.5px; color:#94a3b8; padding:6px 0;">Hacen falta al menos 2 partidos apuntados en directo o por el delegado (desde el 17 oct) para ver el pulso del equipo.</div>`;
+    const med = pulsoMedia(T.D.map(d => d.v)), ult = T.D.length >= 5 ? pulsoMedia(T.D.slice(-3).map(d => d.v)) : null;
+    const prom = (a, i0, i1) => { const xs = a.slice(i0, i1).filter(x => x != null); return xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null; };
+    const fr = [];
+    const f1 = prom(med, 5, 7), r1 = prom(med, 0, 5), f2 = prom(med, 12, 14), r2 = prom(med, 7, 12);
+    const q1 = r1 ? pulsoPct(f1, r1) : null, q2 = r2 ? pulsoPct(f2, r2) : null;
+    if (q1 != null && q2 != null) {
+      if (q1 <= -12 && q2 <= -12) fr.push(['down', `<b>Nos apagamos al final de cada parte:</b> en los últimos 10' de la 1.ª el ritmo baja un <b>${-q1} %</b>, y en los de la 2.ª, un <b>${-q2} %</b>.`]);
+      else {
+        if (q1 <= -12) fr.push(['down', `<b>Bajamos al final de la 1.ª parte:</b> −${-q1} % en los últimos 10' antes del descanso.`]);
+        if (q2 <= -12) fr.push(['down', `<b>Llegamos justos al final:</b> en los últimos 10' del partido el ritmo baja un <b>${-q2} %</b>.`]);
+        if (q2 >= 12) fr.push(['up', `<b>Acabamos fuertes:</b> los últimos 10' del partido tienen un <b>${q2} %</b> más de ritmo.`]);
+      }
+    }
+    const vm = med.filter(x => x != null), best = med.indexOf(Math.max(...vm)), worst = med.indexOf(Math.min(...vm));
+    if (best <= 1) fr.push(['up', `<b>Arrancamos fuerte:</b> el ${PULSO_TR[best]}' es el tramo con más pulso de todo el partido.`]);
+    else fr.push(['info', `Nuestro mejor tramo de media: <b>${PULSO_TR[best]}'</b>; el más flojo, <b>${PULSO_TR[worst]}'</b>.`]);
+    if (med[7] != null && med[6] != null && med[6] > 0) { const q = pulsoPct(med[7], med[6]); if (q >= 20) fr.push(['up', `<b>Salimos bien del descanso:</b> el 35-40' tiene un <b>${q} %</b> más de ritmo que el final de la 1.ª parte.`]); else if (q <= -20) fr.push(['down', `<b>Nos cuesta volver del descanso:</b> el 35-40' baja un <b>${-q} %</b>.`]); }
+    if (ult) { const a = ult.reduce((s, x) => s + (x || 0), 0), b = med.reduce((s, x) => s + (x || 0), 0), q = pulsoPct(a, b); if (q != null && Math.abs(q) >= 8) fr.push([q > 0 ? 'up' : 'down', q > 0 ? `<b>Vamos a más:</b> en los últimos 3 partidos el pulso es un <b>${q} %</b> más alto que la media de la temporada.` : `<b>Algo de bajón:</b> en los últimos 3 partidos el pulso es un <b>${-q} %</b> más bajo que la media de la temporada.`]); }
+    // Cambios y encajar
+    const ad = (lista, ancho) => { let a = 0, d = 0, n = 0; lista.forEach(([D, k]) => { const x = pulsoAntesDespues(D, k, ancho); if (x && x.a != null && x.d != null) { a += x.a; d += x.d; n++; } }); return n ? { a: a / n, d: d / n, n } : null; };
+    const C = ad(T.D.flatMap(D => D.cambios.filter(k => k >= 5 && k <= 64).map(k => [D, k])), 10);
+    const G = ad(T.D.flatMap(D => D.goles.filter(g => !g.nuestro && g.min >= 3 && g.min <= 66).map(g => [D, Math.round(g.min)])), 5);
+    const barra = (l, v, m) => `<div style="display:grid; grid-template-columns:84px minmax(0,1fr) 42px; align-items:center; gap:8px; font-size:12px; margin-top:6px;"><span style="color:#cbd5e1;">${l}</span><div style="height:11px; background:rgba(255,255,255,.08); border-radius:6px; overflow:hidden;"><i style="display:block; height:100%; width:${Math.max(2, v / m * 100)}%; background:linear-gradient(90deg,#b41438,#e00507); border-radius:6px;"></i></div><b style="text-align:right; font-family:'Barlow Condensed',sans-serif; font-size:15px;">${v.toFixed(2).replace('.', ',')}</b></div>`;
+    const bloque = (tit, X, txtA, txtD, frase) => {
+      if (!X || X.n < 2 || !(X.a > 0)) return '';
+      const m = Math.max(X.a, X.d) * 1.1, q = pulsoPct(X.d, X.a);
+      return `<div class="card"><div class="card-title">${tit}</div>${barra(txtA, X.a, m)}${barra(txtD, X.d, m)}${pulsoFrases([frase(q, X.n)])}<div style="font-size:10.5px; color:#64748b; margin-top:6px;">Puntos de acción por minuto de todo el equipo.</div></div>`;
+    };
+    const ultLeg = [['#e00507', `Media de la temporada (${T.D.length} partidos)`]]; if (ult) ultLeg.push(['#f5c542', 'Últimos 3 partidos', 1]);
+    return `<div class="card"><div class="card-title">💓 El pulso del Hergar</div>`
+      + `<div style="font-size:11.5px; color:#94a3b8; margin:-2px 0 6px;">La energía de las acciones de todo el equipo en cada tramo de 5' (disparos, pases, regates, defensas, paradas…).</div>`
+      + pulsoSVG([{ v: med, c: '#e00507', fill: 1, dots: 1, anim: 1 }, ...(ult ? [{ v: ult, c: '#f5c542', w: 2, dash: 1 }] : [])], { aria: 'Pulso medio del Hergar en la temporada' })
+      + pulsoLeyenda(ultLeg) + `</div>`
+      + (fr.length ? `<div class="card"><div class="card-title">🔍 Lo que dice el pulso</div>${pulsoFrases(fr)}</div>` : '')
+      + bloque('🔄 Antes y después de los cambios', C, "10' antes", "10' después", (q, n) => q >= 10 ? ['up', `Los cambios <b>suben el pulso un ${q} %</b> de media: el banquillo da energía. <span style="color:#94a3b8;">(${n} cambios)</span>`] : q <= -10 ? ['down', `Tras los cambios el ritmo <b>baja un ${-q} %</b> de media. <span style="color:#94a3b8;">(${n} cambios)</span>`] : ['info', `Con los cambios el ritmo <b>se mantiene</b>. <span style="color:#94a3b8;">(${n} cambios)</span>`])
+      + bloque('🥅 Cuando encajamos', G, "5' antes", "5' después", (q, n) => q >= 10 ? ['up', `Al encajar, <b>el Hergar aprieta más</b>: un ${q} % más de ritmo en los 5' siguientes. <span style="color:#94a3b8;">(${n} goles)</span>`] : q <= -10 ? ['down', `Al encajar, <b>nos cuesta reaccionar</b>: el ritmo baja un ${-q} % en los 5' siguientes. <span style="color:#94a3b8;">(${n} goles)</span>`] : ['info', `Al encajar, el equipo <b>sigue al mismo ritmo</b>. <span style="color:#94a3b8;">(${n} goles)</span>`])
+      + `<div style="font-size:11px; color:#94a3b8; text-align:center; margin:8px 0;">El ritmo de cada niño, en <a href="#" onclick="event.preventDefault(); pulsoIrPrime()" style="color:#f5c542;">⚡ Prime ›</a></div>`;
+  }
+  function pulsoAnimar() { try { document.querySelectorAll('#pulsoLista .pulso-ln').forEach(p => { const l = p.getTotalLength(); p.style.strokeDasharray = l; p.style.strokeDashoffset = l; p.getBoundingClientRect(); p.style.transition = 'stroke-dashoffset 1.1s ease'; p.style.strokeDashoffset = 0; }); } catch (e) {} }
+  window.pulsoIrPrime = function () { const b = document.querySelector('#tmpMasPanel [data-nom="⚡ Prime"]'); if (b) b.click(); };
   window.v206PrimeModo = function (m, id) {
     v206PrimeModo = m;
     const el = document.getElementById('v206Prime_' + id);
@@ -17066,7 +17218,7 @@
     btn.setAttribute('aria-expanded', abierto ? 'true' : 'false');
     btn.classList.toggle('sec-activo', secActivo && !abierto);
     const act = panelMas.querySelector('.subtab-btn.active');
-    if (txt) txt.textContent = abierto ? 'ocultar ▴' : (act && act.dataset.nom ? act.dataset.nom.replace(/^\S+\s/, '') + ' · cambiar ▾' : '20 apartados en 3 bloques ▾'); // v282: dice cuál estás viendo
+    if (txt) txt.textContent = abierto ? 'ocultar ▴' : (act && act.dataset.nom ? act.dataset.nom.replace(/^\S+\s/, '') + ' · cambiar ▾' : '21 apartados en 3 bloques ▾'); // v282: dice cuál estás viendo
   }
   // v276 · el adelanto de cada tarjeta de «Más análisis» (una cifra de la temporada o qué vas a ver)
   function maAdelantos() {
@@ -17084,6 +17236,7 @@
       comp: () => 'Dos niños, cara a cara',
       banq: () => 'Qué cambia con los cambios',
       prime: () => 'El tramo en que cada niño rinde más',
+      pulso: () => { try { const T = pulsoTemporada(t); return T.D.length >= 2 ? 'Cuándo aprieta y cuándo se apaga el equipo' : 'La energía del equipo cada 5 minutos'; } catch (e) { return ''; } },
       fire: () => { try { const R = ofTemporada(t); const v = Object.values(R.porId).reduce((a, o) => a + o.veces, 0); return v ? cif(v, v === 1 ? 'vez on fire' : 'veces on fire') : 'Quién se enciende en los partidos'; } catch (e) { return 'Quién se enciende en los partidos'; } },
       calor: () => 'El peso de cada niño, partido a partido',
       grandes: () => 'Quién se crece contra los fuertes',
@@ -17663,6 +17816,7 @@
     subCadenas: (t) => { try { document.getElementById('cadenasLista').innerHTML = cadenasEquipoHTML(t); } catch (e) { console.error('Cadenas:', e); } }, // v397: sociedades dentro («Las conexiones») // v206 · v364: + sociedades goleadoras
     subOnFire: (t) => { try { document.getElementById('onFireLista').innerHTML = ofEquipoHTML(t); } catch (e) { console.error('On fire:', e); } }, // v362
     subPrime: (t) => { try { document.getElementById('primeLista').innerHTML = primeEquipoHTML(t); } catch (e) { console.error('Prime:', e); } }, // v206
+    subPulso: (t) => { try { document.getElementById('pulsoLista').innerHTML = pulsoEquipoHTML(t); pulsoAnimar(); } catch (e) { console.error('Pulso:', e); } }, // v417
     subMapaCalor: (t) => { try { document.getElementById('mapaCalorLista').innerHTML = mapaCalorHTML(t); mapaCalorAlFinal(); } catch (e) { console.error('Mapa de calor:', e); } }, // v206 · v208: al final
     subContexto: (t) => { try { document.getElementById('contextoLista').innerHTML = ctxContextoHTML(t); } catch (e) { console.error('Contexto:', e); } }, // v97
     subComparativa: (t) => { pintarComparativa(t); try { pintarCompVs(t); } catch (e) { console.error('Comparativa:', e); } }, // v167
@@ -18486,6 +18640,7 @@
       companeros: [companerosExplicacionHTML()],
       b2b: [b2bExplicacionHTML()],
       banquillo: [banquilloExplicacionHTML()],
+      pulso: [P(`La energía del Hergar en cada tramo de 5': la suma de los puntos de las acciones de <strong>todos los niños</strong> en esos minutos (disparos, pases clave, pases al área, regates, acciones defensivas, paradas, faltas recibidas… y también lo malo, que resta). Sale del registro minuto a minuto, así que solo cuentan los partidos apuntados en directo o por el delegado desde el 17 oct (los cargados a mano no tienen minutos; con «Llegué tarde», desde la llegada). En la temporada se hace la media de cada tramo, y se compara el ritmo 10' antes y 10' después de los cambios y 5' antes y 5' después de encajar, siempre dentro de la misma parte. El ritmo de cada niño está en ⚡ Prime.`)],
       prime: [P(`Cuándo aparece más cada niño: los puntos de sus acciones (lo bueno y lo malo que hace él) en cada tramo, frente a su propia media. Se mira de dos formas: según el tiempo que lleva seguido en el campo y según el minuto del partido.`, `<strong>100 %</strong> es su nivel normal. Un 130 % no quiere decir que haga más que otro, sino cuándo rinde mejor él. No cuenta lo que suma el equipo por los goles, así que las goleadas no influyen.`, `Sale con los partidos apuntados en directo desde el 17 de octubre: con menos de 150' medidos es provisional, y un tramo con menos de 20' no se da. «Partes enteras»: casi siempre juega la parte completa, así que cuenta su minuto del partido. El portero no se calcula.`)],
       onfire: [P(`Un niño se pone <strong>🔥 on fire</strong> cuando hace ${OF_N1} acciones buenas en ${OF_V1} minutos, y <strong>☄️ imparable</strong> (la llama se vuelve azul) si sigue encendido y llega a ${OF_N2} en ${OF_V2} minutos. Se enfría tras ${OF_ENF} minutos sin ninguna acción buena o al salir del campo.`, `Cuentan como buenas: gol, asistencia, pase clave, pase al área, regate, tiro a puerta (o al palo), acción defensiva (y la clave) y parada. Los tiros sin peligro y los fallos no cuentan, y un fallo no apaga la llama. Es solo para divertirse: no cambia el impacto ni el MVP.`, `En directo se ve la llama en el campo de Partido y en el Modo TV. Los partidos jugados antes de la app v292 (desde el 17 de octubre) se calculan con el registro minuto a minuto y salen con ≈: cada minuto en que sus acciones suman puntos cuenta como una acción buena, así que si hizo dos en el mismo minuto cuenta solo una.`)],
       calor: [P(`Cada casilla es el <strong>peso en el equipo</strong> de un niño en un partido: frente a sus compañeros de ese mismo partido, así que una goleada no lo pinta todo de verde. Verde, por encima; rojo, por debajo.`, `Regularidad (desde 3 partidos), por el color de sus casillas: 🎯 regular, al menos 2 de cada 3 partidos del mismo color; 🎢 irregular, alterna verdes y rojas (al menos 1 de cada 4 de cada); 〰️ normal, el resto. Tocando una casilla se abre su ficha de ese partido.`)],
@@ -18532,6 +18687,7 @@
     { id: 'b2b', b: 'jug', t: '📦 Box-to-box', kw: 'box to box llega a todo ataque defensa' },
     { id: 'banquillo', b: 'jug', t: '🔄 Efecto del banquillo', kw: 'banquillo cambios suplentes titular suplente' },
     { id: 'prime', b: 'jug', t: '⚡ Prime', kw: 'prime tramo cuando rinde cansancio' },
+    { id: 'pulso', b: 'equ', t: '💓 Pulso del equipo', kw: 'pulso ritmo energia equipo tramos apaga cansancio cambios encajar' },
     { id: 'onfire', b: 'jug', t: '🔥 On fire', kw: 'on fire llama fuego imparable encendido racha directo' },
     { id: 'calor', b: 'jug', t: '🗓️ Mapa de calor', kw: 'mapa calor regularidad regular irregular casillas' },
     { id: 'grandes', b: 'jug', t: '🏟️ Se crecen en los grandes', kw: 'grandes partidos grandes se crece' },
@@ -21702,7 +21858,7 @@ function ajPintar() {
   x += `<div class="aj-g"><div class="aj-gt">⚽ Goles en directo</div><div class="aj-box">${ajFila('📳', 'Vibrar con los goles', vib ? 'Con el visor abierto' : 'Este móvil no deja vibrar a las webs', `<span class="aj-sw${a.vibra && vib ? ' on' : ''}"></span>`, 'ajTog(\'vibra\')', !vib)}${ajFila('🔊', 'Sonido de gol', 'Un rugido corto de grada, con el visor abierto', `<span class="aj-sw${a.sonido ? ' on' : ''}"></span>`, 'ajTog(\'sonido\')')}</div></div>`;
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v416</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v417</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   inn = h.querySelector('.vh-in.aj'); inn.scrollTop = sc;

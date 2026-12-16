@@ -2318,6 +2318,9 @@
   #perfilHero .ph-n { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:7px 4px; text-align:center; }
   #perfilHero .ph-n b { display:block; font-family:'Montserrat',sans-serif; font-weight:900; font-size:24px; color:#fff; }
   #perfilHero .ph-n span { font-size:10px; color:#94a3b8; }
+  /* v418 · ✨ brillo de una pasada al abrir la ficha: raya de luz por la foto y destello suave por el dorsal gigante */
+  #perfilHero .ph-luz { position:absolute; top:-20%; bottom:-20%; left:0; width:45%; pointer-events:none; background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.85) 50%,rgba(255,255,255,0)); transform:translateX(-160%) skewX(-20deg); }
+  #perfilHero .ph-dl { position:absolute; inset:0; color:transparent; -webkit-background-clip:text; background-clip:text; background-image:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.32) 50%,transparent 58%); background-size:300% 100%; background-position:150% 0; opacity:0; pointer-events:none; }
   /* 9 · pantalla de entrada */
   /* v302 · las reglas de la pantalla de entrada (#splashV260) están ahora en <head>, para que se pinte antes que nada */
   @keyframes v260Late { 50% { transform:scale(1.06); box-shadow:0 0 70px rgba(180,20,56,.75); } }
@@ -2822,6 +2825,7 @@
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v418 (visor, sin cambios en la app) · ✨ Brillo de una pasada en la ficha del niño: al abrirla, una raya de luz cruza la foto (con el aro encendido un momento) y un destello suave el dorsal gigante, una sola vez; con «reducir movimiento», nada.
   // v417 (visor, sin cambios en la app) · 💓 Pulso del equipo: la energía de las acciones de todos los niños cada 5' (registro minuto a minuto); en cada partido de Temporada → Partidos (📊 Estadísticas, con goles y cambios y frente a la media) y en Más análisis → Equipo → 💓 Pulso (media de la temporada, últimos 3 partidos, patrones, antes/después de los cambios y de encajar). El de cada niño sigue en ⚡ Prime.
   // v416 (visor; app v310) · 🎙️ Locutor del Modo TV: narración hablada opcional (apagada por defecto, cada móvil elige en el botón junto a «Salir del modo TV»): Solo goles · Lo importante · Todo. Voz grabada con ElevenLabs desde la app (locutor/locutor.mp3 + locutor.json); encadena frase + nombre + marcador, datos de cada gol, Liga al inicio, resumen en descanso y final, y un dato en los ratos tranquilos.
   // v415 (visor; app v309) · ⚙️ Mis ajustes: rueda junto a 📺 TV (y «Mis ajustes» al pie) con Sencillo/Completo, Mi hijo y su color (foto, Ranking, Goleadores y Mapa de calor), avisos a la carta (etiquetas de OneSignal: goles del Hergar y del rival, descanso y final, resumen listo, alineación, cambios de hora y «cuando participa tu niño»), pestaña al abrir (el día de partido, siempre Partido), hasta 3 apartados fijados arriba de Temporada, vibración y sonido de gol, y modo ahorro.
@@ -3630,13 +3634,14 @@
     meta += ` · dorsal ${j.dorsal ?? '–'} · ${j.partidos || 0} ${j.partidos === 1 ? 'partido' : 'partidos'}`;
     const N = esPortero ? [[j.paradas || 0, '🧤 paradas', '', 'par'], [j.partidos || 0, '📋 partidos', '', 'min'], [j.minutos || 0, '⏱ minutos', "'", 'min']]
       : [[j.goles || 0, '⚽ goles', '', 'goles'], [j.asistencias || 0, '🅰️ asistencias', '', 'asis'], [j.minutos || 0, '⏱ minutos', "'", 'min']]; // v347: cada cifra abre su desglose
-    h.innerHTML = `<div class="ph-dorsal" aria-hidden="true">${escHtml(j.dorsal ?? '')}</div><div class="ph-sombra"></div>
-      <div class="ph-foto">${foto ? `<img src="${foto}" alt="">` : escHtml(j.dorsal ?? '')}</div>
+    h.innerHTML = `<div class="ph-dorsal" aria-hidden="true">${escHtml(j.dorsal ?? '')}<span class="ph-dl">${escHtml(j.dorsal ?? '')}</span></div><div class="ph-sombra"></div>
+      <div class="ph-foto">${foto ? `<img src="${foto}" alt="">` : escHtml(j.dorsal ?? '')}<i class="ph-luz" aria-hidden="true"></i></div>
       <div class="ph-info"><div class="ph-nom">${escHtml(j.name || '')}</div><div class="ph-meta">${escHtml(meta)}</div></div>
       <div class="ph-nums">${N.map(([v, l, s, dk]) => `<div class="ph-n" ${d347Attr(j.id, dk)} style="cursor:pointer;"><b class="d347-u" data-v="${Number(v) || 0}" data-s="${s || ''}">${hitoNum(Number(v) || 0)}${s || ''}</b><span>${l}</span></div>`).join('')}</div>`;
     m.classList.add('con-hero');
     try { fi272Volar(h, foto); } catch (e) { console.error('Foto → ficha:', e); } // v272
     try { fl403FichaEntra(h); } catch (e) {} // v403 · todo fluye
+    try { br418Brillo(h); } catch (e) {} // v418 · brillo de una pasada
     if (V260_RM) return;
     const bs = [...h.querySelectorAll('.ph-n b')], t0 = performance.now() + 250, dur = 1100;
     bs.forEach(b => { b.textContent = '0' + b.dataset.s; });
@@ -3648,6 +3653,17 @@
     requestAnimationFrame(paso);
   }
 
+
+  // ── v418 · ✨ brillo de una pasada: cuando la foto se coloca la cruza una raya de luz (con el aro encendido un momento) y después el dorsal gigante; una sola vez por ficha abierta ──
+  function br418Brillo(h) {
+    if (V260_RM || !h) return;
+    const pf = h.querySelector('.ph-foto'), luz = h.querySelector('.ph-luz'), dl = h.querySelector('.ph-dl'); if (!pf || !luz) return;
+    const vuela = pf.style.opacity === '0'; // v272: la foto llega volando desde donde se tocó (y ya enciende el aro al llegar)
+    const t = vuela ? 470 : 900, ez = 'cubic-bezier(.45,0,.25,1)';
+    luz.animate([{ transform: 'translateX(-160%) skewX(-20deg)' }, { transform: 'translateX(330%) skewX(-20deg)' }], { duration: 800, delay: t, easing: ez, fill: 'both' });
+    if (!vuela) pf.animate([{ boxShadow: '0 0 30px rgba(224,64,94,.45)', borderColor: '#e0405e' }, { boxShadow: '0 0 46px rgba(255,120,150,.9)', borderColor: '#ff8aa3', offset: .4 }, { boxShadow: '0 0 30px rgba(224,64,94,.45)', borderColor: '#e0405e' }], { duration: 900, delay: t + 50, easing: 'ease-out' });
+    if (dl) dl.animate([{ opacity: 1, backgroundPosition: '150% 0' }, { opacity: 1, backgroundPosition: '-20% 0', offset: .85 }, { opacity: 0, backgroundPosition: '-50% 0' }], { duration: 1100, delay: t + 150, easing: ez, fill: 'both' });
+  }
 
   // ══ v272 (visor) · 🎬 alineación de tele · 📸 foto → ficha · ↔️ deslizar entre partidos · 🟨 iconos de eventos animados ══
 
@@ -21858,7 +21874,7 @@ function ajPintar() {
   x += `<div class="aj-g"><div class="aj-gt">⚽ Goles en directo</div><div class="aj-box">${ajFila('📳', 'Vibrar con los goles', vib ? 'Con el visor abierto' : 'Este móvil no deja vibrar a las webs', `<span class="aj-sw${a.vibra && vib ? ' on' : ''}"></span>`, 'ajTog(\'vibra\')', !vib)}${ajFila('🔊', 'Sonido de gol', 'Un rugido corto de grada, con el visor abierto', `<span class="aj-sw${a.sonido ? ' on' : ''}"></span>`, 'ajTog(\'sonido\')')}</div></div>`;
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v417</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v418</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   inn = h.querySelector('.vh-in.aj'); inn.scrollTop = sc;

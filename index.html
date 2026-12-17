@@ -1413,6 +1413,58 @@
   @keyframes nv360Trineo { 0% { transform:translate(-200px,46px) rotate(-7deg); } 50% { transform:translate(110px,6px) rotate(-4deg); } 100% { transform:translate(440px,26px) rotate(-7deg); } }
   .par360 .par-guir { position:absolute; left:0; top:0; width:100%; height:30px; }
   .par360 .par-luz { position:absolute; top:13px; width:7px; height:10px; margin-left:-3.5px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%; animation:nv360Encender .35s ease-out both, nv360Titilar 1.8s ease-in-out infinite; }
+  /* v420 · 🧠 Trivial del parón */
+  .tq-tira { display:flex; align-items:center; gap:10px; width:100%; border:0; border-radius:14px; padding:10px 12px; color:#fff; text-align:left; cursor:pointer; font-family:'Inter',sans-serif; position:relative; overflow:hidden; }
+  .par360 .tq-tira { margin:8px 0 2px; }
+  .tq-tira .q { font-size:26px; flex:none; } .tq-tira b { display:block; font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; } .tq-tira small { display:block; font-size:11.5px; }
+  .tq-tira .go { margin-left:auto; flex:none; border-radius:20px; padding:6px 12px; font-family:'Montserrat',sans-serif; font-weight:900; font-size:12px; }
+  .tq-tira.nueva { background:linear-gradient(100deg,#9b0f2f,#d42a4c 55%,#9b0f2f); border:2px solid #f5c542; padding:12px; animation:tq420Aura 2.6s ease-out 3; }
+  @keyframes tq420Aura { 0% { box-shadow:0 0 0 0 rgba(245,197,66,.7); } 70% { box-shadow:0 0 0 12px rgba(245,197,66,0); } 100% { box-shadow:0 0 0 0 rgba(245,197,66,0); } }
+  .tq-tira.nueva::after { content:''; position:absolute; top:-20%; bottom:-20%; left:0; width:35%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent); transform:translateX(-150%) skewX(-20deg); animation:tq420Brillo 3.5s ease-in-out .8s 3; pointer-events:none; }
+  @keyframes tq420Brillo { 0%,55% { transform:translateX(-150%) skewX(-20deg); } 100% { transform:translateX(400%) skewX(-20deg); } }
+  .tq-tira.nueva .q { font-size:32px; animation:tq420Regalo 1.2s ease-in-out .5s 3; }
+  @keyframes tq420Regalo { 0%,100% { transform:rotate(0); } 20% { transform:rotate(-14deg) scale(1.1); } 40% { transform:rotate(12deg) scale(1.1); } 60% { transform:rotate(-6deg); } }
+  .tq-tira.nueva b { font-size:15px; } .tq-tira.nueva small { color:#ffe1e7; } .tq-tira.nueva .go { background:#f5c542; color:#5c0a1d; }
+  .tq-tira .nb { display:inline-block; vertical-align:2px; margin-right:6px; background:#f5c542; color:#5c0a1d; font-family:'Montserrat',sans-serif; font-weight:900; font-size:9.5px; border-radius:6px; padding:1px 5px; letter-spacing:.5px; }
+  .tq-tira.fina { padding:7px 10px; background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.1); border-radius:12px; }
+  .tq-tira.fina .q { font-size:16px; } .tq-tira.fina b { font-family:'Inter',sans-serif; font-weight:700; font-size:12.5px; color:#e2e8f0; } .tq-tira.fina .go { background:transparent; color:#94a3b8; padding:0; font-family:'Inter',sans-serif; font-weight:700; }
+  .tq-noint { display:block; margin:2px auto 0; background:none; border:0; color:#94a3b8; font-size:11.5px; text-decoration:underline; min-height:32px; cursor:pointer; position:relative; z-index:1; }
+  #tq420Solo .tq-tira { margin-bottom:4px; }
+  .tq-hoja { position:fixed; inset:0; z-index:9000; background:rgba(0,0,0,.6); display:flex; align-items:flex-end; justify-content:center; }
+  .tq-hoja[hidden] { display:none; }
+  .tq-hoja .in { width:100%; max-width:480px; max-height:92vh; overflow-y:auto; background:#0f1522; border-radius:22px 22px 0 0; padding:10px 12px calc(24px + env(safe-area-inset-bottom)); display:grid; gap:12px; animation:tq420Sube .35s cubic-bezier(.2,.9,.3,1); }
+  @keyframes tq420Sube { from { transform:translateY(100%); } }
+  .tq-hoja .top { display:flex; align-items:center; justify-content:space-between; position:sticky; top:-10px; background:#0f1522; padding:6px 2px; z-index:2; }
+  .tq-hoja .top b { font-family:'Montserrat',sans-serif; font-weight:900; font-size:16px; color:#fff; } .tq-hoja .top .x { min-width:44px; min-height:44px; border:0; border-radius:12px; background:#1e293b; color:#fff; font-size:18px; cursor:pointer; }
+  #tqCuerpo { display:grid; gap:12px; }
+  .tq-cd { background:#151c2c; border-radius:18px; padding:14px; }
+  .tq-cd h3 { margin:0 0 10px; font-family:'Montserrat',sans-serif; font-weight:900; font-size:15px; color:#fff; }
+  .tq-chips { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 12px; } .tq-chips span { background:#0f1522; border:1px solid #243049; border-radius:20px; padding:4px 10px; font-size:12.5px; font-weight:700; color:#e2e8f0; } .tq-chips .fu { color:#ffb347; } .tq-chips .fu.apa { color:#64748b; }
+  .tq-pr small { display:flex; justify-content:space-between; color:#94a3b8; font-size:12px; font-weight:600; } .tq-pr small em { font-style:normal; color:#f5c542; }
+  .tq-pr h4 { margin:4px 0 10px; font-family:'Montserrat',sans-serif; font-weight:800; font-size:17px; line-height:1.25; color:#fff; }
+  .tq-ops { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .tq-op { min-height:56px; border-radius:14px; border:2px solid #243049; background:#0f1522; color:#fff; display:flex; align-items:center; gap:8px; padding:6px 8px; text-align:left; font-weight:700; font-size:13.5px; cursor:pointer; font-family:'Inter',sans-serif; min-width:0; overflow-wrap:anywhere; }
+  .tq-op img, .tq-op .ini { width:40px; height:40px; border-radius:50%; object-fit:cover; flex:none; border:2px solid #e0405e; }
+  .tq-op .ini { display:flex; align-items:center; justify-content:center; background:#334155; font-weight:900; }
+  .tq-op.ok { border-color:#22c55e; background:rgba(34,197,94,.15); } .tq-op.ko { border-color:#ef4444; background:rgba(239,68,68,.12); animation:tq420Tiembla .35s; }
+  @keyframes tq420Tiembla { 25% { transform:translateX(-4px); } 75% { transform:translateX(4px); } }
+  .tq-fb { margin-top:10px; border-radius:12px; padding:10px 12px; font-size:13.5px; } .tq-fb.ok { background:rgba(34,197,94,.12); color:#bbf7d0; } .tq-fb.ko { background:rgba(239,68,68,.1); color:#fecaca; }
+  .tq-sig { margin-top:10px; width:100%; min-height:46px; border:0; border-radius:12px; background:rgb(180,20,56); color:#fff; font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; cursor:pointer; } .tq-sig.gris { background:#334155; }
+  .tq-exgo { background:#1e293b; border:1px solid #f5c542; color:#f5c542; } .tq-ex { margin-top:12px; padding-top:12px; border-top:1px solid #243049; }
+  .tq-fin { text-align:center; padding:6px 0 2px; } .tq-fin .big { font-family:'Montserrat',sans-serif; font-weight:900; font-size:40px; line-height:1; color:#fff; } .tq-fin .pl { font-family:'Montserrat',sans-serif; font-weight:900; font-size:26px; color:#f5c542; } .tq-fin p { margin:6px 0 0; color:#94a3b8; font-size:13px; }
+  .tq-vit { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; } .tq-vit .tr { text-align:center; font-size:11px; color:#cbd5e1; line-height:1.25; } .tq-vit .tr img { width:100%; aspect-ratio:1; object-fit:contain; } .tq-vit .tr.no img { filter:grayscale(1) brightness(.35); } .tq-vit .tr.no { color:#64748b; } .tq-vit .tr b { display:block; color:#fff; font-size:11.5px; } .tq-vit .tr.no b { color:#94a3b8; }
+  .tq-un { display:grid; gap:8px; } .tq-un .u { display:flex; align-items:center; gap:10px; background:#0f1522; border:1px solid #243049; border-radius:14px; padding:10px; width:100%; color:#e2e8f0; text-align:left; cursor:pointer; } .tq-un .u .ic { font-size:24px; flex:none; width:34px; text-align:center; } .tq-un .u b { display:block; color:#fff; font-size:13.5px; } .tq-un .u small { color:#94a3b8; font-size:12px; } .tq-un .u.si { border-color:#f5c542; background:rgba(245,197,66,.08); } .tq-un .u.si small { color:#f5c542; }
+  .tq-tit { font-family:'Montserrat',sans-serif; font-weight:900; font-size:20px; color:#f5c542; } .tq-bar { height:8px; border-radius:5px; background:#0f1522; overflow:hidden; margin:6px 0 4px; } .tq-bar i { display:block; height:100%; background:linear-gradient(90deg,#e0405e,#f5c542); }
+  .tq-niv { display:flex; justify-content:space-between; gap:4px; font-size:11px; color:#64748b; } .tq-niv .on { color:#f5c542; font-weight:700; } .tq-nota { margin:8px 0 0; font-size:12.5px; color:#94a3b8; }
+  .tq-avs { background:#1e293b; border:2px solid #f5c542; border-radius:14px; padding:12px; } .tq-avs b { color:#fff; font-family:'Montserrat',sans-serif; font-weight:900; font-size:15px; } .tq-avs p { margin:6px 0 10px; color:#cbd5e1; font-size:13.5px; } .tq-avs div { display:grid; grid-template-columns:1fr 1fr; gap:8px; } .tq-avs button { min-height:44px; border-radius:10px; border:0; font-family:'Montserrat',sans-serif; font-weight:800; font-size:13px; color:#fff; background:#334155; cursor:pointer; } #tqAvNo { background:rgb(180,20,56); }
+  .tq-mini { position:fixed; inset:0; z-index:9100; background:rgba(0,0,0,.7); display:flex; align-items:center; justify-content:center; padding:16px; } .tq-mini[hidden] { display:none; } .tq-mini .hj { max-width:380px; width:100%; background:#151c2c; border-radius:20px; padding:18px; } .tq-mini h3 { margin:0 0 6px; font-family:'Montserrat',sans-serif; font-weight:900; font-size:18px; color:#fff; } .tq-mini p { margin:0 0 8px; color:#cbd5e1; font-size:14px; }
+  .tq-dip { border-radius:16px; padding:18px 16px; text-align:center; background:radial-gradient(circle at 50% 0,#5c0a1d,#1a0a10 70%); border:2px solid #f5c542; } .tq-dip .de { font-size:11px; color:#fcd9a0; letter-spacing:1px; } .tq-dip .cp { width:84px; } .tq-dip .ti { font-family:'Montserrat',sans-serif; font-weight:900; font-size:26px; line-height:1.1; color:#f5c542; margin:6px 0; } .tq-dip .sb { font-size:12.5px; color:#e2e8f0; }
+  .tq-dip .nums { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:10px; } .tq-dip .nums div { background:rgba(255,255,255,.06); border-radius:10px; padding:6px 2px; font-size:10.5px; color:#cbd5e1; } .tq-dip .nums b { display:block; font-family:'Montserrat',sans-serif; font-weight:900; font-size:20px; color:#fff; } .tq-dip .tro { display:flex; justify-content:center; gap:4px; margin-top:10px; } .tq-dip .tro img { width:34px; }
+  .tq-wa { margin-top:10px; width:100%; min-height:46px; border:0; border-radius:12px; background:#25d366; color:#08310f; font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; cursor:pointer; }
+  .tq-toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:#1e293b; border:1px solid #334155; color:#e2e8f0; font-size:13px; padding:10px 14px; border-radius:12px; z-index:9200; max-width:340px; width:calc(100% - 32px); text-align:center; }
+  .tq-cf { position:fixed; inset:0; pointer-events:none; z-index:9300; overflow:hidden; } .tq-cf i { position:absolute; top:-10px; width:7px; height:11px; border-radius:2px; animation:tq420Cae 1.8s ease-in forwards; } @keyframes tq420Cae { to { transform:translateY(100vh) rotate(540deg); opacity:0; } }
+  body.tq-oro .mini-cab { background:linear-gradient(90deg,#a87b0a,#d4a017,#a87b0a); border-bottom-color:#ffe08a; } body.tq-oro .mini-cab .tit small { color:#fff7d6; } body.tq-oro .match-header { border-bottom-color:#f5c542; } body.tq-oro .card-title::before { background:#f5c542; }
+  @media (prefers-reduced-motion:reduce) { .tq-tira, .tq-tira::after, .tq-tira .q, .tq-hoja .in, .tq-op, .tq-cf i { animation:none !important; } }
   /* 💥 choque de escudos en el cartel de Día de partido (la primera vez que se abre ese día) */
   .cartel.dp.ch-pre .ca-eq.i, .cartel.dp.ch-pre .ca-eq.d { animation:none; } .cartel.dp.ch-pre .ca-esc, .cartel.dp.ch-pre .ca-vs { opacity:0; }
   .cartel.dp.choque .ca-eq.i, .cartel.dp.choque .ca-eq.d { animation:none; }
@@ -1584,6 +1636,7 @@
       <div id="semanaFranja" style="display:none; margin-bottom:10px;"></div>
       <div class="card" id="recordsHoyCard" style="display:none;"></div>
       <div class="card" id="alineacionFinCard" style="display:none; cursor:pointer;" onclick="abrirAlineacionFinal()" role="button" aria-label="Ver la alineación del partido"></div>
+      <div id="tq420Solo" style="display:none;"></div><!-- v420 · 🧠 Trivial del parón (cuando no sale el cartel) -->
       <div class="card" id="proximoPartidoCard" style="display:none;"></div>
       <div class="card" id="informeIACard" style="display:none;">
         <div class="card-title">🤖 Informe del partido (IA)</div>
@@ -2825,6 +2878,7 @@
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v420 (visor, sin cambios en la app) · 🧠 Trivial del parón: 3 preguntas al día (la 3.ª difícil, vale doble) del día después del último partido al día antes del primero de vuelta, solo en parón de verdad; salen solas de los datos (mismas para todos cada día); franja en el cartel del parón (llamativa con preguntas nuevas, fina al contestarlas, «No me interesa»), hoja con preguntas, vitrina, premios, título por % de aciertos y diploma para compartir; pregunta extra de «Mi hijo» 1 de cada 3 días; cerrar o salir del visor a mitad cuenta como hecho; ?trivial=prueba (un ejemplo de cada tipo) y ?trivial=demo (jugar fuera del parón).
   // v419 (visor, sin cambios en la app) · 🎄 El cartel del parón navideño se queda hasta el 6 de enero aunque falten menos de 10 días para volver (este año se vuelve el 9-10 de enero); fuera de Navidad sigue la regla de 10 días o más.
   // v418 (visor, sin cambios en la app) · ✨ Brillo de una pasada en la ficha del niño: al abrirla, una raya de luz cruza la foto (con el aro encendido un momento) y un destello suave el dorsal gigante, una sola vez; con «reducir movimiento», nada.
   // v417 (visor, sin cambios en la app) · 💓 Pulso del equipo: la energía de las acciones de todos los niños cada 5' (registro minuto a minuto); en cada partido de Temporada → Partidos (📊 Estadísticas, con goles y cambios y frente a la media) y en Más análisis → Equipo → 💓 Pulso (media de la temporada, últimos 3 partidos, patrones, antes/después de los cambios y de encajar). El de cada niño sigue en ⚡ Prime.
@@ -11370,6 +11424,7 @@
 
     pintarInformeIA(matchData);
     pintarProximoPartido();
+    try { tqPintar(); } catch (e) {} // v420
     try { pintarResumenUltimo(matchData); } catch (e) { console.error('Resumen del partido:', e); }
     try { pintarRecordsHoy(matchData); } catch (e) { console.error('Récords personales:', e); } // v150
     try { ofActualizar(matchData); } catch (e) { console.error('On fire:', e); } // v362
@@ -17887,6 +17942,7 @@
     semActualizar(); // v179
     try { numPintar(); } catch (e) { console.error('Números:', e); } // v230
     try { ddIntentar(); } catch (e) { console.error('Dato del día:', e); } // v236
+    try { tqPintar(); } catch (e) { console.error('Trivial:', e); } // v420
   });
 
   // ── v176 · ⭐ MI HIJO: cada familia elige a su jugador una vez y tiene su página en una 5.ª pestaña ──
@@ -18570,6 +18626,7 @@
     try { semActualizar(); } catch (e) {} // v179
     if (ultimoPerfilAbiertoId != null) reabrirPerfilActual();
     if (typeof pintarProximoPartido === 'function') pintarProximoPartido();
+    try { tqPintar(); } catch (e) {} // v420
     if (ultimaLiga) { try { pintarLigaEquipos(ultimaLiga); renderLigaViewerJornada(); pintarLigaClasificacion(ultimaLiga); } catch (e) {} }
     try { pintarCabeceraPartido(ultimoMatchData); if (ultimoMatchData) pintarCampo(ultimoMatchData); } catch (e) {} // v211: escudos y fotos
     try { if (ultimaTemporada) pintarPartidos(ultimaTemporada); } catch (e) {} // v211: escudos del historial
@@ -19788,6 +19845,7 @@
     try { ft361Liga(liga); } catch (e) { console.error('Fiestas:', e); } // v361 · última jornada y campeones
     try { tmpCambio(); if (ultimaTemporada) pintarPartidos(ultimaTemporada); } catch (e) { console.error('Suerte y nivel:', e); } // v153 · v175: con la Liga nueva, cada apartado se recalcula al abrirlo
     pintarProximoPartido(); // v72
+    try { tqPintar(); } catch (e) {} // v420
     try { semActualizar(); } catch (e) {} // v179
     try { ddIntentar(); } catch (e) {} // v236
     if (ultimoMatchData) { try { pintarResumenUltimo(ultimoMatchData); pintarRecordsHoy(ultimoMatchData); } catch (e) { console.error('Resumen:', e); } } // v164: al publicar o quitar el próximo partido
@@ -21309,9 +21367,420 @@
       <div class="par-n">${d}<small>días</small></div>
       <div class="par-eqs">${L}<b>VS</b>${V}</div>
       <div class="par-riv">${escHtml(rival.nombre || '')}</div>
-      <div class="par-f">${dS.charAt(0).toUpperCase() + dS.slice(1)} ${info.f.getDate()} ${meses[info.f.getMonth()]}${p.hora ? ' · ' + escHtml(p.hora) : ''}${jor} · ${esCasa ? '🏠 en casa' : '🚌 fuera'}</div>
+      <div class="par-f">${dS.charAt(0).toUpperCase() + dS.slice(1)} ${info.f.getDate()} ${meses[info.f.getMonth()]}${p.hora ? ' · ' + escHtml(p.hora) : ''}${jor} · ${esCasa ? '🏠 en casa' : '🚌 fuera'}</div><div class="tq420-slot"></div>
       ${tab}${ult}</div>`;
   }
+  // ══ v420 · 🧠 TRIVIAL DEL PARÓN ══════════════════════════════════════════════════════════════════
+  // 3 preguntas al día (la 3.ª difícil, vale doble) desde el día después del último partido hasta el día antes del primero
+  // de vuelta, solo en un parón de verdad (2 fines de semana o más sin partido). Todo se guarda en este móvil.
+  // Las preguntas salen solas de los datos de la temporada; las 3 del día se eligen con la fecha, así que son las mismas
+  // para todos. 1 de cada 3 días, pregunta extra de «Mi hijo» (+1, no cuenta para el pleno). Solo preguntas en positivo.
+  // ?trivial=prueba → lista con un ejemplo real de cada tipo (ese ejemplo no sale nunca en el juego).
+  // ?trivial=demo → se puede jugar fuera del parón para probarlo (se guarda aparte).
+  const tqPl = (n, s, pl) => `${n} ${n === 1 ? s : pl}`;
+  const TQ_KEY = 'hergarLive_trivial', TQ_Q = String(location.search || '');
+  const TQ_PRUEBA = /[?&]trivial=prueba\b/.test(TQ_Q), TQ_DEMO = /[?&]trivial=demo\b/.test(TQ_Q);
+  const TQ_NIV = [{ p: 0, n: 'Aficionado' }, { p: 40, n: 'Fiel de la grada' }, { p: 60, n: 'Experto' }, { p: 80, n: 'Sabio del Hergar' }];
+  const TQ_TROF = [
+    { k: 'medalla', n: 'Primer pleno', ok: s => s.plenos >= 1, p: s => `${Math.min(s.plenos, 1)}/1 plenos` },
+    { k: 'llama', n: '5 días seguidos', ok: s => s.mejorRacha >= 5, p: s => `${Math.min(s.mejorRacha, 5)}/5 días` },
+    { k: 'rayo', n: '3 plenos seguidos', ok: s => s.mejorPlenosSeg >= 3, p: s => `${Math.min(s.mejorPlenosSeg, 3)}/3 seguidos` },
+    { k: 'copa', n: 'Todo el parón', ok: s => s.total > 0 && s.jugados >= s.total, p: s => `${s.jugados}/${s.total || '?'} días` }
+  ];
+  const TQ_PUESTO = { POR: 'Portero', LI: 'Lateral izquierdo', LD: 'Lateral derecho', DFC: 'Central', MCD: 'Mediocentro defensivo', MC: 'Centrocampista', MI: 'Interior izquierdo', MD: 'Interior derecho', MP: 'Mediapunta', EI: 'Extremo izquierdo', ED: 'Extremo derecho', DC: 'Delantero centro' };
+  let tqCache = { k: '', pool: null, extra: {} }, tqHoyCache = null, tqAbierto = false;
+
+  function tqHash(s) { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function tqFechaKey(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+  function tqHoy() { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function tqLeer() { try { const o = JSON.parse(localStorage.getItem(TQ_KEY + (TQ_DEMO ? '_demo' : '')) || 'null'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+  function tqGuardar(o) { try { localStorage.setItem(TQ_KEY + (TQ_DEMO ? '_demo' : ''), JSON.stringify(o)); } catch (e) {} }
+
+  // ⏳ ventana del parón: del día después del último partido jugado al día antes del próximo
+  function tqVentana() {
+    const hoy = tqHoy();
+    let ult = null; try { ult = ult349(new Date(2100, 0, 1)); } catch (e) {}
+    if (!ult) return TQ_DEMO ? { ini: new Date(hoy.getTime() - 2 * 864e5), fin: null, demo: true } : null;
+    ult = new Date(ult); ult.setHours(0, 0, 0, 0);
+    let prox = null;
+    try {
+      const liga = ultimaLiga, H = liga && (liga.equipos || []).find(e => e.esHergar);
+      if (H) (liga.partidos || []).forEach(x => {
+        if (!x || (x.local !== H.id && x.visitante !== H.id) || (x.golesLocal != null && x.golesVisitante != null)) return;
+        const f = v260Fecha(x.fechaPartido || ''); if (f && f > ult && (!prox || f < prox)) prox = f;
+      });
+    } catch (e) {}
+    const ini = new Date(ult); ini.setDate(ini.getDate() + 1);
+    if (TQ_DEMO) return { ini: hoy < ini ? new Date(hoy.getTime() - 2 * 864e5) : ini, fin: null, demo: true };
+    if (hoy < ini) return null;
+    if (prox) {
+      if (!(hoy < prox)) return null;
+      let findes = 0; const sab = new Date(ult); sab.setDate(sab.getDate() + 1);
+      while (sab.getDay() !== 6) sab.setDate(sab.getDate() + 1);
+      for (; ; sab.setDate(sab.getDate() + 7)) { const dom = new Date(sab); dom.setDate(dom.getDate() + 1); if (!(dom < prox)) break; findes++; }
+      if (findes < 2) return null;
+      const fin = new Date(prox); fin.setDate(fin.getDate() - 1);
+      return { ini, fin };
+    }
+    // sin próximo partido con fecha: solo en Navidad y como mucho 3 semanas y media después del último
+    if (!window.__NAV || (hoy - ult) / 864e5 > 25) return null;
+    return { ini, fin: null };
+  }
+
+  // ── preguntas ──
+  function tqJugs(t) {
+    const js = Object.values((t && t.jugadores) || {}).filter(j => j && j.id != null && !j.invitado && (j.minutos || 0) > 0);
+    const cuenta = {}; js.forEach(j => { const n = mhNombre(j.name); cuenta[n] = (cuenta[n] || 0) + 1; });
+    js.forEach(j => { const p = String(j.name || '').trim().split(/\s+/); j.__tqN = cuenta[p[0]] > 1 && p[1] ? `${p[0]} ${p[1].charAt(0)}.` : p[0]; });
+    return js;
+  }
+  const tqNom = (j) => (j && (j.__tqN || mhNombre(j.name))) || '¿?';
+  const tqOpJ = (j) => ({ j: String(j.id), n: tqNom(j) });
+  function tqRivalN(p) { return String((p && p.rival) || '').trim() || '¿?'; }
+  function tqVs(p) { return `contra ${tqRivalN(p)}`; }
+  // «el que más X»: con un único primero; 3 compañeros con algo menos como opciones
+  function tqMas(id, tipo, dif, q, js, val, det, semilla) {
+    const L = js.map(j => ({ j, v: Number(val(j)) || 0 })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+    if (L.length < 4 || L[0].v === L[1].v) return null;
+    const resto = L.slice(1, 8); const otros = resto.slice().sort((a, b) => tqHash(semilla + a.j.id) - tqHash(semilla + b.j.id)).slice(0, 3);
+    if (otros.length < 3) { const mas = js.filter(j => !L.slice(0, 1).concat(otros).some(x => x.j === j)); while (otros.length < 3 && mas.length) otros.push({ j: mas.shift(), v: 0 }); }
+    if (otros.length < 3) return null;
+    return { id, tipo, dif, q, o: [tqOpJ(L[0].j)].concat(otros.map(x => tqOpJ(x.j))), d: det(L[0]) };
+  }
+  function tqNums(n, semilla, min) {
+    const d = Math.max(1, Math.round(n * 0.18)), abajo = [n - d, n - 2 * d, n - 3 * d].filter(x => x >= (min || 0)), arriba = [n + d, n + 2 * d, n + 3 * d];
+    const nb = Math.min(abajo.length, tqHash(semilla + 'n') % 4); // la buena no siempre es la más alta ni la más baja
+    return [n].concat(abajo.slice(0, nb), arriba.slice(0, 3 - nb)).map(String);
+  }
+  function tqPool(t, liga) {
+    const out = [], ps = ((t && t.partidos) || []).filter(Boolean), js = tqJugs(t), porId = {}; js.forEach(j => { porId[String(j.id)] = j; });
+    const add = (x) => { if (x && x.o && x.o.length === 4) out.push(x); };
+    const T = (f) => { try { f(); } catch (e) { console.warn('Trivial:', e); } };
+    let G = null; T(() => { G = mgGoles(t); });
+    const F = (G && G.F) || [];
+    const minN = (g) => Number(g.min);
+    // 1 · gol más rápido
+    T(() => { const L = F.filter(x => x.jid && porId[x.jid] && Number.isFinite(minN(x.g))).sort((a, b) => minN(a.g) - minN(b.g));
+      if (L.length < 2 || minN(L[0].g) === minN(L[1].g)) return; const g = L[0], quien = porId[g.jid];
+      const otros = js.filter(j => String(j.id) !== g.jid && (j.goles || 0) > 0).sort((a, b) => tqHash('t1' + a.id) - tqHash('t1' + b.id)).slice(0, 3);
+      if (otros.length === 3) add({ id: 't1', tipo: 1, q: '¿Quién marcó el gol más rápido de la temporada?', o: [tqOpJ(quien)].concat(otros.map(tqOpJ)), d: `${tqNom(quien)}, en el minuto ${g.g.min} ${tqVs(g.p)}.` }); });
+    // 2 · gol más lejano
+    T(() => { const L = gzGolesValidos(t).filter(x => x.jid && porId[x.jid]).sort((a, b) => gzDist(b.pos) - gzDist(a.pos));
+      if (L.length < 4) return; const g = L[0], quien = porId[g.jid]; if (L[1].jid === g.jid && Math.abs(gzDist(L[1].pos) - gzDist(g.pos)) < .5) {}
+      const otros = []; L.slice(1).forEach(x => { if (otros.length < 3 && x.jid !== g.jid && !otros.some(o => String(o.id) === x.jid) && porId[x.jid]) otros.push(porId[x.jid]); });
+      js.forEach(j => { if (otros.length < 3 && String(j.id) !== g.jid && !otros.includes(j)) otros.push(j); });
+      add({ id: 't2', tipo: 2, dif: 1, q: '¿Quién marcó el gol más lejano de la temporada?', o: [tqOpJ(quien)].concat(otros.slice(0, 3).map(tqOpJ)), d: `${tqNom(quien)}, desde unos ${Math.round(gzDist(g.pos))} metros, ${tqVs(g.p)}.` }); });
+    // 3 · máximo goleador · 11 asistencias · 12 pases clave · 13 regates · 14 pases al área · 15 acciones defensivas · 26 minutos · 25 racha de titular
+    T(() => add(tqMas('t3', 3, 0, '¿Quién es el máximo goleador del equipo?', js, j => j.goles, x => `${tqNom(x.j)}, con ${tqPl(x.v, 'gol', 'goles')}.`, 't3')));
+    T(() => add(tqMas('t11', 11, 0, '¿Quién lleva más asistencias?', js, j => j.asistencias, x => `${tqNom(x.j)}, con ${tqPl(x.v, 'asistencia', 'asistencias')}.`, 't11')));
+    T(() => add(tqMas('t12', 12, 1, '¿Quién ha dado más pases clave?', js, j => j.pasesClave, x => `${tqNom(x.j)}: ${tqPl(x.v, 'pase clave', 'pases clave')}.`, 't12')));
+    T(() => add(tqMas('t13', 13, 0, '¿Quién ha hecho más regates?', js, j => j.regates, x => `${tqNom(x.j)}: ${tqPl(x.v, 'regate', 'regates')}.`, 't13')));
+    T(() => add(tqMas('t14', 14, 1, '¿Quién mete más balones al área?', js, j => j.pasesArea, x => `${tqNom(x.j)}: ${tqPl(x.v, 'pase', 'pases')} al área.`, 't14')));
+    T(() => add(tqMas('t15', 15, 0, '¿Quién ha hecho más acciones defensivas?', js, j => (j.accionesDef || 0) + (j.accionesDefClave || 0), x => `${tqNom(x.j)}: ${tqPl(x.v, 'acción defensiva', 'acciones defensivas')}.`, 't15')));
+    T(() => add(tqMas('t26', 26, 1, '¿Quién ha jugado más minutos?', js, j => j.minutos, x => `${tqNom(x.j)}: ${x.v} minutos.`, 't26')));
+    T(() => { const R = rachasTitular(t); add(tqMas('t25', 25, 0, '¿Quién tiene la racha más larga de titular?', js, j => (R[j.id] || {}).max, x => `${tqNom(x.j)}: ${tqPl(x.v, 'partido', 'partidos')} seguidos de titular.`, 't25')); });
+    // 4 · goles del equipo
+    T(() => { const n = ps.reduce((s, p) => s + (Number(p.golesLocal) || 0), 0); if (n >= 5) add({ id: 't4', tipo: 4, dif: 1, q: '¿Cuántos goles lleva el equipo esta temporada?', o: tqNums(n, 't4', 1), d: `${n} goles en ${tqPl(ps.length, 'partido', 'partidos')}.` }); });
+    // 5 · tramo con más goles
+    T(() => { const TR = [[0, 15, "0'–15'"], [15, 35, "15'–35'"], [35, 50, "35'–50'"], [50, 200, "50' al final"]], c = TR.map(() => 0);
+      F.forEach(x => { const m = minN(x.g); if (!Number.isFinite(m)) return; const i = TR.findIndex(r => m >= r[0] && m < r[1]); if (i >= 0) c[i]++; });
+      const tot = c.reduce((a, b) => a + b, 0), mx = Math.max(...c); if (tot < 8 || c.filter(v => v === mx).length > 1) return; const i = c.indexOf(mx);
+      add({ id: 't5', tipo: 5, q: '¿En qué tramo del partido marcamos más goles?', o: [TR[i][2]].concat(TR.filter((_, k) => k !== i).map(r => r[2])), d: `Entre el ${TR[i][2]}: ${mx} de nuestros ${tot} goles con minuto.` }); });
+    // 6 · zona · 7 origen
+    T(() => { const c = {}; F.forEach(x => { const z = mgZona(x); if (z && z !== 'Penalti') c[z] = (c[z] || 0) + 1; }); const L = Object.entries(c).sort((a, b) => b[1] - a[1]);
+      if (L.length < 2 || L[0][1] === L[1][1] || L.reduce((s, x) => s + x[1], 0) < 8) return; const ops = ['Área pequeña', 'Resto del área', 'Fuera del área', 'Frontal del área'];
+      const otras = Object.keys(c).filter(z => z !== L[0][0]).concat(ops.filter(z => z !== L[0][0] && !c[z])).slice(0, 3); if (otras.length < 3) return;
+      add({ id: 't6', tipo: 6, dif: 1, q: '¿Desde qué zona marcamos más goles?', o: [L[0][0]].concat(otras), d: `${L[0][0]}: ${tqPl(L[0][1], 'gol', 'goles')}.` }); });
+    T(() => { const c = {}; F.forEach(x => { if (x.origen && x.origen !== 'propia') c[x.origen] = (c[x.origen] || 0) + 1; }); const L = Object.entries(c).sort((a, b) => b[1] - a[1]);
+      if (L.length < 2 || L[0][1] === L[1][1]) return; const nm = k => (MG_ORIG[k] || [k])[0]; const otras = ['jugada', 'robo', 'rechace', 'corner', 'falta', 'error'].filter(k => k !== L[0][0]).sort((a, b) => (c[b] || 0) - (c[a] || 0)).slice(0, 3);
+      add({ id: 't7', tipo: 7, q: '¿Cómo nacen más goles nuestros?', o: [nm(L[0][0])].concat(otras.map(nm)), d: `${nm(L[0][0])}: ${tqPl(L[0][1], 'gol', 'goles')}.` }); });
+    // 8 · oportunista
+    T(() => add(tqMas('t8', 8, 1, '¿Quién ha marcado más goles de rechace?', js, j => F.filter(x => x.jid === String(j.id) && x.origen === 'rechace').length, x => x.v >= 2 ? `${tqNom(x.j)}: ${tqPl(x.v, 'gol', 'goles')} de rechace. Es el Oportunista.` : '', 't8')));
+    if (out.length && out[out.length - 1].id === 't8' && !out[out.length - 1].d) out.pop();
+    // 9 · quién marcó contra X · 42 resultado · 43 MVP · 44 asistente · 45 minuto
+    ps.forEach((p, i) => {
+      const gs = (Array.isArray(p.goles) ? p.goles : []).filter(g => g && g.equipo !== 'rival' && !g.propia && g.jugadorId != null && porId[String(g.jugadorId)]);
+      const en = js.filter(j => (j.historial || []).some(h => h.fecha === p.fecha && h.rival === p.rival && (h.mins || 0) > 0));
+      T(() => { if (!gs.length) return; const g = gs[tqHash('t9' + i) % gs.length], quien = porId[String(g.jugadorId)], marcan = new Set(gs.map(x => String(x.jugadorId)));
+        const otros = (en.length >= 6 ? en : js).filter(j => !marcan.has(String(j.id))).sort((a, b) => tqHash('t9' + i + a.id) - tqHash('t9' + i + b.id)).slice(0, 3);
+        if (otros.length === 3) add({ id: 't9_' + i, tipo: 9, q: `¿Quién marcó ${tqVs(p)}${p.fecha ? ` (${String(p.fecha).slice(0, 5)})` : ''}?`, o: [tqOpJ(quien)].concat(otros.map(tqOpJ)), d: gs.length > 1 ? `Marcaron ${[...new Set(gs.map(x => tqNom(porId[String(x.jugadorId)])))].join(', ')}.` : `${tqNom(quien)}, en el minuto ${g.min}.` }); });
+      T(() => { const a = Number(p.golesLocal), b = Number(p.golesRival); if (!Number.isFinite(a) || !Number.isFinite(b) || a < b) return;
+        const c = [[a + 1, b], [a, b + 1], [Math.max(0, a - 1), b], [a + 1, b + 1], [a, Math.max(0, b - 1)], [a + 2, b]].map(x => `${x[0]} – ${x[1]}`).filter(s => s !== `${a} – ${b}`);
+        const ops = [...new Set(c)].sort((x, y) => tqHash('t42' + i + x) - tqHash('t42' + i + y)).slice(0, 3);
+        add({ id: 't42_' + i, tipo: 42, q: `¿Cómo quedó el partido ${tqVs(p)}${p.fecha ? ` del ${String(p.fecha).slice(0, 5)}` : ''}? (goles del Hergar primero)`, o: [`${a} – ${b}`].concat(ops), d: `Hergar ${a} – ${b} ${tqRivalN(p)}.` }); });
+      T(() => { const m = p.mvpId != null ? porId[String(p.mvpId)] : null; if (!m) return; const otros = (en.length >= 4 ? en : js).filter(j => j !== m).sort((x, y) => tqHash('t43' + i + x.id) - tqHash('t43' + i + y.id)).slice(0, 3);
+        if (otros.length === 3) add({ id: 't43_' + i, tipo: 43, q: `¿Quién fue el MVP del partido ${tqVs(p)}?`, o: [tqOpJ(m)].concat(otros.map(tqOpJ)), d: `${tqNom(m)} fue el MVP.` }); });
+      gs.forEach((g, k) => {
+        T(() => { const a = g.asistenteId != null ? porId[String(g.asistenteId)] : null; if (!a || String(g.asistenteId) === String(g.jugadorId)) return; const quien = porId[String(g.jugadorId)];
+          const otros = (en.length >= 5 ? en : js).filter(j => j !== a && j !== quien).sort((x, y) => tqHash('t44' + i + k + x.id) - tqHash('t44' + i + k + y.id)).slice(0, 3);
+          if (otros.length === 3) add({ id: `t44_${i}_${k}`, tipo: 44, dif: 1, q: `¿Quién dio la asistencia del gol de ${tqNom(quien)} ${tqVs(p)}${gs.filter(x => String(x.jugadorId) === String(g.jugadorId)).length > 1 ? ` (minuto ${g.min})` : ''}?`, o: [tqOpJ(a)].concat(otros.map(tqOpJ)), d: `${tqNom(a)} se la puso a ${tqNom(quien)}.` }); });
+        T(() => { const m = Number(g.min); if (!Number.isFinite(m) || m < 1 || gs.filter(x => String(x.jugadorId) === String(g.jugadorId)).length > 1) return; const quien = porId[String(g.jugadorId)];
+          const c = [m - 12, m - 6, m + 6, m + 12, m + 18].filter(x => x >= 1 && x <= 75).sort((x, y) => tqHash('t45' + i + k + x) - tqHash('t45' + i + k + y)).slice(0, 3); if (c.length < 3) return;
+          add({ id: `t45_${i}_${k}`, tipo: 45, dif: 1, q: `¿En qué minuto marcó ${tqNom(quien)} ${tqVs(p)}?`, o: [m].concat(c).map(x => `Minuto ${x}`), d: `En el minuto ${m}.` }); });
+      });
+    });
+    // 10 · pareja asistente → goleador
+    T(() => { const c = {}; F.forEach(x => { const g = x.g; if (g.asistenteId == null || !x.jid || !porId[x.jid] || !porId[String(g.asistenteId)] || String(g.asistenteId) === x.jid) return; const k = String(g.asistenteId) + '>' + x.jid; c[k] = (c[k] || 0) + 1; });
+      const L = Object.entries(c).sort((a, b) => b[1] - a[1]); if (L.length < 4 || L[0][1] < 2 || L[0][1] === L[1][1]) return;
+      const tx = k => { const [a, b] = k.split('>'); return `${tqNom(porId[a])} → ${tqNom(porId[b])}`; };
+      add({ id: 't10', tipo: 10, dif: 1, q: '¿Qué pareja asistente → goleador se ha repetido más?', o: [tx(L[0][0])].concat(L.slice(1, 4).map(x => tx(x[0]))), d: `${tx(L[0][0])}: ${tqPl(L[0][1], 'gol', 'goles')} así.` }); });
+    // 16 · mayor goleada · 23 resultado más repetido · 19 porterías a cero · 22 remontada · 46 primer gol
+    T(() => { const L = ps.map((p, i) => ({ p, i, d: (Number(p.golesLocal) || 0) - (Number(p.golesRival) || 0) })).filter(x => x.d > 0).sort((a, b) => b.d - a.d || (Number(b.p.golesLocal) || 0) - (Number(a.p.golesLocal) || 0));
+      if (L.length < 4 || (L[0].d === L[1].d && Number(L[0].p.golesLocal) === Number(L[1].p.golesLocal))) return; const riv = [...new Set(ps.map(tqRivalN))].filter(r => r !== tqRivalN(L[0].p));
+      if (riv.length < 3) return; add({ id: 't16', tipo: 16, q: '¿Contra quién fue la mayor victoria de la temporada?', o: [tqRivalN(L[0].p)].concat(riv.sort((a, b) => tqHash('t16' + a) - tqHash('t16' + b)).slice(0, 3)), d: `Hergar ${L[0].p.golesLocal} – ${L[0].p.golesRival} ${tqRivalN(L[0].p)}.` }); });
+    T(() => { const c = {}; ps.forEach(p => { const k = `${Number(p.golesLocal) || 0} – ${Number(p.golesRival) || 0}`; c[k] = (c[k] || 0) + 1; }); const L = Object.entries(c).sort((a, b) => b[1] - a[1]);
+      if (L.length < 4 || L[0][1] < 2 || L[0][1] === L[1][1]) return; add({ id: 't23', tipo: 23, q: '¿Qué resultado se ha repetido más? (goles del Hergar primero)', o: [L[0][0]].concat(L.slice(1, 4).map(x => x[0])), d: `El ${L[0][0]}, ${L[0][1]} veces.` }); });
+    T(() => { const n = ps.filter(p => Number(p.golesRival) === 0).length; if (n >= 1 && ps.length >= 6) add({ id: 't19', tipo: 19, dif: 1, q: '¿Cuántos partidos hemos dejado la portería a cero?', o: tqNums(n, 't19', 0), d: `${tqPl(n, 'partido', 'partidos')} sin encajar.` }); });
+    T(() => { const L = ps.map(p => { const gs = (Array.isArray(p.goles) ? p.goles : []).filter(g => g && Number.isFinite(Number(g.min))).sort((a, b) => Number(a.min) - Number(b.min)); let a = 0, b = 0, peor = 0; gs.forEach(g => { if (g.equipo === 'rival') b++; else a++; peor = Math.min(peor, a - b); }); return { p, peor, gana: (Number(p.golesLocal) || 0) > (Number(p.golesRival) || 0) }; }).filter(x => x.gana && x.peor < 0);
+      if (L.length !== 1) return; const riv = [...new Set(ps.map(tqRivalN))].filter(r => r !== tqRivalN(L[0].p)); if (riv.length < 3) return;
+      add({ id: 't22', tipo: 22, q: '¿A qué equipo le remontamos y acabamos ganando?', o: [tqRivalN(L[0].p)].concat(riv.sort((a, b) => tqHash('t22' + a) - tqHash('t22' + b)).slice(0, 3)), d: `Ibamos perdiendo y acabó Hergar ${L[0].p.golesLocal} – ${L[0].p.golesRival}.` }); });
+    T(() => { const g = F.find(x => x.jid && porId[x.jid]); if (!g) return; const quien = porId[g.jid], otros = js.filter(j => j !== quien && (j.goles || 0) > 0).sort((a, b) => tqHash('t46' + a.id) - tqHash('t46' + b.id)).slice(0, 3);
+      if (otros.length === 3) add({ id: 't46', tipo: 46, q: '¿Quién marcó el primer gol de la temporada?', o: [tqOpJ(quien)].concat(otros.map(tqOpJ)), d: `${tqNom(quien)}, ${tqVs(g.p)}.` }); });
+    // 20 · puntos en la Liga · 21 rival con más Elo
+    T(() => { const H = liga && (liga.equipos || []).find(e => e.esHergar); const f = H && ligaClasifViewer(liga).find(x => x.id === H.id); if (f && f.pts > 3) add({ id: 't20', tipo: 20, q: '¿Cuántos puntos lleva el Hergar en la Liga?', o: tqNums(f.pts, 't20', 0), d: `${f.pts} puntos en ${tqPl(f.pj, 'partido', 'partidos')}.` }); });
+    T(() => { const E = eloLiga(liga); if (!E || E.jugados < 10) return; const L = E.equipos.filter(x => !x.e.esHergar); if (L.length < 4 || Math.round(L[0].elo) === Math.round(L[1].elo)) return;
+      add({ id: 't21', tipo: 21, dif: 1, q: '¿Qué rival tiene más nivel (Elo) de la Liga?', o: [L[0].e.nombre].concat(L.slice(1, 4).map(x => x.e.nombre)), d: `${L[0].e.nombre}, con ${Math.round(L[0].elo)} de Elo.` }); });
+    // 24 · MVP más veces
+    T(() => add(tqMas('t24', 24, 0, '¿Quién ha sido MVP más veces?', js, j => ps.filter(p => p.mvpId != null && String(p.mvpId) === String(j.id)).length, x => `${tqNom(x.j)}: ${tqPl(x.v, 'vez', 'veces')} MVP.`, 't24')));
+    // 28 · estilo más repetido · 29 gemelo
+    let E = null; T(() => { E = estilosTemporada(t); });
+    T(() => { if (!E) return; const c = {}; Object.values(E).forEach(x => { if (!x.portero) c[x.estilo] = (c[x.estilo] || 0) + 1; }); const L = Object.entries(c).sort((a, b) => b[1] - a[1]);
+      if (L.length < 3 || L[0][1] === L[1][1]) return; const nm = k => (ESTILOS[k] || {}).n || k; const otras = ['mur', 'cer', 'mag', 'fra', 'pis', 'tod'].filter(k => k !== L[0][0]).sort((a, b) => (c[b] || 0) - (c[a] || 0)).slice(0, 3);
+      add({ id: 't28', tipo: 28, q: '¿Qué estilo de juego es el más repetido en el equipo?', o: [nm(L[0][0])].concat(otras.map(nm)), d: `${nm(L[0][0])}: ${tqPl(L[0][1], 'niño', 'niños')}.` }); });
+    T(() => { if (!E) return; Object.values(E).forEach(x => { if (!x.gemelo || x.portero || !porId[String(x.j.id)] || !porId[String(x.gemelo.o.id)]) return; const a = porId[String(x.j.id)], g = porId[String(x.gemelo.o.id)];
+      const otros = js.filter(j => j !== a && j !== g && E[j.id] && !E[j.id].portero).sort((p, q) => tqHash('t29' + a.id + p.id) - tqHash('t29' + a.id + q.id)).slice(0, 3); if (otros.length < 3) return;
+      add({ id: 't29_' + a.id, tipo: 29, dif: 1, q: `¿Quién es el «gemelo» de ${tqNom(a)}, el compañero que juega más parecido a él?`, o: [tqOpJ(g)].concat(otros.map(tqOpJ)), d: `${tqNom(g)}: se parecen un ${x.gemelo.sim} %.` }); }); });
+    // 31 · récords de jugadores
+    T(() => { const R = recordsTemporada(t); (R.jugadores || []).forEach((r, k) => { if (/lejano|titular|rápido/i.test(String(r.t || ''))) return; const m = /^(.+?) · /.exec(String(r.v || '').replace(/&amp;/g, '&')); if (!m) return; const nombre = m[1];
+      const quien = js.find(j => mhNombre(j.name) === nombre.split(' ')[0]); if (!quien) return; const otros = js.filter(j => j !== quien).sort((a, b) => tqHash('t31' + k + a.id) - tqHash('t31' + k + b.id)).slice(0, 3);
+      add({ id: 't31_' + k, tipo: 31, q: `¿Quién tiene el récord de «${r.t}»?`, o: [tqOpJ(quien)].concat(otros.map(tqOpJ)), d: `${String(r.v).replace(/&amp;/g, '&')}${r.det ? ` (${String(r.det).replace(/<[^>]+>/g, '')})` : ''}.` }); }); });
+    return out;
+  }
+  // ⭐ las de «Mi hijo»
+  function tqExtra(t, id) {
+    const out = [], js = tqJugs(t), j = js.find(x => String(x.id) === String(id)); if (!j) return out;
+    const n = tqNom(j), ps = ((t && t.partidos) || []).filter(Boolean), T = (f) => { try { f(); } catch (e) {} };
+    const add = (x) => { if (x && x.o && x.o.length === 4) out.push(x); };
+    let E = null; T(() => { E = estilosTemporada(t)[j.id]; });
+    T(() => { if (!E || !E.sp || !E.sp.length) return; const k = E.sp[0].k, nm = ESTILO_EJES.find(e => e.k === k).n; const otras = ESTILO_EJES.filter(e => e.k !== k && !E.sp.some(s => s.k === e.k)).sort((a, b) => tqHash('h32' + a.k) - tqHash('h32' + b.k)).slice(0, 3).map(e => e.n);
+      add({ id: 'h32', q: `¿En qué destaca más ${n} dentro del equipo (su superpoder)?`, o: [nm].concat(otras), d: E.sp[0].r === 1 ? `${E.sp[0].txt}.` : `Es el ${E.sp[0].r}.º del equipo ${ESTILO_EJES.find(e => e.k === k).pos}.` }); });
+    T(() => { if (!E || E.portero || !ESTILOS[E.estilo]) return; const otras = ['mur', 'cer', 'mag', 'fra', 'pis', 'tod', 'anc', 'mot', 'car'].filter(k => k !== E.estilo && ESTILOS[k]).sort((a, b) => tqHash('h33' + a) - tqHash('h33' + b)).slice(0, 3);
+      add({ id: 'h33', q: `¿Qué estilo de juego tiene ${n}?`, o: [ESTILOS[E.estilo].n].concat(otras.map(k => ESTILOS[k].n)), d: `${ESTILOS[E.estilo].n}: ${ESTILOS[E.estilo].frase}` }); });
+    T(() => { const p = ps.find(p => (p.goles || []).some(g => g && g.equipo !== 'rival' && String(g.jugadorId) === String(j.id))); if (!p) return; const riv = [...new Set(ps.map(tqRivalN))].filter(r => r !== tqRivalN(p)); if (riv.length < 3) return;
+      add({ id: 'h34', q: `¿Contra quién marcó ${n} su primer gol de la temporada?`, o: [tqRivalN(p)].concat(riv.sort((a, b) => tqHash('h34' + a) - tqHash('h34' + b)).slice(0, 3)), d: `${tqVs(p).replace(/^contra /, 'Contra ')}${p.fecha ? `, el ${String(p.fecha).slice(0, 5)}` : ''}.` }); });
+    T(() => { const c = {}; ps.forEach(p => (p.goles || []).forEach(g => { if (g && g.equipo !== 'rival' && String(g.jugadorId) === String(j.id) && g.asistenteId != null && String(g.asistenteId) !== String(j.id)) c[g.asistenteId] = (c[g.asistenteId] || 0) + 1; }));
+      const L = Object.entries(c).sort((a, b) => b[1] - a[1]); if (!L.length || (L[1] && L[1][1] === L[0][1])) return; const a = js.find(x => String(x.id) === String(L[0][0])); if (!a) return;
+      const otros = js.filter(x => x !== a && x !== j).sort((p, q) => tqHash('h35' + p.id) - tqHash('h35' + q.id)).slice(0, 3); add({ id: 'h35', q: `¿Quién le ha dado más asistencias a ${n}?`, o: [tqOpJ(a)].concat(otros.map(tqOpJ)), d: `${tqNom(a)}: ${tqPl(L[0][1], 'asistencia', 'asistencias')} para ${n}.` }); });
+    T(() => { const M = j.minutosPorPuesto || {}; const L = Object.entries(M).filter(x => TQ_PUESTO[x[0]] && x[1] > 0).sort((a, b) => b[1] - a[1]); if (!L.length || (L[1] && L[1][1] === L[0][1])) return;
+      const otras = Object.keys(TQ_PUESTO).filter(k => k !== L[0][0] && !(L[1] && k === L[1][0])).sort((a, b) => tqHash('h36' + a) - tqHash('h36' + b)).slice(0, 3);
+      add({ id: 'h36', q: `¿En qué puesto ha jugado más minutos ${n}?`, o: [TQ_PUESTO[L[0][0]]].concat(otras.map(k => TQ_PUESTO[k])), d: `${TQ_PUESTO[L[0][0]]}: ${L[0][1]} minutos.` }); });
+    T(() => { const v = Number(j.partidos) || 0; if (v >= 3) add({ id: 'h37', q: `¿Cuántos partidos lleva jugados ${n} esta temporada?`, o: tqNums(v, 'h37', 1), d: `${tqPl(v, 'partido', 'partidos')}.` }); });
+    T(() => { const H = (j.historial || []).filter(h => (h.mins || 0) >= 20 && h.impPond != null).sort((a, b) => b.impPond - a.impPond); if (H.length < 4 || H[0].impPond === H[1].impPond) return;
+      const r = String(H[0].rival || ''), otras = [...new Set(H.slice(1).map(h => String(h.rival || '')))].filter(x => x !== r).slice(0, 3); if (otras.length < 3) return;
+      add({ id: 'h39', q: `¿Contra quién hizo ${n} su mejor partido de la temporada?`, o: [r].concat(otras), d: `Contra ${r}${H[0].fecha ? `, el ${String(H[0].fecha).slice(0, 5)}` : ''}: su mejor impacto del año.` }); });
+    T(() => { const all = estilosTemporada(t), jc = juegaComo(all[j.id]); if (!jc) return; const nm = typeof jc === 'string' ? jc : (jc.n || jc.nombre); if (!nm) return;
+      const otros = [...new Set(Object.values(all).map(x => { const y = juegaComo(x); return y && (typeof y === 'string' ? y : (y.n || y.nombre)); }).filter(x => x && x !== nm))].sort((a, b) => tqHash('h40' + a) - tqHash('h40' + b)).slice(0, 3);
+      if (otros.length === 3) add({ id: 'h40', q: `¿A qué futbolista profesional se parece ${n} en «Juega como…»?`, o: [nm].concat(otros), d: `Juega como ${nm}.` }); });
+    T(() => { const v = Number(j.goles) || 0; if (v >= 2) add({ id: 'h41', q: `¿Cuántos goles lleva ${n} esta temporada?`, o: tqNums(v, 'h41', 1), d: `${tqPl(v, 'gol', 'goles')}.` }); });
+    T(() => { const v = Number(j.asistencias) || 0; if (v >= 2) add({ id: 'h41b', q: `¿Cuántas asistencias lleva ${n} esta temporada?`, o: tqNums(v, 'h41b', 1), d: `${tqPl(v, 'asistencia', 'asistencias')}.` }); });
+    return out;
+  }
+  function tqDatos() {
+    const t = ultimaTemporada, liga = ultimaLiga; if (!t) return null;
+    const k = [(t.partidos || []).length, Object.keys(t.jugadores || {}).length, (t.partidos || []).map(p => `${p.fecha}${p.golesLocal}${p.golesRival}${p.mvpId}`).join(''), liga ? (liga.partidos || []).filter(p => p.golesLocal != null).length : 0].join('|');
+    if (tqCache.k !== k) tqCache = { k, pool: tqPool(t, liga), extra: {} };
+    return tqCache;
+  }
+  // el ejemplo de cada tipo que se enseña en la prueba (si el tipo tiene más de una, ese no sale nunca en el juego)
+  function tqEjemplos(pool) { const por = {}; pool.forEach(x => { (por[x.tipo] = por[x.tipo] || []).push(x); }); const ex = {}; Object.entries(por).forEach(([k, a]) => { const e = a.slice().sort((p, q) => tqHash('prueba' + p.id) - tqHash('prueba' + q.id))[0]; ex[k] = { e, n: a.length }; }); return ex; }
+  // las 3 de cada día, desde el primero del parón (mismas para todos: dependen de la fecha y de los datos)
+  function tqPlan(V, hasta) {
+    const D = tqDatos(); if (!D || !D.pool) return [];
+    const ex = tqEjemplos(D.pool), fuera = new Set(Object.values(ex).filter(x => x.n > 1).map(x => x.e.id));
+    const usados = new Set(), plan = []; let tiposAyer = new Set();
+    for (let d = new Date(V.ini), i = 0; d <= hasta; d.setDate(d.getDate() + 1), i++) {
+      const dk = tqFechaKey(d), libres = D.pool.filter(x => !usados.has(x.id) && !fuera.has(x.id));
+      const orden = (a) => a.slice().sort((p, q) => (tiposAyer.has(p.tipo) - tiposAyer.has(q.tipo)) || (tqHash(dk + p.id) - tqHash(dk + q.id)));
+      const hoy = [], tipos = new Set(), coge = (lista) => { for (const x of orden(lista)) if (!tipos.has(x.tipo)) { hoy.push(x); tipos.add(x.tipo); usados.add(x.id); return true; } return false; };
+      coge(libres.filter(x => !x.dif)); coge(libres.filter(x => !x.dif && !hoy.includes(x)));
+      if (!coge(libres.filter(x => x.dif && !hoy.includes(x)))) coge(libres.filter(x => !hoy.includes(x)));
+      while (hoy.length < 3) { const r = D.pool.filter(x => !hoy.includes(x)).sort((p, q) => tqHash(dk + 'r' + p.id) - tqHash(dk + 'r' + q.id))[0]; if (!r) break; hoy.push(r); }
+      plan.push({ dk, i, qs: hoy.map(x => x.id) }); tiposAyer = tipos;
+    }
+    return plan;
+  }
+  function tqPregunta(id) { const D = tqDatos(); return D && D.pool.find(x => x.id === id); }
+  function tqOpciones(x, dk) { const o = x.o.map((v, i) => ({ v, ok: i === 0 })); return o.sort((a, b) => tqHash(dk + x.id + JSON.stringify(a.v)) - tqHash(dk + x.id + JSON.stringify(b.v))); }
+  function tqExtraDe(dk, i) {
+    const id = mhIdElegido(); if (!id || i % 3 !== 0) return null; const D = tqDatos(); if (!D) return null;
+    if (!D.extra[id]) D.extra[id] = tqExtra(ultimaTemporada, id); const L = D.extra[id]; if (!L.length) return null;
+    return L.slice().sort((p, q) => tqHash(id + p.id) - tqHash(id + q.id))[Math.floor(i / 3) % L.length];
+  }
+  // estado del jugador en este móvil
+  function tqEstado(V) {
+    const S = tqLeer(), dias = (S.p === tqFechaKey(V.ini) ? S.dias : null) || {}, hoy = tqHoy(), hk = tqFechaKey(hoy);
+    let jugados = 0, pts = 0, ac = 0, preg = 0, plenos = 0, racha = 0, mejorRacha = 0, pSeg = 0, mejorPSeg = 0, sinJugar = 0;
+    for (let d = new Date(V.ini); d <= hoy; d.setDate(d.getDate() + 1)) {
+      const x = dias[tqFechaKey(d)], hecho = x && x.fin;
+      if (hecho) { jugados++; racha++; mejorRacha = Math.max(mejorRacha, racha); const r = x.r || []; const a = r.filter(Boolean).length; ac += a; preg += 3; pts += r.reduce((s, v, k) => s + (v ? (k === 2 ? 2 : 1) : 0), 0) + (x.ex && x.ex.ok ? 1 : 0);
+        if (a === 3) { plenos++; pSeg++; mejorPSeg = Math.max(mejorPSeg, pSeg); } else pSeg = 0; sinJugar = 0; }
+      else if (tqFechaKey(d) !== hk) { racha = 0; pSeg = 0; sinJugar++; }
+    }
+    const total = V.fin ? Math.round((V.fin - V.ini) / 864e5) + 1 : 0;
+    return { S, dias, hk, jugados, pts, ac, preg, pct: preg ? Math.round(ac / preg * 100) : 0, plenos, racha, mejorRacha, plenosSeg: pSeg, mejorPlenosSeg: mejorPSeg, sinJugar, total, oculto: S.p === tqFechaKey(V.ini) && !!S.oculto };
+  }
+  function tqTitulo(pct) { let t = TQ_NIV[0]; TQ_NIV.forEach(n => { if (pct >= n.p) t = n; }); return t; }
+  function tqGuardaDia(V, dk, f) { const S = tqLeer(); if (S.p !== tqFechaKey(V.ini)) { S.p = tqFechaKey(V.ini); S.dias = {}; S.oculto = false; } S.dias = S.dias || {}; S.dias[dk] = f(S.dias[dk] || { r: [] }); tqGuardar(S); }
+
+  // ── pintar la franja (dentro del cartel del parón o suelta encima de la tarjeta del próximo partido) ──
+  function tqPintar() {
+    const solo = document.getElementById('tq420Solo'), enCartel = document.querySelector('#proximoPartidoCard .tq420-slot');
+    const limpia = () => { if (solo) { solo.style.display = 'none'; solo.innerHTML = ''; } document.querySelectorAll('.tq420-slot').forEach(s => { s.innerHTML = ''; }); };
+    let V = null; try { V = tqVentana(); } catch (e) { V = null; }
+    if (TQ_PRUEBA && !tqAbierto) { setTimeout(tqAbrirPrueba, 600); }
+    if (!V || !ultimaTemporada) { limpia(); return; }
+    const plan = tqPlan(V, tqHoy()), hoyP = plan[plan.length - 1]; if (!hoyP || hoyP.qs.length < 3) { limpia(); return; }
+    const E = tqEstado(V); tqHoyCache = { V, plan, hoyP, E };
+    const x = E.dias[E.hk] || {}, hecha = !!x.fin, k = (x.r || []).length, ultimoDia = V.fin && tqFechaKey(V.fin) === E.hk && hecha;
+    let html = '';
+    if (E.oculto) html = '';
+    else if (ultimoDia) html = `<button type="button" class="tq-tira fina" data-tq><span class="q">🎓</span><span><b>${tqTitulo(E.pct).n} · ver mi diploma</b></span><span class="go">›</span></button>`;
+    else if (hecha) html = `<button type="button" class="tq-tira fina" data-tq><span class="q">✅</span><span><b>Trivial de hoy ${(x.r || []).filter(Boolean).length}/3 · 🔥 ${tqPl(E.racha, 'día', 'días')}</b></span><span class="go">Premios ›</span></button>`;
+    else if (E.sinJugar >= 3 && !E.jugados) html = `<button type="button" class="tq-tira fina" data-tq><span class="q">🧠</span><span><b>Trivial del parón · 3 preguntas</b></span><span class="go">Jugar ›</span></button>`;
+    else if (E.sinJugar >= 3) html = `<button type="button" class="tq-tira fina" data-tq><span class="q">🧠</span><span><b>Trivial del parón · 3 preguntas nuevas</b></span><span class="go">Jugar ›</span></button>`;
+    else html = `<button type="button" class="tq-tira nueva" data-tq><span class="q">🎁</span><span><b>${k === 0 ? '<span class="nb">NUEVO</span>' : ''}${k === 0 ? '3 preguntas nuevas hoy' : `Te ${3 - k === 1 ? 'queda 1 pregunta' : `quedan ${3 - k} preguntas`}`}</b><small>Trivial del parón${E.racha ? ` · 🔥 ${tqPl(E.racha, 'día', 'días')}` : ' · ¿cuánto sabes del Hergar?'}</small></span><span class="go">Jugar ›</span></button>${!E.jugados && k === 0 ? '<button type="button" class="tq-noint" data-tqno>No me interesa</button>' : ''}`;
+    const card = document.getElementById('proximoPartidoCard'), cartelVisible = enCartel && card && card.style.display !== 'none';
+    document.querySelectorAll('.tq420-slot').forEach(s => { s.innerHTML = cartelVisible && s === enCartel ? html : ''; });
+    if (solo) { solo.innerHTML = cartelVisible ? '' : html; solo.style.display = !cartelVisible && html ? '' : 'none'; }
+    document.querySelectorAll('[data-tq]').forEach(b => { b.onclick = tqAbrir; });
+    document.querySelectorAll('[data-tqno]').forEach(b => { b.onclick = () => { const S = tqLeer(); S.p = tqFechaKey(V.ini); S.dias = S.dias || {}; S.oculto = true; tqGuardar(S); tqPintar(); tqToast('Hecho, no lo verás más en este parón. Si cambias de idea, lo tienes en ⚙️ Mis ajustes.'); }; });
+    try { tqAjustesPintar(); } catch (e) {}
+  }
+  function tqToast(t) { const d = document.createElement('div'); d.className = 'tq-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3800); }
+  function tqHoja() {
+    let h = document.getElementById('tq420Hoja');
+    if (!h) { h = document.createElement('div'); h.id = 'tq420Hoja'; h.className = 'tq-hoja'; h.hidden = true; h.innerHTML = '<div class="in" role="dialog" aria-label="Trivial del parón"><div class="top"><b>🧠 Trivial del parón</b><button type="button" class="x" aria-label="Cerrar">✕</button></div><div id="tqCuerpo"></div></div>';
+      document.body.appendChild(h); h.querySelector('.x').onclick = tqCerrar; h.addEventListener('click', e => { if (e.target === h) tqCerrar(); }); }
+    return h;
+  }
+  function tqAbrir() {
+    if (!tqHoyCache) return; tqAbierto = true; tqHoja().hidden = false;
+    const { V, hoyP, E } = tqHoyCache; const x = E.dias[E.hk] || {};
+    if (!x.fin && !x.empezado) tqGuardaDia(V, E.hk, y => Object.assign(y, { empezado: 1 })); // abrir = empezar (si se cierra a medias, cuenta como hecho)
+    tqPintarHoja();
+  }
+  function tqCerrar(forzar) {
+    const h = document.getElementById('tq420Hoja'); if (!h || h.hidden) return;
+    if (tqHoyCache && !TQ_PRUEBA_ABIERTA) {
+      const { V, E } = tqHoyCache, x = (tqEstado(V).dias[E.hk]) || {};
+      if (!x.fin && x.empezado) {
+        const falta = 3 - (x.r || []).length - (x.resp != null ? 1 : 0);
+        if (falta > 0 && forzar !== true) {
+          const c = document.getElementById('tqCuerpo'); if (document.getElementById('tqAvs')) return;
+          c.insertAdjacentHTML('afterbegin', `<div class="tq-avs" id="tqAvs"><b>¿Salir del trivial?</b><p>Si sales ahora, ${falta === 1 ? 'la pregunta que falta cuenta como fallada' : `las ${falta} preguntas que faltan cuentan como falladas`} y el trivial de hoy queda hecho.</p><div><button type="button" id="tqAvSi">Salir</button><button type="button" id="tqAvNo">Seguir jugando</button></div></div>`);
+          document.getElementById('tqAvNo').onclick = () => document.getElementById('tqAvs').remove();
+          document.getElementById('tqAvSi').onclick = () => tqCerrar(true); return;
+        }
+        tqGuardaDia(V, E.hk, y => { y.r = y.r || []; if (y.resp != null) { y.r.push(!!y.respOk); delete y.resp; delete y.respOk; } while (y.r.length < 3) y.r.push(false); y.fin = 1; return y; });
+      }
+    }
+    h.hidden = true; tqAbierto = false; TQ_PRUEBA_ABIERTA = false; tqPintar();
+  }
+  // salir del visor a mitad de una pregunta = cerrar (cuenta como hecha)
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { const h = document.getElementById('tq420Hoja'); if (h && !h.hidden && !TQ_PRUEBA_ABIERTA) tqCerrar(true); } else { try { tqPintar(); } catch (e) {} } });
+  function tqOpHTML(v, cls, data) { const txt = typeof v === 'object' && v ? `${fotoNinoV(v.j) ? `<img src="${fotoNinoV(v.j)}" alt="">` : `<span class="ini">${escHtml(String(v.n).charAt(0))}</span>`}${escHtml(v.n)}` : escHtml(v); return `<button type="button" class="tq-op ${cls}" ${data}>${txt}</button>`; }
+  function tqPintarHoja() {
+    const c = document.getElementById('tqCuerpo'); if (!c || !tqHoyCache) return;
+    const { V, hoyP } = tqHoyCache, E = tqEstado(V); tqHoyCache.E = E;
+    const x = E.dias[E.hk] || {}, r = x.r || [], k = r.length, fin = !!x.fin;
+    let juego = '';
+    if (!fin && k < 3) {
+      const q = tqPregunta(hoyP.qs[k]); const ops = q ? tqOpciones(q, E.hk) : [];
+      const resp = x.resp; const dif = k === 2;
+      juego = q ? `<div class="tq-pr"><small><span>Pregunta ${k + 1} de 3</span>${dif ? '<em>💪 Difícil · vale doble</em>' : '<span>1 punto</span>'}</small><h4>${escHtml(q.q)}</h4>
+        <div class="tq-ops">${ops.map((o, i) => tqOpHTML(o.v, resp != null ? (o.ok ? 'ok' : (i === resp ? 'ko' : '')) : '', `data-i="${i}" ${resp != null ? 'disabled' : ''}`)).join('')}</div>
+        ${resp != null ? `<div class="tq-fb ${x.respOk ? 'ok' : 'ko'}">${x.respOk ? '✅ ¡Sí! ' : '❌ No era. '}${escHtml(q.d || '')}</div><button type="button" class="tq-sig" id="tqSig">${k < 2 ? 'Siguiente pregunta ›' : 'Ver cómo me ha ido'}</button>` : ''}</div>` : '<p>No hay pregunta.</p>';
+    } else {
+      const ac = r.filter(Boolean).length, pleno = ac === 3, ult = V.fin && tqFechaKey(V.fin) === E.hk;
+      juego = `<div class="tq-fin">${pleno ? '<div class="pl">¡PLENO! 🎯</div>' : `<div class="big">${ac}/3</div>`}<p>${pleno ? 'Las 3 bien, la difícil incluida.' : ac ? 'Mañana más.' : 'Hoy no ha habido suerte. ¡Mañana a por ello!'}<br>${ult ? 'Era el último día del parón.' : 'Las de mañana salen a las 00:00'} · 🔥 ${tqPl(E.racha, 'día', 'días')}</p>${ult ? '<button type="button" class="tq-sig" id="tqDip">📜 Ver mi diploma</button>' : ''}</div>${tqExtraHTML(E, x)}`;
+    }
+    const ti = tqTitulo(E.pct), sig = TQ_NIV.find(n => n.p > E.pct);
+    const prem = [{ pl: 3, ic: '🤫', n: 'Dato secreto de la temporada' }, { pl: 6, ic: '✨', n: 'El visor en dorado durante un día' }, { pl: 10, ic: '🎬', n: 'Los 5 mejores goles del parón' }];
+    c.innerHTML = `<div class="tq-cd"><div class="tq-chips"><span class="fu${E.racha ? '' : ' apa'}">🔥 ${tqPl(E.racha, 'día', 'días')} seguidos</span><span>⭐ ${tqPl(E.pts, 'punto', 'puntos')} · ✅ ${E.pct} %</span><span>🎯 ${tqPl(E.plenos, 'pleno', 'plenos')}</span></div>${juego}</div>
+      <div class="tq-cd"><h3>🏆 Tu vitrina del parón</h3><div class="tq-vit">${TQ_TROF.map(t => { const ok = t.ok(E); return `<div class="tr${ok ? '' : ' no'}"><img src="img/trofeos/${t.k}.png" alt=""><b>${t.n}</b>${ok ? '¡Conseguido!' : t.p(E)}</div>`; }).join('')}</div></div>
+      <div class="tq-cd"><h3>🔓 Premios que se desbloquean</h3><div class="tq-un">${prem.map((p, i) => { const ok = E.plenos >= p.pl; return `<button type="button" class="u${ok ? ' si' : ''}" data-prem="${i}" ${ok ? '' : 'disabled'}><span class="ic">${ok ? p.ic : '🔒'}</span><span><b>${p.n}</b><small>${ok ? 'Desbloqueado · toca para abrir' : `Con ${p.pl} plenos · llevas ${E.plenos}`}</small></span></button>`; }).join('')}</div></div>
+      <div class="tq-cd"><h3>🎓 Tu título</h3><div class="tq-tit">🎓 ${ti.n}</div><div class="tq-bar"><i style="width:${E.pct}%"></i></div><div class="tq-niv">${TQ_NIV.map(n => `<span${n === ti ? ' class="on"' : ''}>${n.n}</span>`).join('')}</div>
+        <p class="tq-nota">Va por tu % de aciertos (${E.ac} de ${E.preg}), así que se puede llegar arriba aunque empieces tarde. ${sig ? `Con un ${sig.p} % serías «${sig.n}».` : '¡Has llegado a lo más alto!'}</p></div>`;
+    c.querySelectorAll('.tq-op[data-i]:not([disabled])').forEach(b => { b.onclick = () => { const q = tqPregunta(hoyP.qs[k]), ops = tqOpciones(q, E.hk), i = +b.dataset.i; tqGuardaDia(V, E.hk, y => Object.assign(y, { resp: i, respOk: !!ops[i].ok })); tqPintarHoja(); }; });
+    const sg = document.getElementById('tqSig'); if (sg) sg.onclick = () => { tqGuardaDia(V, E.hk, y => { y.r = (y.r || []).concat([!!y.respOk]); delete y.resp; delete y.respOk; if (y.r.length >= 3) y.fin = 1; return y; }); const E2 = tqEstado(V), y = E2.dias[E2.hk] || {}; if (y.fin && (y.r || []).every(Boolean)) tqConfeti(); tqPintarHoja(); tqPintar(); };
+    const dp = document.getElementById('tqDip'); if (dp) dp.onclick = tqDiploma;
+    c.querySelectorAll('.u.si').forEach(b => { b.onclick = () => tqPremio(+b.dataset.prem); });
+    c.querySelectorAll('.tq-op.ex:not([disabled])').forEach(b => { b.onclick = () => { const q = tqExtraDe(E.hk, hoyP.i), ops = tqOpciones(q, E.hk + 'x'), i = +b.dataset.e; tqGuardaDia(V, E.hk, y => Object.assign(y, { ex: { r: i, ok: !!ops[i].ok } })); tqPintarHoja(); }; });
+    const eg = document.getElementById('tqExGo'); if (eg) eg.onclick = () => { tqGuardaDia(V, E.hk, y => Object.assign(y, { exAbierta: 1 })); tqPintarHoja(); };
+  }
+  function tqExtraHTML(E, x) {
+    const q = tqExtraDe(E.hk, tqHoyCache.hoyP.i); if (!q) return '';
+    const j = mhJugador(mhIdElegido()); const n = j ? mhNombre(j.name) : 'tu hijo';
+    if (!x.exAbierta && !x.ex) return `<button type="button" class="tq-sig tq-exgo" id="tqExGo">⭐ Pregunta extra sobre ${escHtml(n)} · +1 punto</button>`;
+    const ops = tqOpciones(q, E.hk + 'x'), r = x.ex ? x.ex.r : null;
+    return `<div class="tq-pr tq-ex"><small><span>⭐ Extra · Mi hijo</span><em>+1 punto · no cuenta para el pleno</em></small><h4>${escHtml(q.q)}</h4><div class="tq-ops">${ops.map((o, i) => tqOpHTML(o.v, 'ex ' + (r != null ? (o.ok ? 'ok' : (i === r ? 'ko' : '')) : ''), `data-e="${i}" ${r != null ? 'disabled' : ''}`)).join('')}</div>
+      ${r != null ? `<div class="tq-fb ${x.ex.ok ? 'ok' : 'ko'}">${x.ex.ok ? '✅ ¡Sí! ' : '❌ No era. '}${escHtml(q.d || '')}</div>` : ''}</div>`;
+  }
+  function tqConfeti() { const c = document.createElement('div'); c.className = 'tq-cf'; c.innerHTML = Array.from({ length: 40 }, () => `<i style="left:${Math.random() * 100}%;background:${['#e0405e', '#f5c542', '#fff', '#22c55e'][Math.floor(Math.random() * 4)]};animation-delay:${(Math.random() * .5).toFixed(2)}s"></i>`).join(''); document.body.appendChild(c); setTimeout(() => c.remove(), 2600); }
+  function tqMini(html) { let m = document.getElementById('tqMini'); if (!m) { m = document.createElement('div'); m.id = 'tqMini'; m.className = 'tq-mini'; document.body.appendChild(m); m.addEventListener('click', e => { if (e.target === m) m.hidden = true; }); } m.innerHTML = `<div class="hj">${html}<button type="button" class="tq-sig gris" id="tqMiniX">Cerrar</button></div>`; m.hidden = false; document.getElementById('tqMiniX').onclick = () => { m.hidden = true; }; }
+  function tqPremio(i) {
+    if (i === 0) { let dato = ''; try { const ps = (ultimaTemporada.partidos || []).filter(p => (p.goles || []).some(g => g && Number.isFinite(Number(g.min)))); const pr = ps.filter(p => { const g = (p.goles || []).filter(g => g && Number.isFinite(Number(g.min))).sort((a, b) => Number(a.min) - Number(b.min))[0]; return g && g.equipo !== 'rival'; });
+        const v = pr.filter(p => Number(p.golesLocal) > Number(p.golesRival)).length, e = pr.filter(p => Number(p.golesLocal) === Number(p.golesRival)).length; if (pr.length >= 3) dato = `Cuando el Hergar marca primero: ${v} victorias${e ? `, ${tqPl(e, 'empate', 'empates')}` : ''} y ${pr.length - v - e} derrotas en ${pr.length} partidos.`; } catch (e) {}
+      tqMini(`<h3>🤫 El dato secreto</h3><p>${escHtml(dato || 'El Hergar no ha perdido ningún partido en el que ha ido ganando al descanso.')}</p>`); }
+    else if (i === 1) { const S = tqLeer(); S.oroHasta = tqFechaKey(tqHoy()); tqGuardar(S); document.body.classList.add('tq-oro'); tqMini('<h3>✨ ¡Visor en dorado!</h3><p>Durante hoy, tu visor se ve en dorado, como cuando el equipo es campeón.</p>'); }
+    else { tqMini('<h3>🎬 Los 5 mejores goles</h3><p>Los 5 goles con más índice golazo de la temporada, en el resumen tipo tele.</p><button type="button" class="tq-sig" id="tqGz">▶ Verlos</button>'); const b = document.getElementById('tqGz'); if (b) b.onclick = () => { try { const R = golazosTemporada(ultimaTemporada); const L = R.L.slice().sort((a, b) => gzIndice(b.pos) - gzIndice(a.pos)).filter(x => videoValido(x.g)).slice(0, 5); if (L.length) verVideoPartido(L[0].i, L[0].p.goles.indexOf(L[0].g)); else tqToast('Aún no hay vídeos de esos goles.'); } catch (e) { tqToast('No se han podido abrir los goles.'); } }; }
+  }
+  function tqDiploma() {
+    const { V } = tqHoyCache, E = tqEstado(V), ti = tqTitulo(E.pct), tr = TQ_TROF.filter(t => t.ok(E));
+    tqMini(`<div class="tq-dip" id="tqDipCard"><div class="de">C.D. HERGAR · ${window.__NAV ? 'PARÓN DE NAVIDAD' : 'PARÓN DE LA LIGA'} ${new Date().getFullYear()}</div><img src="img/trofeos/copa.png" alt="" class="cp"><div class="ti">${ti.n}</div><div class="sb">del Trivial del parón</div>
+      <div class="nums"><div><b>${E.pct} %</b>aciertos</div><div><b>${E.pts}</b>puntos</div><div><b>${E.mejorRacha}</b>días de racha</div></div>${tr.length ? `<div class="tro">${tr.map(t => `<img src="img/trofeos/${t.k}.png" alt="">`).join('')}</div>` : ''}</div>
+      <button type="button" class="tq-wa" id="tqWa">Compartir</button>`);
+    document.getElementById('tqWa').onclick = () => tqCompartirDiploma(E, ti, tr);
+  }
+  async function tqCompartirDiploma(E, ti, tr) {
+    try {
+      const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+      const gr = g.createRadialGradient(W / 2, 0, 50, W / 2, 300, 1100); gr.addColorStop(0, '#5c0a1d'); gr.addColorStop(1, '#1a0a10'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.strokeStyle = '#f5c542'; g.lineWidth = 12; g.strokeRect(40, 40, W - 80, H - 80);
+      const img = (src) => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+      const esc = await img(ESCUDO_HERGAR_SRC), copa = await img('img/trofeos/copa.png');
+      g.textAlign = 'center'; g.fillStyle = '#fcd9a0'; g.font = '700 34px Montserrat, sans-serif'; g.fillText(`C.D. HERGAR · ${window.__NAV ? 'PARÓN DE NAVIDAD' : 'PARÓN DE LA LIGA'} ${new Date().getFullYear()}`, W / 2, 130);
+      if (esc) { g.save(); g.beginPath(); g.arc(W / 2, 250, 80, 0, 7); g.clip(); g.drawImage(esc, W / 2 - 80, 170, 160, 160); g.restore(); }
+      if (copa) g.drawImage(copa, W / 2 - 150, 360, 300, 300);
+      g.fillStyle = '#f5c542'; g.font = '900 96px Montserrat, sans-serif'; g.fillText(ti.n, W / 2, 760);
+      g.fillStyle = '#e2e8f0'; g.font = '600 40px Inter, sans-serif'; g.fillText('del Trivial del parón', W / 2, 820);
+      [[`${E.pct} %`, 'aciertos'], [String(E.pts), 'puntos'], [String(E.mejorRacha), 'días de racha']].forEach((x, i) => { const cx = W / 2 + (i - 1) * 300; g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(cx - 130, 880, 260, 170); g.fillStyle = '#fff'; g.font = '900 70px Montserrat, sans-serif'; g.fillText(x[0], cx, 975); g.fillStyle = '#cbd5e1'; g.font = '600 32px Inter, sans-serif'; g.fillText(x[1], cx, 1025); });
+      for (let i = 0; i < tr.length; i++) { const im = await img(`img/trofeos/${tr[i].k}.png`); if (im) g.drawImage(im, W / 2 - tr.length * 70 + i * 140 + 5, 1100, 130, 130); }
+      const blob = await new Promise(r => cv.toBlob(r, 'image/png')); const file = new File([blob], 'diploma-trivial-hergar.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text: `🎓 ${ti.n} en el Trivial del parón del Hergar` });
+      else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'diploma-trivial-hergar.png'; a.click(); }
+    } catch (e) { if (!(e && e.name === 'AbortError')) tqToast('No se ha podido compartir el diploma.'); }
+  }
+  // ⚙️ en Mis ajustes: volver a activarlo si se tocó «No me interesa»
+  function tqAjustesPintar() {
+    const el = document.getElementById('tqAjustes'), w = document.getElementById('tqAjWrap'); if (!el || !w) return; const V = tqVentana(); if (!V) { w.style.display = 'none'; return; }
+    const E = tqEstado(V); w.style.display = ''; el.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; gap:10px;"><span style="font-size:13px; color:#e2e8f0;">🧠 Trivial del parón</span><button type="button" class="tq-sig" style="width:auto; min-height:38px; margin:0; padding:0 14px; font-size:12px;" id="tqAjBtn">${E.oculto ? 'Volver a activarlo' : 'Abrir'}</button></div>`;
+    document.getElementById('tqAjBtn').onclick = () => { if (E.oculto) { const S = tqLeer(); S.oculto = false; tqGuardar(S); tqPintar(); tqToast('Vuelve a salir en el cartel del parón.'); } else tqAbrir(); };
+  }
+  // 🧪 ?trivial=prueba: un ejemplo real de cada tipo
+  let TQ_PRUEBA_ABIERTA = false;
+  function tqAbrirPrueba() {
+    if (TQ_PRUEBA_ABIERTA || !ultimaTemporada) return; const D = tqDatos(); if (!D) return; TQ_PRUEBA_ABIERTA = true; tqAbierto = true;
+    const ex = tqEjemplos(D.pool), V = tqVentana(); const mh = mhIdElegido(); const X = mh ? tqExtra(ultimaTemporada, mh) : [];
+    const fila = (q, tit) => `<div class="tq-cd"><small style="color:#94a3b8; font-size:11.5px;">${tit}</small><h4 style="margin:4px 0 8px; color:#fff; font:800 15px Montserrat,sans-serif;">${escHtml(q.q)}</h4><div style="font-size:13px; color:#cbd5e1;">${q.o.map((v, i) => `<div style="padding:3px 0; ${i === 0 ? 'color:#4ade80; font-weight:800;' : ''}">${i === 0 ? '✅' : '·'} ${escHtml(typeof v === 'object' ? v.n : v)}</div>`).join('')}</div><div style="font-size:12px; color:#94a3b8; margin-top:6px;">${escHtml(q.d || '')}</div></div>`;
+    tqHoja().hidden = false;
+    document.getElementById('tqCuerpo').innerHTML = `<div class="tq-cd"><b style="color:#fff;">🧪 Modo prueba</b><p class="tq-nota">Un ejemplo real de cada tipo con tus datos. Estos ejemplos no saldrán nunca en el juego (salvo en los tipos con una sola pregunta).<br>Preguntas posibles: <b style="color:#fff;">${D.pool.length}</b> · ${V ? `parón del ${tqFechaKey(V.ini)}${V.fin ? ` al ${tqFechaKey(V.fin)}` : ''}` : 'ahora no hay parón (no saldría)'}.</p></div>
+      ${Object.entries(ex).sort((a, b) => a[0] - b[0]).map(([k, x]) => fila(x.e, `Tipo ${k} · ${x.e.dif ? '💪 difícil' : 'normal'} · ${tqPl(x.n, 'pregunta', 'preguntas')}`)).join('')}
+      ${mh ? `<div class="tq-cd"><b style="color:#fff;">⭐ Las de «Mi hijo» (${X.length})</b></div>${X.map(q => fila(q, 'Mi hijo')).join('')}` : '<div class="tq-cd"><p class="tq-nota">Elige un niño en «Mi hijo» para ver también sus preguntas.</p></div>'}`;
+  }
+  setInterval(() => { try { const h = document.getElementById('tq420Hoja'); if (!h || h.hidden) tqPintar(); } catch (e) {} }, 60000); // cambio de día
+  try { const S = tqLeer(); if (S.oroHasta && S.oroHasta === tqFechaKey(tqHoy())) document.body.classList.add('tq-oro'); } catch (e) {}
+
   (function nv360Iniciar() {
     if (!window.__NAV) return;
     try { // luces bajo la cabecera fina
@@ -21873,12 +22342,14 @@ function ajPintar() {
   // ⚽ goles en directo
   const vib = !!navigator.vibrate;
   x += `<div class="aj-g"><div class="aj-gt">⚽ Goles en directo</div><div class="aj-box">${ajFila('📳', 'Vibrar con los goles', vib ? 'Con el visor abierto' : 'Este móvil no deja vibrar a las webs', `<span class="aj-sw${a.vibra && vib ? ' on' : ''}"></span>`, 'ajTog(\'vibra\')', !vib)}${ajFila('🔊', 'Sonido de gol', 'Un rugido corto de grada, con el visor abierto', `<span class="aj-sw${a.sonido ? ' on' : ''}"></span>`, 'ajTog(\'sonido\')')}</div></div>`;
+  x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v419</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v420</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   inn = h.querySelector('.vh-in.aj'); inn.scrollTop = sc;
+  try { tqAjustesPintar(); } catch (e) {} // v420
   inn.querySelectorAll('[data-fj]').forEach(b => b.onclick = () => ajFijo(b.dataset.fj));
 }
 function ajAbrir() {

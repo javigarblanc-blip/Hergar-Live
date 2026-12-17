@@ -1463,6 +1463,20 @@
   .tq-wa { margin-top:10px; width:100%; min-height:46px; border:0; border-radius:12px; background:#25d366; color:#08310f; font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; cursor:pointer; }
   .tq-toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:#1e293b; border:1px solid #334155; color:#e2e8f0; font-size:13px; padding:10px 14px; border-radius:12px; z-index:9200; max-width:340px; width:calc(100% - 32px); text-align:center; }
   .tq-cf { position:fixed; inset:0; pointer-events:none; z-index:9300; overflow:hidden; } .tq-cf i { position:absolute; top:-10px; width:7px; height:11px; border-radius:2px; animation:tq420Cae 1.8s ease-in forwards; } @keyframes tq420Cae { to { transform:translateY(100vh) rotate(540deg); opacity:0; } }
+  /* v422 · Trivial: quién juega, dato del día, duelo y ranking */
+  .tq-ent .pre { text-align:center; padding:6px 0 2px; } .tq-ent .pre .ic { font-size:44px; } .tq-ent .pre h2 { margin:4px 0; font-family:'Montserrat',sans-serif; font-weight:900; font-size:20px; color:#fff; } .tq-ent .pre p { margin:0 0 14px; color:#cbd5e1; font-size:13.5px; }
+  .tq-ent .dos { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .tq-ent .eq { border:2px solid #243049; background:#0f1522; border-radius:16px; padding:16px 8px; text-align:center; color:#fff; cursor:pointer; } .tq-ent .eq .e { font-size:34px; display:block; } .tq-ent .eq b { display:block; font-family:'Montserrat',sans-serif; font-weight:900; font-size:15px; margin-top:4px; } .tq-ent .eq small { color:#94a3b8; font-size:11.5px; }
+  .tq-ent .fotos { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:10px 0; } .tq-ent .fo { border:2px solid transparent; background:none; border-radius:14px; padding:4px 2px; text-align:center; font-size:11.5px; color:#cbd5e1; cursor:pointer; overflow-wrap:anywhere; } .tq-ent .fo img, .tq-ent .fo .ini { width:100%; aspect-ratio:1; border-radius:50%; object-fit:cover; border:2px solid #e0405e; display:flex; align-items:center; justify-content:center; background:#334155; font-weight:900; font-size:20px; color:#fff; } .tq-ent .fo.on { border-color:#f5c542; background:rgba(245,197,66,.08); color:#fff; font-weight:700; }
+  .tq-ent .lb { display:block; font-size:12.5px; color:#94a3b8; margin:10px 0 4px; } .tq-ent input[type=text] { width:100%; min-height:46px; border-radius:12px; border:1px solid #243049; background:#0f1522; color:#fff; font-size:16px; padding:0 12px; font-family:'Inter',sans-serif; } .tq-ent .tq-sig:disabled { opacity:.4; }
+  .tq-atras { background:none; border:0; color:#94a3b8; font-size:12.5px; text-decoration:underline; min-height:36px; margin-top:4px; cursor:pointer; }
+  .tq-stat { display:flex; gap:12px; align-items:center; } .tq-stat .ic { font-size:32px; flex:none; } .tq-stat p { margin:0; font-size:14px; color:#e2e8f0; } .tq-stat small { display:block; color:#94a3b8; font-size:11.5px; margin-top:2px; } .tq-stat small.k { color:#f5c542; font-weight:700; margin:0 0 2px; } .tq-stat .mas { margin-left:auto; flex:none; background:none; border:1px solid #243049; border-radius:10px; min-height:36px; padding:0 10px; font-size:12px; color:#94a3b8; cursor:pointer; }
+  .tq-duelo .vs { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; text-align:center; } .tq-duelo .vs b { display:block; font-family:'Montserrat',sans-serif; font-weight:900; font-size:30px; color:#fff; } .tq-duelo .vs small { color:#94a3b8; font-size:11.5px; } .tq-duelo .vs .n { font-family:'Montserrat',sans-serif; font-weight:800; font-size:13px; color:#e2e8f0; } .tq-duelo .vs i { font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; color:#f5c542; font-style:normal; }
+  .tq-duelo .barra { display:flex; height:12px; border-radius:7px; overflow:hidden; margin-top:10px; background:#0f1522; } .tq-duelo .barra .a { background:linear-gradient(90deg,#9b0f2f,#e0405e); } .tq-duelo .barra .b { background:linear-gradient(90deg,#1e40af,#3b82f6); } .tq-duelo .gana { margin:8px 0 0; text-align:center; font-size:13px; color:#fde68a; }
+  .tq-rk .tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; background:#0f1522; border-radius:12px; padding:3px; margin-bottom:10px; } .tq-rk .tabs button { min-height:40px; border:0; border-radius:9px; background:transparent; font-weight:800; font-size:13px; color:#94a3b8; cursor:pointer; } .tq-rk .tabs button.on { background:rgb(180,20,56); color:#fff; }
+  .tq-rk .fila { display:grid; grid-template-columns:28px 34px minmax(0,1fr) auto; align-items:center; gap:8px; padding:7px 4px; border-bottom:1px solid rgba(255,255,255,.05); } .tq-rk .pu { font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; color:#94a3b8; text-align:center; } .tq-rk .av { width:34px; height:34px; border-radius:50%; object-fit:cover; border:2px solid #e0405e; display:flex; align-items:center; justify-content:center; background:#1e3a8a; font-size:16px; }
+  .tq-rk .nm { font-weight:700; font-size:13.5px; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .tq-rk .nm small { display:block; font-weight:400; font-size:11px; color:#94a3b8; } .tq-rk .v { font-family:'Montserrat',sans-serif; font-weight:900; font-size:15px; color:#fff; text-align:right; } .tq-rk .v small { display:block; font-family:'Inter',sans-serif; font-weight:600; font-size:10.5px; color:#94a3b8; }
+  .tq-rk .fila.yo { background:rgba(245,197,66,.1); border-radius:10px; border-bottom-color:transparent; } .tq-rk .fila.yo .nm { color:#f5c542; } .tq-rk .fila.fu { opacity:.55; } .tq-rk .sep { font-size:11.5px; color:#94a3b8; padding:10px 4px 4px; }
+  .tq-sw { position:relative; width:48px; height:28px; flex:none; } .tq-sw input { opacity:0; width:100%; height:100%; margin:0; position:absolute; cursor:pointer; z-index:1; } .tq-sw span { position:absolute; inset:0; border-radius:14px; background:#334155; transition:.2s; } .tq-sw span::after { content:''; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; transition:.2s; } .tq-sw input:checked + span { background:rgb(180,20,56); } .tq-sw input:checked + span::after { left:23px; }
   body.tq-oro .mini-cab { background:linear-gradient(90deg,#a87b0a,#d4a017,#a87b0a); border-bottom-color:#ffe08a; } body.tq-oro .mini-cab .tit small { color:#fff7d6; } body.tq-oro .match-header { border-bottom-color:#f5c542; } body.tq-oro .card-title::before { background:#f5c542; }
   @media (prefers-reduced-motion:reduce) { .tq-tira, .tq-tira::after, .tq-tira .q, .tq-hoja .in, .tq-op, .tq-cf i { animation:none !important; } }
   /* 💥 choque de escudos en el cartel de Día de partido (la primera vez que se abre ese día) */
@@ -2878,6 +2892,7 @@
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v422 (visor; app v312) · 🧠 Trivial: la primera vez, «¿eres jugador o aficionado?» y nombre (jugador: su foto y apodo opcional); cada móvil sube su resultado a trivial/j; dato del Trivial (de ayer o del total), duelo Jugadores vs Afición por % (con 2 o más por equipo, también en la franja fina) y ranking por puntos y por % (mínimo el 40 % de los días) que abre y cierra la app, que también cambia u oculta nombres; en Mis ajustes, cambiar quién juega y «Salir en el ranking».
   // v421 (visor, sin cambios en la app) · 🧠 Trivial: los goles con minuto 0 cuentan como sin minuto (no salen como «gol más rápido» ni en tramos/minutos) y los rivales con su nombre de la Liga (no en mayúsculas).
   // v420 (visor, sin cambios en la app) · 🧠 Trivial del parón: 3 preguntas al día (la 3.ª difícil, vale doble) del día después del último partido al día antes del primero de vuelta, solo en parón de verdad; salen solas de los datos (mismas para todos cada día); franja en el cartel del parón (llamativa con preguntas nuevas, fina al contestarlas, «No me interesa»), hoja con preguntas, vitrina, premios, título por % de aciertos y diploma para compartir; pregunta extra de «Mi hijo» 1 de cada 3 días; cerrar o salir del visor a mitad cuenta como hecho; ?trivial=prueba (un ejemplo de cada tipo) y ?trivial=demo (jugar fuera del parón).
   // v419 (visor, sin cambios en la app) · 🎄 El cartel del parón navideño se queda hasta el 6 de enero aunque falten menos de 10 días para volver (este año se vuelve el 9-10 de enero); fuera de Navidad sigue la regla de 10 días o más.
@@ -21637,6 +21652,97 @@
   function tqTitulo(pct) { let t = TQ_NIV[0]; TQ_NIV.forEach(n => { if (pct >= n.p) t = n; }); return t; }
   function tqGuardaDia(V, dk, f) { const S = tqLeer(); if (S.p !== tqFechaKey(V.ini)) { S.p = tqFechaKey(V.ini); S.dias = {}; S.oculto = false; } S.dias = S.dias || {}; S.dias[dk] = f(S.dias[dk] || { r: [] }); tqGuardar(S); }
 
+
+  // ── v422 · 👤 perfil (jugador / aficionado), nube (duelo, dato del día y ranking) ──
+  // trivial/j/<id del móvil>: { n, eq ('j'|'a'), jid, rk (sale en el ranking), p (parón), d: { día: { r:[1,0,1], x } } }
+  // trivial/cfg: { abierto, nom: { id: nombre }, oc: { id: true } } — lo escribe la app (Abrir/Cerrar ranking, cambiar u ocultar nombres)
+  const TQ_PERF = 'hergarLive_trivialPerfil'; let tqNube = null, tqNubeOn = false, tqEntrada = false, tqStatN = 0;
+  function tqPerfil() { try { const o = JSON.parse(localStorage.getItem(TQ_PERF + (TQ_DEMO ? '_demo' : '')) || 'null'); return o && o.eq && o.nom ? o : null; } catch (e) { return null; } }
+  function tqPerfilGuardar(o) { try { localStorage.setItem(TQ_PERF + (TQ_DEMO ? '_demo' : ''), JSON.stringify(o)); } catch (e) {} }
+  function tqMiId() { try { let id = localStorage.getItem('hergarLive_vid'); if (!id) { id = (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).slice(0, 20); localStorage.setItem('hergarLive_vid', id); } return id; } catch (e) { return null; } }
+  function tqEscuchar() {
+    if (tqNubeOn || TQ_DEMO) return; tqNubeOn = true;
+    try { onValue(ref(db, 'trivial'), snap => { tqNube = (snap && snap.val && snap.val()) || {}; try { tqPintar(); const h = document.getElementById('tq420Hoja'); if (h && !h.hidden && !tqEntrada && !TQ_PRUEBA_ABIERTA) tqPintarNube(); } catch (e) {} }, () => {}); } catch (e) {}
+  }
+  function tqSubir(V) {
+    if (TQ_DEMO || TQ_PRUEBA || !V) return; const P = tqPerfil(), id = tqMiId(); if (!P || !id) return;
+    const S = tqLeer(), dias = (S.p === tqFechaKey(V.ini) ? S.dias : null) || {}, d = {};
+    Object.entries(dias).forEach(([dk, x]) => { if (x && x.fin) d[dk] = { r: (x.r || []).map(v => v ? 1 : 0), x: x.ex ? (x.ex.ok ? 1 : 0) : null }; });
+    try { set(ref(db, `trivial/j/${id}`), { n: String(P.nom).slice(0, 16), eq: P.eq, jid: P.jid != null ? String(P.jid) : null, rk: P.rk !== false, p: tqFechaKey(V.ini), d, t: Date.now() }).catch(() => {}); } catch (e) {}
+  }
+  // los de este parón, con sus cuentas
+  function tqGente(V) {
+    const pk = tqFechaKey(V.ini), J = (tqNube && tqNube.j) || {}, cfg = (tqNube && tqNube.cfg) || {}, hk = tqFechaKey(tqHoy());
+    return Object.entries(J).filter(([id, x]) => x && x.p === pk && x.d && typeof x.d === 'object').map(([id, x]) => {
+      let dias = 0, ac = 0, pts = 0; Object.entries(x.d).forEach(([dk, y]) => { if (!y || !Array.isArray(y.r) || dk > hk) return; dias++; y.r.forEach((v, k) => { if (v) { ac++; pts += k === 2 ? 2 : 1; } }); if (y.x) pts++; });
+      const nom = (cfg.nom && cfg.nom[id]) || x.n || '¿?';
+      return { id, nom, eq: x.eq === 'j' ? 'j' : 'a', jid: x.jid, rk: x.rk !== false && !(cfg.oc && cfg.oc[id]), d: x.d, dias, ac, preg: dias * 3, pts, pct: dias ? Math.round(ac / (dias * 3) * 100) : 0 };
+    }).filter(g => g.dias > 0);
+  }
+  function tqDuelo(V) {
+    const G = tqGente(V), eq = (e) => { const L = G.filter(g => g.eq === e), ac = L.reduce((s, g) => s + g.ac, 0), pr = L.reduce((s, g) => s + g.preg, 0); return { n: L.length, pct: pr ? Math.round(ac / pr * 100) : 0 }; };
+    const j = eq('j'), a = eq('a'); return j.n >= 2 && a.n >= 2 ? { j, a } : null;
+  }
+  function tqDatosDia(V, plan) {
+    const G = tqGente(V), out = [], hoy = tqHoy(), ay = new Date(hoy); ay.setDate(ay.getDate() - 1); const ak = tqFechaKey(ay), pAy = plan.find(x => x.dk === ak);
+    const enAy = G.filter(g => g.d[ak] && Array.isArray(g.d[ak].r));
+    if (enAy.length >= 3 && pAy) { const ok = enAy.filter(g => g.d[ak].r[2]).length, q = tqPregunta(pAy.qs[2]); out.push({ ic: '💪', t: `Ayer acertó la pregunta difícil el <b>${Math.round(ok / enAy.length * 100)} %</b>.`, s: q ? `Era: ${escHtml(q.q)}` : '' });
+      const pl = enAy.filter(g => g.d[ak].r.every(Boolean)).length; if (pl) out.push({ ic: '🎯', t: `Ayer hubo <b>${tqPl(pl, 'pleno', 'plenos')}</b>.`, s: `De ${tqPl(enAy.length, 'persona que jugó', 'personas que jugaron')}.` }); }
+    const tot = G.reduce((s, g) => s + g.preg, 0), ac = G.reduce((s, g) => s + g.ac, 0);
+    if (tot >= 15) out.push({ ic: '🧠', t: `Entre todos ya habéis contestado <b>${tot} preguntas</b>.`, s: `Y se han acertado ${ac} (${Math.round(ac / tot * 100)} %).` });
+    let mejor = 0; G.forEach(g => { let r = 0, m = 0; for (let d = new Date(V.ini); d <= hoy; d.setDate(d.getDate() + 1)) { const y = g.d[tqFechaKey(d)]; if (y && Array.isArray(y.r)) { r++; m = Math.max(m, r); } else if (tqFechaKey(d) !== tqFechaKey(hoy)) r = 0; } mejor = Math.max(mejor, m); });
+    if (mejor >= 3) out.push({ ic: '🔥', t: `La racha más larga va por <b>${tqPl(mejor, 'día seguido', 'días seguidos')}</b>.`, s: '' });
+    let peor = null; plan.forEach(x => { if (x.dk >= tqFechaKey(hoy)) return; [0, 1, 2].forEach(k => { const L = G.filter(g => g.d[x.dk] && Array.isArray(g.d[x.dk].r)); if (L.length < 3) return; const pc = L.filter(g => g.d[x.dk].r[k]).length / L.length; if (!peor || pc < peor.pc) peor = { pc, id: x.qs[k] }; }); });
+    if (peor) { const q = tqPregunta(peor.id); if (q) out.push({ ic: '😅', t: `La pregunta más fallada del Trivial: <b>${escHtml(q.q)}</b>`, s: `Solo la acertó el ${Math.round(peor.pc * 100)} %.` }); }
+    return out;
+  }
+  function tqPintarNube() {
+    const c = document.getElementById('tqNubeCards'); if (!c || !tqHoyCache) return;
+    const { V, plan } = tqHoyCache, yo = tqMiId(), cfg = (tqNube && tqNube.cfg) || {};
+    let h = '';
+    const D = tqDatosDia(V, plan); if (D.length) { const x = D[(tqHash(tqFechaKey(tqHoy())) + tqStatN) % D.length]; h += `<div class="tq-cd tq-stat"><span class="ic">${x.ic}</span><div><small class="k">📊 DATO DEL TRIVIAL</small><p>${x.t}</p>${x.s ? `<small>${x.s}</small>` : ''}</div>${D.length > 1 ? '<button type="button" class="mas" id="tqStatOtro">Otro ›</button>' : ''}</div>`; }
+    const du = tqDuelo(V);
+    if (du) { const t = du.j.pct + du.a.pct || 1; h += `<div class="tq-cd tq-duelo"><h3>⚔️ Duelo de equipos</h3><div class="vs"><div><span class="n">⚽ Jugadores</span><b>${du.j.pct} %</b><small>${tqPl(du.j.n, 'jugador', 'jugadores')}</small></div><i>VS</i><div><span class="n">📣 Afición</span><b>${du.a.pct} %</b><small>${tqPl(du.a.n, 'aficionado', 'aficionados')}</small></div></div>
+      <div class="barra"><span class="a" style="width:${du.j.pct / t * 100}%"></span><span class="b" style="width:${du.a.pct / t * 100}%"></span></div><p class="gana">${du.j.pct === du.a.pct ? '¡Empate!' : du.j.pct > du.a.pct ? `⚽ Los jugadores ganan por ${du.j.pct - du.a.pct} puntos de %` : `📣 La afición gana por ${du.a.pct - du.j.pct} puntos de %`}</p><p class="tq-nota" style="text-align:center">% de aciertos de todo el equipo en el parón.</p></div>`; }
+    if (cfg.abierto) {
+      const G = tqGente(V).filter(g => g.rk), total = Math.round((tqHoy() - V.ini) / 864e5) + 1, MIN = Math.max(1, Math.ceil(total * 0.4)), modo = c.dataset.rk || 'pts';
+      const L = modo === 'pts' ? G.slice().sort((a, b) => b.pts - a.pts || b.pct - a.pct) : G.filter(g => g.dias >= MIN).sort((a, b) => b.pct - a.pct || b.pts - a.pts);
+      const fuera = modo === 'pct' ? G.filter(g => g.dias < MIN).sort((a, b) => b.dias - a.dias) : [];
+      const av = g => g.eq === 'j' && g.jid && fotoNinoV(g.jid) ? `<img class="av" src="${fotoNinoV(g.jid)}" alt="">` : `<span class="av">${g.eq === 'j' ? '⚽' : '📣'}</span>`;
+      const fila = (g, i) => `<div class="fila${g.id === yo ? ' yo' : ''}${i < 0 ? ' fu' : ''}"><span class="pu">${i < 0 ? '–' : i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span>${av(g)}<span class="nm">${escHtml(g.nom)}<small>${g.eq === 'j' ? '⚽ Jugador' : '📣 Afición'} · ${tqPl(g.dias, 'día', 'días')}</small></span><span class="v">${modo === 'pts' ? `${g.pts}<small>puntos</small>` : `${g.pct} %<small>${g.ac}/${g.preg}</small>`}</span></div>`;
+      h += `<div class="tq-cd tq-rk"><h3>🏆 Ranking del Trivial</h3><div class="tabs"><button type="button" data-rk="pts" class="${modo === 'pts' ? 'on' : ''}">⭐ Por puntos</button><button type="button" data-rk="pct" class="${modo === 'pct' ? 'on' : ''}">✅ Por %</button></div>
+        ${L.length ? L.map((g, i) => fila(g, i)).join('') : '<p class="tq-nota">Aún no hay nadie con los días suficientes.</p>'}${fuera.length ? `<div class="sep">Aún no entran en el % (necesitan ${MIN} de ${tqPl(total, 'día', 'días')}):</div>${fuera.map(g => fila(g, -1)).join('')}` : ''}
+        <p class="tq-nota">${modo === 'pts' ? 'Puntos: 1 por acierto, la difícil vale 2 y la extra de «Mi hijo» 1.' : 'Para entrar en el % hay que haber jugado al menos el 40 % de los días del parón hasta hoy.'} Si no quieres salir, lo quitas en ⚙️ Mis ajustes.</p></div>`;
+    }
+    c.innerHTML = h;
+    const so = document.getElementById('tqStatOtro'); if (so) so.onclick = () => { tqStatN++; tqPintarNube(); };
+    c.querySelectorAll('[data-rk]').forEach(b => { b.onclick = () => { c.dataset.rk = b.dataset.rk; if (tqHoyCache) tqHoyCache.rk = b.dataset.rk; tqPintarNube(); }; });
+  }
+  // la primera vez: ¿jugador o aficionado? y el nombre
+  function tqPintarEntrada(paso, sel) {
+    const c = document.getElementById('tqCuerpo'); if (!c) return; tqEntrada = true; const P = tqPerfil();
+    if (!paso) { c.innerHTML = `<div class="tq-cd tq-ent"><div class="pre"><div class="ic">🎁</div><h2>${P ? 'Cambiar quién juega' : '¡Bienvenido al Trivial!'}</h2><p>${P ? 'Elige otra vez.' : 'Antes de la primera pregunta: ¿quién juega en este móvil?'}</p></div>
+        <div class="dos"><button type="button" class="eq" data-eq="j"><span class="e">⚽</span><b>Soy jugador</b><small>del Hergar</small></button><button type="button" class="eq" data-eq="a"><span class="e">📣</span><b>Soy aficionado</b><small>familia, amigos…</small></button></div>
+        <p class="tq-nota" style="text-align:center">Solo se pregunta una vez. Se puede cambiar en ⚙️ Mis ajustes.</p></div>`;
+      c.querySelectorAll('[data-eq]').forEach(b => { b.onclick = () => tqPintarEntrada(b.dataset.eq); }); return; }
+    const js = tqJugs(ultimaTemporada || {}).slice().sort((a, b) => tqNom(a).localeCompare(tqNom(b), 'es'));
+    const fotos = paso === 'j' ? `<p class="tq-nota" style="margin:0">Toca tu foto.</p><div class="fotos">${js.map(j => `<button type="button" class="fo${String(j.id) === String(sel) ? ' on' : ''}" data-jid="${escHtml(String(j.id))}">${fotoNinoV(j.id) ? `<img src="${fotoNinoV(j.id)}" alt="">` : `<span class="ini">${escHtml(tqNom(j).charAt(0))}</span>`}${escHtml(tqNom(j))}</button>`).join('')}</div>` : '';
+    const jSel = js.find(j => String(j.id) === String(sel));
+    const valor = paso === 'j' ? (jSel ? (P && P.eq === 'j' && String(P.jid) === String(sel) ? P.nom : tqNom(jSel)) : '') : (P && P.eq === 'a' ? P.nom : '');
+    c.innerHTML = `<div class="tq-cd tq-ent"><h3>${paso === 'j' ? '⚽ ¿Quién eres?' : '📣 ¿Cómo te llamamos?'}</h3>${fotos}
+      <label class="lb" for="tqNom">${paso === 'j' ? 'Tu nombre en el Trivial (puedes poner un apodo)' : 'Tu nombre o un apodo'}</label>
+      <input type="text" id="tqNom" maxlength="16" autocomplete="off" value="${escHtml(valor)}" placeholder="${paso === 'j' ? (jSel ? '' : 'Toca tu foto primero') : 'Por ejemplo: Abuelo Paco, Tita Ana…'}">
+      <p class="tq-nota">Es el nombre con el que saldrías en el ranking, si se abre.</p>
+      <button type="button" class="tq-sig" id="tqEntOk" ${valor.trim() && (paso === 'a' || jSel) ? '' : 'disabled'}>${P ? 'Guardar' : '¡A jugar! ▶'}</button><button type="button" class="tq-atras" id="tqEntAtras">‹ Volver</button></div>`;
+    const inp = document.getElementById('tqNom'), ok = document.getElementById('tqEntOk');
+    c.querySelectorAll('.fo').forEach(b => { b.onclick = () => tqPintarEntrada('j', b.dataset.jid); });
+    inp.oninput = () => { ok.disabled = !inp.value.trim() || (paso === 'j' && !jSel); };
+    document.getElementById('tqEntAtras').onclick = () => tqPintarEntrada(null);
+    ok.onclick = () => { const nom = inp.value.trim().slice(0, 16); if (!nom) return; const antes = tqPerfil(); tqPerfilGuardar({ eq: paso, jid: paso === 'j' ? String(sel) : null, nom, rk: antes ? antes.rk !== false : true }); tqEntrada = false;
+      if (tqHoyCache) tqSubir(tqHoyCache.V); if (antes) { tqToast('Guardado.'); tqCerrar(true); try { tqAjustesPintar(); } catch (e) {} } else tqAbrir(); };
+    setTimeout(() => { try { if (paso === 'a' || jSel) inp.focus(); } catch (e) {} }, 50);
+  }
+
   // ── pintar la franja (dentro del cartel del parón o suelta encima de la tarjeta del próximo partido) ──
   function tqPintar() {
     const solo = document.getElementById('tq420Solo'), enCartel = document.querySelector('#proximoPartidoCard .tq420-slot');
@@ -21645,12 +21751,13 @@
     if (TQ_PRUEBA && !tqAbierto) { setTimeout(tqAbrirPrueba, 600); }
     if (!V || !ultimaTemporada) { limpia(); return; }
     const plan = tqPlan(V, tqHoy()), hoyP = plan[plan.length - 1]; if (!hoyP || hoyP.qs.length < 3) { limpia(); return; }
-    const E = tqEstado(V); tqHoyCache = { V, plan, hoyP, E };
+    const E = tqEstado(V); tqHoyCache = { V, plan, hoyP, E }; tqEscuchar();
+    const du = tqDuelo(V), duT = du ? ` · ⚔️ Jugadores ${du.j.pct} % – Afición ${du.a.pct} %` : '';
     const x = E.dias[E.hk] || {}, hecha = !!x.fin, k = (x.r || []).length, ultimoDia = V.fin && tqFechaKey(V.fin) === E.hk && hecha;
     let html = '';
     if (E.oculto) html = '';
     else if (ultimoDia) html = `<button type="button" class="tq-tira fina" data-tq><span class="q">🎓</span><span><b>${tqTitulo(E.pct).n} · ver mi diploma</b></span><span class="go">›</span></button>`;
-    else if (hecha) html = `<button type="button" class="tq-tira fina" data-tq><span class="q">✅</span><span><b>Trivial de hoy ${(x.r || []).filter(Boolean).length}/3 · 🔥 ${tqPl(E.racha, 'día', 'días')}</b></span><span class="go">Premios ›</span></button>`;
+    else if (hecha) html = `<button type="button" class="tq-tira fina" data-tq><span class="q">✅</span><span><b>Hoy ${(x.r || []).filter(Boolean).length}/3${duT || ` · 🔥 ${tqPl(E.racha, 'día', 'días')}`}</b></span><span class="go">›</span></button>`;
     else if (E.sinJugar >= 3 && !E.jugados) html = `<button type="button" class="tq-tira fina" data-tq><span class="q">🧠</span><span><b>Trivial del parón · 3 preguntas</b></span><span class="go">Jugar ›</span></button>`;
     else if (E.sinJugar >= 3) html = `<button type="button" class="tq-tira fina" data-tq><span class="q">🧠</span><span><b>Trivial del parón · 3 preguntas nuevas</b></span><span class="go">Jugar ›</span></button>`;
     else html = `<button type="button" class="tq-tira nueva" data-tq><span class="q">🎁</span><span><b>${k === 0 ? '<span class="nb">NUEVO</span>' : ''}${k === 0 ? '3 preguntas nuevas hoy' : `Te ${3 - k === 1 ? 'queda 1 pregunta' : `quedan ${3 - k} preguntas`}`}</b><small>Trivial del parón${E.racha ? ` · 🔥 ${tqPl(E.racha, 'día', 'días')}` : ' · ¿cuánto sabes del Hergar?'}</small></span><span class="go">Jugar ›</span></button>${!E.jugados && k === 0 ? '<button type="button" class="tq-noint" data-tqno>No me interesa</button>' : ''}`;
@@ -21671,11 +21778,14 @@
   function tqAbrir() {
     if (!tqHoyCache) return; tqAbierto = true; tqHoja().hidden = false;
     const { V, hoyP, E } = tqHoyCache; const x = E.dias[E.hk] || {};
+    if (!tqPerfil() && !TQ_PRUEBA) { tqPintarEntrada(null); return; } // v422: la primera vez, quién juega
+    tqEntrada = false;
     if (!x.fin && !x.empezado) tqGuardaDia(V, E.hk, y => Object.assign(y, { empezado: 1 })); // abrir = empezar (si se cierra a medias, cuenta como hecho)
     tqPintarHoja();
   }
   function tqCerrar(forzar) {
     const h = document.getElementById('tq420Hoja'); if (!h || h.hidden) return;
+    if (tqEntrada) { tqEntrada = false; h.hidden = true; tqAbierto = false; tqPintar(); return; }
     if (tqHoyCache && !TQ_PRUEBA_ABIERTA) {
       const { V, E } = tqHoyCache, x = (tqEstado(V).dias[E.hk]) || {};
       if (!x.fin && x.empezado) {
@@ -21686,7 +21796,7 @@
           document.getElementById('tqAvNo').onclick = () => document.getElementById('tqAvs').remove();
           document.getElementById('tqAvSi').onclick = () => tqCerrar(true); return;
         }
-        tqGuardaDia(V, E.hk, y => { y.r = y.r || []; if (y.resp != null) { y.r.push(!!y.respOk); delete y.resp; delete y.respOk; } while (y.r.length < 3) y.r.push(false); y.fin = 1; return y; });
+        tqGuardaDia(V, E.hk, y => { y.r = y.r || []; if (y.resp != null) { y.r.push(!!y.respOk); delete y.resp; delete y.respOk; } while (y.r.length < 3) y.r.push(false); y.fin = 1; return y; }); tqSubir(V);
       }
     }
     h.hidden = true; tqAbierto = false; TQ_PRUEBA_ABIERTA = false; tqPintar();
@@ -21712,16 +21822,18 @@
     const ti = tqTitulo(E.pct), sig = TQ_NIV.find(n => n.p > E.pct);
     const prem = [{ pl: 3, ic: '🤫', n: 'Dato secreto de la temporada' }, { pl: 6, ic: '✨', n: 'El visor en dorado durante un día' }, { pl: 10, ic: '🎬', n: 'Los 5 mejores goles del parón' }];
     c.innerHTML = `<div class="tq-cd"><div class="tq-chips"><span class="fu${E.racha ? '' : ' apa'}">🔥 ${tqPl(E.racha, 'día', 'días')} seguidos</span><span>⭐ ${tqPl(E.pts, 'punto', 'puntos')} · ✅ ${E.pct} %</span><span>🎯 ${tqPl(E.plenos, 'pleno', 'plenos')}</span></div>${juego}</div>
+      <div id="tqNubeCards" style="display:grid; gap:12px;"></div>
       <div class="tq-cd"><h3>🏆 Tu vitrina del parón</h3><div class="tq-vit">${TQ_TROF.map(t => { const ok = t.ok(E); return `<div class="tr${ok ? '' : ' no'}"><img src="img/trofeos/${t.k}.png" alt=""><b>${t.n}</b>${ok ? '¡Conseguido!' : t.p(E)}</div>`; }).join('')}</div></div>
       <div class="tq-cd"><h3>🔓 Premios que se desbloquean</h3><div class="tq-un">${prem.map((p, i) => { const ok = E.plenos >= p.pl; return `<button type="button" class="u${ok ? ' si' : ''}" data-prem="${i}" ${ok ? '' : 'disabled'}><span class="ic">${ok ? p.ic : '🔒'}</span><span><b>${p.n}</b><small>${ok ? 'Desbloqueado · toca para abrir' : `Con ${p.pl} plenos · llevas ${E.plenos}`}</small></span></button>`; }).join('')}</div></div>
       <div class="tq-cd"><h3>🎓 Tu título</h3><div class="tq-tit">🎓 ${ti.n}</div><div class="tq-bar"><i style="width:${E.pct}%"></i></div><div class="tq-niv">${TQ_NIV.map(n => `<span${n === ti ? ' class="on"' : ''}>${n.n}</span>`).join('')}</div>
         <p class="tq-nota">Va por tu % de aciertos (${E.ac} de ${E.preg}), así que se puede llegar arriba aunque empieces tarde. ${sig ? `Con un ${sig.p} % serías «${sig.n}».` : '¡Has llegado a lo más alto!'}</p></div>`;
     c.querySelectorAll('.tq-op[data-i]:not([disabled])').forEach(b => { b.onclick = () => { const q = tqPregunta(hoyP.qs[k]), ops = tqOpciones(q, E.hk), i = +b.dataset.i; tqGuardaDia(V, E.hk, y => Object.assign(y, { resp: i, respOk: !!ops[i].ok })); tqPintarHoja(); }; });
-    const sg = document.getElementById('tqSig'); if (sg) sg.onclick = () => { tqGuardaDia(V, E.hk, y => { y.r = (y.r || []).concat([!!y.respOk]); delete y.resp; delete y.respOk; if (y.r.length >= 3) y.fin = 1; return y; }); const E2 = tqEstado(V), y = E2.dias[E2.hk] || {}; if (y.fin && (y.r || []).every(Boolean)) tqConfeti(); tqPintarHoja(); tqPintar(); };
+    const sg = document.getElementById('tqSig'); if (sg) sg.onclick = () => { tqGuardaDia(V, E.hk, y => { y.r = (y.r || []).concat([!!y.respOk]); delete y.resp; delete y.respOk; if (y.r.length >= 3) y.fin = 1; return y; }); const E2 = tqEstado(V), y = E2.dias[E2.hk] || {}; if (y.fin) tqSubir(V); if (y.fin && (y.r || []).every(Boolean)) tqConfeti(); tqPintarHoja(); tqPintar(); };
     const dp = document.getElementById('tqDip'); if (dp) dp.onclick = tqDiploma;
     c.querySelectorAll('.u.si').forEach(b => { b.onclick = () => tqPremio(+b.dataset.prem); });
-    c.querySelectorAll('.tq-op.ex:not([disabled])').forEach(b => { b.onclick = () => { const q = tqExtraDe(E.hk, hoyP.i), ops = tqOpciones(q, E.hk + 'x'), i = +b.dataset.e; tqGuardaDia(V, E.hk, y => Object.assign(y, { ex: { r: i, ok: !!ops[i].ok } })); tqPintarHoja(); }; });
+    c.querySelectorAll('.tq-op.ex:not([disabled])').forEach(b => { b.onclick = () => { const q = tqExtraDe(E.hk, hoyP.i), ops = tqOpciones(q, E.hk + 'x'), i = +b.dataset.e; tqGuardaDia(V, E.hk, y => Object.assign(y, { ex: { r: i, ok: !!ops[i].ok } })); tqSubir(V); tqPintarHoja(); }; });
     const eg = document.getElementById('tqExGo'); if (eg) eg.onclick = () => { tqGuardaDia(V, E.hk, y => Object.assign(y, { exAbierta: 1 })); tqPintarHoja(); };
+    try { const nc = document.getElementById('tqNubeCards'); if (nc && tqHoyCache.rk) nc.dataset.rk = tqHoyCache.rk; tqPintarNube(); } catch (e) {}
   }
   function tqExtraHTML(E, x) {
     const q = tqExtraDe(E.hk, tqHoyCache.hoyP.i); if (!q) return '';
@@ -21769,8 +21881,15 @@
   // ⚙️ en Mis ajustes: volver a activarlo si se tocó «No me interesa»
   function tqAjustesPintar() {
     const el = document.getElementById('tqAjustes'), w = document.getElementById('tqAjWrap'); if (!el || !w) return; const V = tqVentana(); if (!V) { w.style.display = 'none'; return; }
-    const E = tqEstado(V); w.style.display = ''; el.innerHTML = `<div style="display:flex; align-items:center; justify-content:space-between; gap:10px;"><span style="font-size:13px; color:#e2e8f0;">🧠 Trivial del parón</span><button type="button" class="tq-sig" style="width:auto; min-height:38px; margin:0; padding:0 14px; font-size:12px;" id="tqAjBtn">${E.oculto ? 'Volver a activarlo' : 'Abrir'}</button></div>`;
+    const E = tqEstado(V), P = tqPerfil(); w.style.display = '';
+    const fila = (izq, der) => `<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 0;">${izq}${der}</div>`;
+    const bt = (id, t) => `<button type="button" class="tq-sig" style="width:auto; min-height:38px; margin:0; padding:0 14px; font-size:12px; flex:none;" id="${id}">${t}</button>`;
+    el.innerHTML = fila(`<span style="font-size:13px; color:#e2e8f0;">${E.oculto ? '🧠 Oculto en este parón' : '🧠 Jugar al Trivial'}</span>`, bt('tqAjBtn', E.oculto ? 'Volver a activarlo' : 'Abrir'))
+      + (P ? fila(`<span style="font-size:13px; color:#e2e8f0; min-width:0;"><b style="display:block;">${escHtml(P.nom)}</b><small style="color:#94a3b8;">${P.eq === 'j' ? '⚽ Jugador' : '📣 Aficionado'}</small></span>`, bt('tqAjPerf', 'Cambiar'))
+      + fila('<span style="font-size:13px; color:#e2e8f0; min-width:0;"><b style="display:block;">Salir en el ranking</b><small style="color:#94a3b8;">Si lo quitas sigues jugando y sumando al duelo de tu equipo, pero no apareces en la lista.</small></span>', `<label class="tq-sw"><input type="checkbox" id="tqAjRk" ${P.rk !== false ? 'checked' : ''} aria-label="Salir en el ranking"><span></span></label>`) : '');
     document.getElementById('tqAjBtn').onclick = () => { if (E.oculto) { const S = tqLeer(); S.oculto = false; tqGuardar(S); tqPintar(); tqToast('Vuelve a salir en el cartel del parón.'); } else tqAbrir(); };
+    const pf = document.getElementById('tqAjPerf'); if (pf) pf.onclick = () => { if (!tqHoyCache) return; tqAbierto = true; tqHoja().hidden = false; tqPintarEntrada(P.eq, P.jid); };
+    const rk = document.getElementById('tqAjRk'); if (rk) rk.onchange = () => { const Q = tqPerfil(); if (!Q) return; Q.rk = rk.checked; tqPerfilGuardar(Q); tqSubir(V); tqToast(rk.checked ? 'Sales en el ranking.' : 'Ya no sales en el ranking.'); };
   }
   // 🧪 ?trivial=prueba: un ejemplo real de cada tipo
   let TQ_PRUEBA_ABIERTA = false;
@@ -22350,7 +22469,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v421</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v422</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   inn = h.querySelector('.vh-in.aj'); inn.scrollTop = sc;

@@ -2825,6 +2825,7 @@
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v419 (visor, sin cambios en la app) · 🎄 El cartel del parón navideño se queda hasta el 6 de enero aunque falten menos de 10 días para volver (este año se vuelve el 9-10 de enero); fuera de Navidad sigue la regla de 10 días o más.
   // v418 (visor, sin cambios en la app) · ✨ Brillo de una pasada en la ficha del niño: al abrirla, una raya de luz cruza la foto (con el aro encendido un momento) y un destello suave el dorsal gigante, una sola vez; con «reducir movimiento», nada.
   // v417 (visor, sin cambios en la app) · 💓 Pulso del equipo: la energía de las acciones de todos los niños cada 5' (registro minuto a minuto); en cada partido de Temporada → Partidos (📊 Estadísticas, con goles y cambios y frente a la media) y en Más análisis → Equipo → 💓 Pulso (media de la temporada, últimos 3 partidos, patrones, antes/después de los cambios y de encajar). El de cada niño sigue en ⚡ Prime.
   // v416 (visor; app v310) · 🎙️ Locutor del Modo TV: narración hablada opcional (apagada por defecto, cada móvil elige en el botón junto a «Salir del modo TV»): Solo goles · Lo importante · Todo. Voz grabada con ElevenLabs desde la app (locutor/locutor.mp3 + locutor.json); encadena frase + nombre + marcador, datos de cada gol, Liga al inicio, resumen en descanso y final, y un dato en los ratos tranquilos.
@@ -21258,7 +21259,7 @@
     const prox = v260Fecha(p && (p.fechaPartido || '')); if (!prox) return null;
     const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
     const dias = Math.round((prox - hoy) / 864e5);
-    if (dias < 10) return null;
+    if (dias < 1 || (dias < 10 && !window.__NAV)) return null; // v419 · en Navidad (hasta el 6 de enero) el parón navideño sigue aunque falten menos de 10 días
     // v363 · parón solo si hay 2 fines de semana enteros o más sin partido entre el último jugado y el próximo
     // (con uno solo es «Jornada de descanso»). Si no se sabe cuándo fue el último, se cuentan desde hoy.
     let desde = null; try { desde = ult349(prox); } catch (e) {}
@@ -21874,7 +21875,7 @@ function ajPintar() {
   x += `<div class="aj-g"><div class="aj-gt">⚽ Goles en directo</div><div class="aj-box">${ajFila('📳', 'Vibrar con los goles', vib ? 'Con el visor abierto' : 'Este móvil no deja vibrar a las webs', `<span class="aj-sw${a.vibra && vib ? ' on' : ''}"></span>`, 'ajTog(\'vibra\')', !vib)}${ajFila('🔊', 'Sonido de gol', 'Un rugido corto de grada, con el visor abierto', `<span class="aj-sw${a.sonido ? ' on' : ''}"></span>`, 'ajTog(\'sonido\')')}</div></div>`;
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v418</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v419</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   inn = h.querySelector('.vh-in.aj'); inn.scrollTop = sc;

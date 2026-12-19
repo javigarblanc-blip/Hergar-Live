@@ -2892,6 +2892,7 @@
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v423 (visor, sin cambios en la app) · Por esta vez, el último partido (19 dic) baja ya bajo el próximo partido para que el cartel del parón salga arriba.
   // v422 (visor; app v312) · 🧠 Trivial: la primera vez, «¿eres jugador o aficionado?» y nombre (jugador: su foto y apodo opcional); cada móvil sube su resultado a trivial/j; dato del Trivial (de ayer o del total), duelo Jugadores vs Afición por % (con 2 o más por equipo, también en la franja fina) y ranking por puntos y por % (mínimo el 40 % de los días) que abre y cierra la app, que también cambia u oculta nombres; en Mis ajustes, cambiar quién juega y «Salir en el ranking».
   // v421 (visor, sin cambios en la app) · 🧠 Trivial: los goles con minuto 0 cuentan como sin minuto (no salen como «gol más rápido» ni en tramos/minutos) y los rivales con su nombre de la Liga (no en mayúsculas).
   // v420 (visor, sin cambios en la app) · 🧠 Trivial del parón: 3 preguntas al día (la 3.ª difícil, vale doble) del día después del último partido al día antes del primero de vuelta, solo en parón de verdad; salen solas de los datos (mismas para todos cada día); franja en el cartel del parón (llamativa con preguntas nuevas, fina al contestarlas, «No me interesa»), hoja con preguntas, vitrina, premios, título por % de aciertos y diploma para compartir; pregunta extra de «Mi hijo» 1 de cada 3 días; cerrar o salir del visor a mitad cuenta como hecho; ?trivial=prueba (un ejemplo de cada tipo) y ?trivial=demo (jugar fuera del parón).
@@ -10479,7 +10480,7 @@
     try {
       if (!m || !m.matchFinished || m.matchRunning || !proximoPartidoActual()) return false;
       const fin = m.finalizadoEn || m.actualizado || null;
-      return !fin || (Date.now() - fin) < DIAS_RESUMEN_ARRIBA * 86400000;
+      return resumenReciente(fin); // v423
     } catch (e) { return false; }
   }
   window.cabFinaIrPartido = function () { showTab('partido'); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} };
@@ -15236,6 +15237,13 @@
   // Sale al terminar el partido y se queda hasta que empieza el siguiente. Los 3 primeros días va arriba;
   // después baja debajo de la tarjeta del próximo partido.
   const DIAS_RESUMEN_ARRIBA = 3;
+  // v423 · por esta vez (parón de Navidad 2026), el último partido del 19 dic baja ya bajo el próximo partido, sin esperar
+  const RESUMEN_ABAJO_DESDE = new Date(2026, 11, 20).getTime();
+  function resumenReciente(fin) {
+    if (!fin) return true;
+    if (fin < RESUMEN_ABAJO_DESDE && Date.now() >= RESUMEN_ABAJO_DESDE) return false;
+    return (Date.now() - fin) < DIAS_RESUMEN_ARRIBA * 86400000;
+  }
   // v150 · 🏅 Récords personales del último partido (bajo el resumen, cuando el partido ya está en la temporada)
   function pintarRecordsHoy(m) {
     const card = document.getElementById('recordsHoyCard'), res = document.getElementById('resumenUltimoCard');
@@ -15386,7 +15394,7 @@
     try { r264Iniciar(document.getElementById('rot264Ult'), r264ItemsUltimo(m, rsP, goles, gl, gr), `${gl}-${gr}|${m.rival || ''}|${fin || ''}`); } catch (e) { console.error('Rótulos:', e); } // v264
     // colocación: arriba los primeros días; luego debajo del próximo partido
     const prox = document.getElementById('proximoPartidoCard');
-    const reciente = !fin || (Date.now() - fin) < DIAS_RESUMEN_ARRIBA * 86400000;
+    const reciente = resumenReciente(fin); // v423
     if (prox && prox.parentNode === card.parentNode) {
       if (reciente) prox.parentNode.insertBefore(card, prox);
       else prox.parentNode.insertBefore(card, prox.nextSibling);
@@ -22469,7 +22477,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v422</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v423</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   inn = h.querySelector('.vh-in.aj'); inn.scrollTop = sc;

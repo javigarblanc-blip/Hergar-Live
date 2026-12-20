@@ -22,6 +22,16 @@
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js" defer></script>
+<script>/* v424 · 🐞 registro de errores: se apuntan desde el primer momento y se mandan con las visitas */
+(function(){var Q=window.__errQ=[];
+function add(m,w){try{m=String(m||'').replace(/\s+/g,' ').trim().slice(0,220);
+if(!m||/^(Uncaught )?Script error\.?$/i.test(m)||/ResizeObserver loop/i.test(m)||/Failed to fetch|Load failed|NetworkError|network error|operation was aborted|request was aborted|AbortError|The user aborted/i.test(m))return;
+if(/^(chrome|moz|safari)-extension:/i.test(w||''))return;
+Q.push({m:m,w:String(w||'').slice(0,160),t:Date.now()});if(Q.length>40)Q.shift();if(window.__errFlush)window.__errFlush();}catch(e){}}
+function donde(st){try{var L=String(st||'').split('\n');for(var i=0;i<L.length;i++){var mm=L[i].match(/([^\/\s(@]+\.(?:html?|js))[^:\s]*:(\d+):(\d+)/);if(mm)return mm[1]+':'+mm[2]+':'+mm[3];}}catch(e){}return '';}
+window.addEventListener('error',function(e){try{if(!e||(!e.message&&!e.error))return;var w=e.filename?(String(e.filename).split('/').pop().split('?')[0]+':'+e.lineno+':'+e.colno):donde(e.error&&e.error.stack);add(e.message||(e.error&&e.error.message),w);}catch(x){}});
+window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;var m=r&&(r.message||r.code)?((r.name&&r.name!=='Error'?r.name+': ':'')+(r.message||r.code)):String(r);add('(promesa) '+m,donde(r&&r.stack));}catch(x){}});
+})();</script>
 <script>
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async function(OneSignal) {
@@ -2892,6 +2902,7 @@
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v424 (visor; app v317) · 🐞 Registro de errores: los fallos de JavaScript se apuntan con las visitas (visitas/dias/<día>/<id>/err) y la app los enseña en Visitas.
   // v423 (visor, sin cambios en la app) · Por esta vez, el último partido (19 dic) baja ya bajo el próximo partido para que el cartel del parón salga arriba.
   // v422 (visor; app v312) · 🧠 Trivial: la primera vez, «¿eres jugador o aficionado?» y nombre (jugador: su foto y apodo opcional); cada móvil sube su resultado a trivial/j; dato del Trivial (de ayer o del total), duelo Jugadores vs Afición por % (con 2 o más por equipo, también en la franja fina) y ranking por puntos y por % (mínimo el 40 % de los días) que abre y cierra la app, que también cambia u oculta nombres; en Mis ajustes, cambiar quién juega y «Salir en el ranking».
   // v421 (visor, sin cambios en la app) · 🧠 Trivial: los goles con minuto 0 cuentan como sin minuto (no salen como «gol más rápido» ni en tramos/minutos) y los rivales con su nombre de la Liga (no en mayúsculas).
@@ -21164,6 +21175,34 @@
     visEscribir(o);
     try { const act = document.querySelector('.panel.active'); if (act) visApuntarTab(act.id); } catch (e) {}
   }
+  // v424 · 🐞 REGISTRO DE ERRORES DEL VISOR: los fallos de JavaScript que nadie ve se apuntan con las visitas, en
+  //   visitas/dias/<día>/<id>/err/<firma> = { m (mensaje), w (archivo:línea), n (veces hoy), t, v, p (pestaña), md }.
+  //   Máx. 8 fallos distintos por móvil y día. Si el móvil no cuenta en las visitas (?nocontar=1) va con nc:1 y la app no lo cuenta como visita.
+  const ERR_V = 'v424', ERR_KEY = 'hergarLive_err';
+  let errT = null;
+  function errFirma(x) { let h = 0; const z = x.m + '|' + x.w; for (let i = 0; i < z.length; i++) h = (h * 31 + z.charCodeAt(i)) | 0; return 'e' + (h >>> 0).toString(36); }
+  function errFlush() {
+    try {
+      const Q = window.__errQ || []; if (!visId || !Q.length) return;
+      const hoy = visHoy();
+      let mem = null; try { mem = JSON.parse(localStorage.getItem(ERR_KEY) || 'null'); } catch (e) {}
+      if (!mem || mem.d !== hoy || !mem.f) mem = { d: hoy, f: {} };
+      let tab = '', md = ''; try { const a = document.querySelector('.panel.active'); tab = a ? a.id : ''; } catch (e) {} try { md = vsS() ? 's' : 'c'; } catch (e) {}
+      const obj = {};
+      while (Q.length) {
+        const x = Q.shift(), k = errFirma(x);
+        if (!mem.f[k] && Object.keys(mem.f).length >= 8) continue;
+        const n = (mem.f[k] || 0) + 1; mem.f[k] = n; if (n > 99) continue;
+        obj['err/' + k] = { m: x.m, w: x.w, n, t: x.t, v: ERR_V, p: visClave(tab), md };
+      }
+      try { localStorage.setItem(ERR_KEY, JSON.stringify(mem)); } catch (e) {}
+      if (!Object.keys(obj).length) return;
+      if (visNo) obj.nc = 1;
+      update(ref(db, `visitas/dias/${hoy}/${visId}`), obj).catch(() => {});
+    } catch (e) {}
+  }
+  window.__errFlush = () => { clearTimeout(errT); errT = setTimeout(errFlush, 1500); };
+  setTimeout(errFlush, 2500);
   // v300 · La barra de pestañas de abajo se queda pegada a lo que se ve en pantalla aunque la página esté
   // un poco ampliada (pellizco) o el móvil recoloque la pantalla al subir: antes se iba por debajo y se cortaba.
   (function () {
@@ -22477,7 +22516,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v423</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v424</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   inn = h.querySelector('.vh-in.aj'); inn.scrollTop = sc;

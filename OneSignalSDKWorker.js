@@ -8,10 +8,17 @@
 //     - Los vídeos de los goles, el tiempo, Firebase y OneSignal van siempre directos a internet
 //       y no se guardan (así el visor no ocupa cada vez más).
 //     - Al subir una versión nueva se borran las copias viejas.
+//  3) (v426) Las fotos de los niños, las ilustraciones, los trofeos y demás imágenes del visor se guardan
+//     en el móvil y no se vuelven a descargar en cada visita:
+//     - fotos/ (cada foto nueva tiene otro nombre): se usa la guardada siempre.
+//     - img/ y el resto de imágenes: se enseña la guardada al instante y se comprueba por detrás si ha cambiado.
+//     - Se guardan aparte (hergar-img-1) y no se borran al subir versión; como mucho 400 imágenes.
 
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDKWorker.js');
 
-const CACHE = 'hergar-live-v158';
+const CACHE = 'hergar-live-v426';
+const CACHE_IMG = 'hergar-img-1';
+const MAX_IMG = 400;
 const ESPERA_MS = 4000;
 const APP = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 const LIBS = [
@@ -54,6 +61,24 @@ async function redPrimero(req, clave) {
   return red; // sin copia guardada: no queda otra que seguir esperando a internet
 }
 
+// v426 · Imágenes: fotos/ siempre de lo guardado; el resto, lo guardado al instante y se refresca por detrás.
+async function imgRecortar(c) {
+  try { const ks = await c.keys(); if (ks.length > MAX_IMG) await Promise.all(ks.slice(0, ks.length - MAX_IMG).map(k => c.delete(k))); } catch (e) {}
+}
+async function imagen(req, fija, ev) {
+  const c = await caches.open(CACHE_IMG);
+  const guardada = await c.match(req);
+  const red = () => fetch(req).then(res => {
+    if (res && res.ok && res.type === 'basic') { c.put(req, res.clone()).then(() => imgRecortar(c)).catch(() => {}); }
+    return res;
+  });
+  if (guardada) {
+    if (!fija) { const p = red().catch(() => {}); try { ev.waitUntil(p); } catch (e) {} }
+    return guardada;
+  }
+  return red();
+}
+
 // Librerías y fuentes: la copia guardada; si no está, de internet (y se guarda).
 async function guardadoPrimero(req) {
   const c = await caches.open(CACHE);
@@ -71,6 +96,11 @@ self.addEventListener('fetch', e => {
 
   if (url.origin === self.location.origin) {
     if (url.pathname.includes('/videos/')) return;
+    if (url.pathname.includes('/locutor/')) return; // el locutor lo guarda el propio visor
+    if (/\.(jpe?g|png|webp|gif|svg|avif)$/i.test(url.pathname) && !/\/(icon-192|icon-512)\.png$/.test(url.pathname)) {
+      e.respondWith(imagen(req, url.pathname.includes('/fotos/'), e));
+      return;
+    }
     const esPagina = req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
     const esPropio = /\/(manifest\.json|icon-192\.png|icon-512\.png)$/.test(url.pathname);
     if (!esPagina && !esPropio) return;

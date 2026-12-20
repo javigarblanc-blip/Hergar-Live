@@ -2905,6 +2905,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v426 (visor, sin cambios en la app) · 🖼️ Fotos, ilustraciones, trofeos e imágenes se guardan en el móvil (OneSignalSDKWorker.js): no se descargan en cada visita y salen sin cobertura.
   // v425 (visor, sin cambios en la app) · ⚡ Abre al instante con lo último guardado en el móvil (temporada, Liga, plantilla, fotos, premios y último partido, salvo en juego) y franja «Sin conexión».
   // v424 (visor; app v317) · 🐞 Registro de errores: los fallos de JavaScript se apuntan con las visitas (visitas/dias/<día>/<id>/err) y la app los enseña en Visitas.
   // v423 (visor, sin cambios en la app) · Por esta vez, el último partido (19 dic) baja ya bajo el próximo partido para que el cartel del parón salga arriba.
@@ -22593,7 +22594,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v425</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v426</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   inn = h.querySelector('.vh-in.aj'); inn.scrollTop = sc;

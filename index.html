@@ -2399,6 +2399,9 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   #perfilHero .ph-luz { position:absolute; top:-20%; bottom:-20%; left:0; width:45%; pointer-events:none; background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.85) 50%,rgba(255,255,255,0)); transform:translateX(-160%) skewX(-20deg); }
   #perfilHero .ph-dl { position:absolute; inset:0; color:transparent; -webkit-background-clip:text; background-clip:text; background-image:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.32) 50%,transparent 58%); background-size:300% 100%; background-position:150% 0; opacity:0; pointer-events:none; }
   /* 9 · pantalla de entrada */
+  /* v425 · franja «Sin conexión» */
+  #gu425 { position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom, 0px)); transform:translate(-50%,180%); opacity:0; z-index:9500; background:rgba(17,24,39,.94); border:1px solid rgba(245,166,35,.55); color:#fde68a; font-size:12px; font-weight:700; padding:6px 12px; border-radius:999px; white-space:nowrap; box-shadow:0 4px 14px rgba(0,0,0,.4); transition:transform .35s ease; pointer-events:none; }
+  #gu425.on { transform:translate(-50%,0); opacity:1; } #gu425 { transition:transform .35s ease, opacity .35s ease; }
   /* v302 · las reglas de la pantalla de entrada (#splashV260) están ahora en <head>, para que se pinte antes que nada */
   @keyframes v260Late { 50% { transform:scale(1.06); box-shadow:0 0 70px rgba(180,20,56,.75); } }
   /* 10 · cargas con balón */
@@ -2902,6 +2905,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v425 (visor, sin cambios en la app) · ⚡ Abre al instante con lo último guardado en el móvil (temporada, Liga, plantilla, fotos, premios y último partido, salvo en juego) y franja «Sin conexión».
   // v424 (visor; app v317) · 🐞 Registro de errores: los fallos de JavaScript se apuntan con las visitas (visitas/dias/<día>/<id>/err) y la app los enseña en Visitas.
   // v423 (visor, sin cambios en la app) · Por esta vez, el último partido (19 dic) baja ya bajo el próximo partido para que el cartel del parón salga arriba.
   // v422 (visor; app v312) · 🧠 Trivial: la primera vez, «¿eres jugador o aficionado?» y nombre (jugador: su foto y apodo opcional); cada móvil sube su resultado a trivial/j; dato del Trivial (de ayer o del total), duelo Jugadores vs Afición por % (con 2 o más por equipo, también en la franja fina) y ranking por puntos y por % (mínimo el 40 % de los días) que abre y cierra la app, que también cambia u oculta nombres; en Mis ajustes, cambiar quién juega y «Salir en el ranking».
@@ -4032,6 +4036,79 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
+
+  // ── v425 · ⚡ ABRIR AL INSTANTE CON LO ÚLTIMO GUARDADO ─────────────────────────────────────────
+  // Cada vez que llegan de Firebase la temporada, la Liga, la plantilla, las fotos, los premios y el último partido,
+  // se guarda una copia en el móvil (IndexedDB). Al abrir, se pinta primero esa copia (al instante y sin cobertura)
+  // y en cuanto llega Firebase se actualiza solo; si llega lo mismo, no se vuelve a pintar.
+  // El partido en juego no se pinta de lo guardado (un marcador viejo engañaría y saltarían avisos de goles ya vistos).
+  const GU_DB = 'hergarLive', GU_ST = 'datos';
+  const GU_RUTAS = /^(temporada\/(temporada|reglas|plantilla|premios)|liga\/liga|lastMatchCode|plantilla_fotos|matches\/[A-Za-z0-9_-]+)$/;
+  let guDbP = null, guT = 0, guVivo = false;
+  function guDb() {
+    if (!guDbP) guDbP = new Promise(res => {
+      try {
+        if (!window.indexedDB) return res(null);
+        const r = indexedDB.open(GU_DB, 1);
+        r.onupgradeneeded = () => { try { r.result.createObjectStore(GU_ST); } catch (e) {} };
+        r.onsuccess = () => res(r.result); r.onerror = () => res(null); r.onblocked = () => res(null);
+        setTimeout(() => res(null), 2000);
+      } catch (e) { res(null); }
+    });
+    return guDbP;
+  }
+  async function guLeer(k) {
+    const d = await guDb(); if (!d) return null;
+    return new Promise(res => { try { const q = d.transaction(GU_ST, 'readonly').objectStore(GU_ST).get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch (e) { res(null); } });
+  }
+  async function guGuardar(k, v) {
+    const d = await guDb(); if (!d) return;
+    try {
+      const st = d.transaction(GU_ST, 'readwrite').objectStore(GU_ST);
+      st.put(v, k);
+      if (k.startsWith('matches/')) { const q = st.getAllKeys(); q.onsuccess = () => { (q.result || []).forEach(x => { if (String(x).startsWith('matches/') && x !== k) st.delete(x); }); }; } // solo el último partido
+    } catch (e) {}
+  }
+  const guEnJuego = (d) => !!(d && typeof d === 'object' && !d.matchFinished && d.previa !== true && (d.matchRunning || Number(d.minuto) > 0 || Number(d.parte) > 1));
+  function onValueRapido(path, cb, errCb) {
+    if (!GU_RUTAS.test(path)) return onValue(ref(db, path), cb, errCb);
+    let vivo = false, firma = null, cancel = false;
+    guLeer(path).then(g => {
+      if (cancel || vivo || !g || typeof g.s !== 'string') return;
+      try {
+        const v = JSON.parse(g.s);
+        if (path.startsWith('matches/') && guEnJuego(v)) return;
+        firma = g.s; if (!guT || g.t < guT) guT = g.t || 0;
+        cb({ val: () => v, exists: () => v != null });
+        guEstado();
+      } catch (e) { firma = null; console.error('Lo guardado de ' + path + ':', e); }
+    });
+    const un = onValue(ref(db, path), (snap) => {
+      const primero = !vivo; vivo = true; guVivo = true;
+      let s = null; try { s = JSON.stringify(snap.val()); } catch (e) {}
+      if (!(primero && s != null && s === firma)) cb(snap);
+      if (s != null && s !== firma) { firma = s; if (snap.val() != null) guGuardar(path, { s, t: Date.now() }); }
+      guEstado();
+    }, errCb);
+    return () => { cancel = true; try { un(); } catch (e) {} };
+  }
+  // Franja «Sin conexión» si Firebase no conecta (lo que se ve puede no estar al día)
+  let guConectado = false, guGracia = true;
+  setTimeout(() => { guGracia = false; guEstado(); }, 5000);
+  try { onValue(ref(db, '.info/connected'), s => { guConectado = s.val() === true; guEstado(); }); } catch (e) {}
+  try { window.addEventListener('online', () => guEstado()); window.addEventListener('offline', () => guEstado()); } catch (e) {}
+  function guHace(t) { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'hace un momento' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} ${Math.round(m / 1440) === 1 ? 'día' : 'días'}`; }
+  function guEstado() {
+    try {
+      let f = document.getElementById('gu425');
+      const sin = !guConectado && (!guGracia || (typeof navigator !== 'undefined' && navigator.onLine === false));
+      if (!sin) { if (f) f.classList.remove('on'); return; }
+      if (!f) { f = document.createElement('div'); f.id = 'gu425'; f.setAttribute('role', 'status'); document.body.appendChild(f); }
+      f.textContent = !guVivo && guT ? `📡 Sin conexión · lo último guardado (${guHace(guT)})` : '📡 Sin conexión · puede no estar al día';
+      f.classList.add('on');
+    } catch (e) {}
+  }
+  setInterval(() => { try { const f = document.getElementById('gu425'); if (f && f.classList.contains('on')) guEstado(); } catch (e) {} }, 60000);
 
   // ── Reglas del impacto ───────────────────────────────────────────────
   // La app las publica junto con la temporada (temporada/reglas). Si aún no han llegado, se usan estas,
@@ -9940,7 +10017,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     card.style.display = '';
     card.innerHTML = `<div class="pm-card" role="button" tabindex="0" onclick="pmAbrir()"><span class="i">🏆</span><div style="min-width:0;"><div class="t">Premios de la ${escHtml(u.nombre || 'vuelta')}</div><div class="s">${(u.premios || []).length} premios${u.gol ? ' y el gol de la vuelta' : ''}</div></div><span class="v">Ver ▸</span></div>`;
   }
-  onValue(ref(db, 'temporada/premios'), (snap) => {
+  onValueRapido('temporada/premios', (snap) => {
     const v = snap.val();
     pmLista = Array.isArray(v) ? v.filter(Boolean) : (v && typeof v === 'object' ? Object.values(v).filter(Boolean) : []);
     try { pmPintarEntradas(); } catch (e) { console.error('Premios:', e); }
@@ -17380,7 +17457,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   function suscribirPartido(code) {
     if (unsubPartido) { unsubPartido(); unsubPartido = null; }
     codigoPartidoActual = code;
-    unsubPartido = onValue(ref(db, `matches/${code}`), (snap) => {
+    unsubPartido = onValueRapido(`matches/${code}`, (snap) => {
       const data = snap.val();
       if (data) actualizarVistaPartido(data);
     });
@@ -17394,7 +17471,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     suscribirPartido(codeFromUrl.toUpperCase());
   } else {
     // v3: se sigue en vivo el último partido publicado; si aparece uno nuevo (p. ej. la previa del siguiente), se cambia solo
-    onValue(ref(db, 'lastMatchCode'), (snap) => {
+    onValueRapido('lastMatchCode', (snap) => {
       const data = snap.val();
       if (data && data.code) {
         if (data.code !== codigoPartidoActual) suscribirPartido(data.code);
@@ -17964,7 +18041,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     if (pT) { obs.observe(pT, { attributes: true, attributeFilter: ['class'] }); pT.querySelectorAll('.sub-panel').forEach(sp => obs.observe(sp, { attributes: true, attributeFilter: ['class'] })); }
   } catch (e) { console.error('Temporada · observador:', e); }
 
-  onValue(ref(db, 'temporada/temporada'), (snap) => {
+  onValueRapido('temporada/temporada', (snap) => {
     const temporada = snap.val();
     if (!temporada) return;
     ultimaTemporada = temporada;
@@ -18626,7 +18703,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   })();
 
   // Las reglas del impacto viajan con la temporada (temporada/reglas): así app y visor muestran siempre los mismos números
-  onValue(ref(db, 'temporada/reglas'), (snap) => {
+  onValueRapido('temporada/reglas', (snap) => {
     const r = snap.val();
     if (r && r.acciones && r.equipo && r.porteriaCero) {
       reglasImpacto = r;
@@ -18637,7 +18714,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   // Plantilla completa (incluye a quien aún no ha jugado): va aparte de temporada/temporada
   // porque no es parte del JSON de estadísticas, solo la lista del club.
   let ultimaPlantilla = [];
-  onValue(ref(db, 'temporada/plantilla'), (snap) => {
+  onValueRapido('temporada/plantilla', (snap) => {
     ultimaPlantilla = snap.val() || [];
     tmpCambio(['subPlantilla', 'subMapaGoles']); // v175 · v238: el mapa de goles usa el pie de cada niño
     try { mhActualizar(); } catch (e) {} // v176
@@ -18655,7 +18732,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   }
   // v241 · con la foto en GitHub (url) se usa esa; la miniatura queda en f.mini
   function fotosNormalizar(o) { Object.keys(o || {}).forEach(k => { const f = o[k]; if (f && typeof f === 'object' && f.url) { f.mini = f.foto || null; f.foto = f.url; } }); return o || {}; }
-  onValue(ref(db, 'plantilla_fotos'), (snap) => {
+  onValueRapido('plantilla_fotos', (snap) => {
     fotosJugadores = fotosNormalizar(snap.val() || {});
     try { mhPintarPagina(); } catch (e) {} // v176
     try { semActualizar(); } catch (e) {} // v179
@@ -19873,7 +19950,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 
   // ── Liga: siempre suscrita, esté o no en vivo un partido ──
   let ultimaLiga = null;
-  onValue(ref(db, 'liga/liga'), (snap) => {
+  onValueRapido('liga/liga', (snap) => {
     const liga = snap.val();
     if (!liga || !liga.equipos) return;
     ultimaLiga = liga;
@@ -22516,7 +22593,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v424</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v425</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   inn = h.querySelector('.vh-in.aj'); inn.scrollTop = sc;

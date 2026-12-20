@@ -1619,7 +1619,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   body.tab427 .app-container { max-width:1240px; }
   body.tab427 .note { max-width:1240px; }
   body.tab427 .bottom-tabbar { max-width:640px; }
-  body.tab427 #partido.panel.active { column-count:2; column-gap:14px; }
+  body.tab427 #partido.panel.active { columns:320px 3; column-gap:14px; } /* tantas columnas como quepan (con la ficha abierta al lado, menos) */
   body.tab427 #partido.panel.active > * { break-inside:avoid; -webkit-column-break-inside:avoid; }
   body.tab427 #partido.panel.active > #vsFranja, body.tab427 #partido.panel.active > #miHijoVolverLink { column-span:all; }
   body.tab427 .panel:not(#partido) { max-width:960px; margin-left:auto; margin-right:auto; }
@@ -1629,7 +1629,14 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   body.tab427h .bottom-tabbar { flex-direction:column; justify-content:flex-start; gap:6px; width:96px; max-width:96px; height:100%; border-top:0; border-right:1px solid rgba(255,255,255,.12); border-radius:0 16px 16px 0; padding:calc(14px + env(safe-area-inset-top,0px)) 8px calc(14px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px)); }
   body.tab427h .bottom-tab { flex:none; padding:10px 2px; font-size:11px; }
   body.tab427h .bottom-tab .ic { font-size:22px; }
-  @media (min-width:1100px) { body.tab427h #partido.panel.active { column-count:3; } }
+  /* v428 · Mi hijo, Liga → Clasif. y En vivo: las tarjetas en dos columnas si caben */
+  body.tab427h #liga, body.tab427h #mihijo, body.tab427h #envivo { max-width:none; }
+  body.tab427h #miHijoContenido, body.tab427h #subLigaClasif.active, body.tab427h #envivo.panel.active { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 400px), 1fr)); column-gap:14px; align-items:start; }
+  /* v428 · la ficha del niño se abre a la derecha, sin tapar: la página se estrecha y se puede tocar otro niño */
+  body.tab427h #perfilModal { left:auto !important; width:min(540px, 46vw); padding:0 !important; background:transparent !important; align-items:stretch !important; justify-content:stretch !important; z-index:880 !important; }
+  body.tab427h #perfilModal > div { max-width:none !important; max-height:none !important; height:100%; border-radius:0 !important; border:0 !important; border-left:1px solid rgba(255,255,255,.14) !important; box-shadow:-18px 0 40px rgba(0,0,0,.55); padding-top:calc(20px + env(safe-area-inset-top, 0px)) !important; }
+  body.tab427h:has(#perfilModal[style*="display: flex"]) { padding-right:calc(min(540px, 46vw) + 12px); }
+  body.tab427:not(.tab427h) #perfilModal > div { max-width:480px !important; }
 </style>
 <script>/* v427 · ¿tablet? y giro: el móvil se queda en vertical (también al salir del Modo TV); la tablet gira libre */
 (function(){
@@ -2944,6 +2951,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v428 (visor, sin cambios en la app) · 💻 Tablet: la ficha del niño se abre a la derecha sin tapar la lista; Mi hijo, Liga (Clasif.) y En vivo en dos columnas; Partido pone tantas columnas como quepan.
   // v427 (visor, sin cambios en la app) · 💻 Visor en tablet: con pantalla ancha, barra de pestañas a la izquierda en horizontal y Partido en 2-3 columnas; el resto de pestañas, más anchas. El móvil sigue igual y en vertical; la tablet ya puede girar.
   // v426 (visor, sin cambios en la app) · 🖼️ Fotos, ilustraciones, trofeos e imágenes se guardan en el móvil (OneSignalSDKWorker.js): no se descargan en cada visita y salen sin cobertura.
   // v425 (visor, sin cambios en la app) · ⚡ Abre al instante con lo último guardado en el móvil (temporada, Liga, plantilla, fotos, premios y último partido, salvo en juego) y franja «Sin conexión».
@@ -22635,7 +22643,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v427</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v428</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   inn = h.querySelector('.vh-in.aj'); inn.scrollTop = sc;

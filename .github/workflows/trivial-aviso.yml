@@ -7,7 +7,7 @@ name: Recordatorio del Trivial
 
 on:
   schedule:
-    - cron: '30 17 * * *'   # 18:30 en Salamanca en invierno (19:30 en verano); GitHub puede retrasarlo unos minutos
+    - cron: '52 16 * * *'   # sobre las 18:00 en Salamanca en invierno (19:00 en verano); fuera de la hora en punto para que GitHub no lo retrase
   workflow_dispatch:        # botón «Run workflow» para probarlo a mano
 
 jobs:
@@ -29,8 +29,8 @@ jobs:
               { "field": "tag", "key": "tqU", "relation": "=", "value": "$ANTEAYER" },
               { "field": "tag", "key": "tqF", "relation": ">", "value": "$AYER" }
             ],
-            "headings": { "en": "🧠 ¡Te echamos de menos en el Trivial!" },
-            "contents": { "en": "Ayer no jugaste. Hoy tienes 3 preguntas nuevas del Hergar esperándote." },
+            "headings": { "en": "⚔️ Trivial del Hergar: tu equipo te necesita" },
+            "contents": { "en": "Jugadores contra Afición: cada pregunta cuenta. Hoy hay 3 nuevas." },
             "url": "https://javigarblanc-blip.github.io/Hergar-Live/?tq=1&n=1",
             "chrome_web_icon": "https://javigarblanc-blip.github.io/Hergar-Live/icon-192.png",
             "web_push_topic": "trivial-$AYER"

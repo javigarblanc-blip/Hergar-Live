@@ -1,0 +1,44 @@
+# v431 · 🔔 Recordatorio del Trivial del parón
+# Cada tarde manda un aviso a los móviles que jugaron anteayer y ayer no (etiqueta tqU = anteayer),
+# solo si el parón sigue hoy (etiqueta tqF >= hoy). Las etiquetas las pone el visor.
+# Necesita el secreto ONESIGNAL_KEY (la misma clave os_v2_… que tienes en la app):
+# Settings → Secrets and variables → Actions → New repository secret.
+name: Recordatorio del Trivial
+
+on:
+  schedule:
+    - cron: '30 17 * * *'   # 18:30 en Salamanca en invierno (19:30 en verano); GitHub puede retrasarlo unos minutos
+  workflow_dispatch:        # botón «Run workflow» para probarlo a mano
+
+jobs:
+  aviso:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mandar el aviso
+        env:
+          ONESIGNAL_KEY: ${{ secrets.ONESIGNAL_KEY }}
+        run: |
+          if [ -z "$ONESIGNAL_KEY" ]; then echo "Falta el secreto ONESIGNAL_KEY"; exit 1; fi
+          AYER=$(TZ=Europe/Madrid date -d 'yesterday' +%Y%m%d)
+          ANTEAYER=$(TZ=Europe/Madrid date -d '2 days ago' +%Y%m%d)
+          echo "Jugaron el $ANTEAYER y no el $AYER"
+          BODY=$(cat <<JSON
+          {
+            "app_id": "d633132d-6ebc-4dce-9bf2-6f05c3576139",
+            "filters": [
+              { "field": "tag", "key": "tqU", "relation": "=", "value": "$ANTEAYER" },
+              { "field": "tag", "key": "tqF", "relation": ">", "value": "$AYER" }
+            ],
+            "headings": { "en": "🧠 ¡Te echamos de menos en el Trivial!" },
+            "contents": { "en": "Ayer no jugaste. Hoy tienes 3 preguntas nuevas del Hergar esperándote." },
+            "url": "https://javigarblanc-blip.github.io/Hergar-Live/?tq=1&n=1",
+            "chrome_web_icon": "https://javigarblanc-blip.github.io/Hergar-Live/icon-192.png",
+            "web_push_topic": "trivial-$AYER"
+          }
+          JSON
+          )
+          RES=$(curl -s -w '\n%{http_code}' -X POST https://api.onesignal.com/notifications \
+            -H "Content-Type: application/json" -H "Authorization: Key $ONESIGNAL_KEY" -d "$BODY")
+          echo "$RES"
+          CODE=$(echo "$RES" | tail -n1)
+          [ "$CODE" -lt 300 ] || exit 1

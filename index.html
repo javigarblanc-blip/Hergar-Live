@@ -2952,6 +2952,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v430 (visor, sin cambios en la app) · 🏟️ Grandes en tres bloques: «Los que mejor rinden» (nivel con sus acciones menos fallos frente a la media de sus compañeros del mismo partido, 1 = media), «Los que se crecen» (misma medida, grandes frente al resto) y «La defensa en los grandes» (porterías a cero, paradas y acciones defensivas). Ya no usa el peso en el equipo, que subía a portero y defensas por los 1-0 y 0-0. La tarjeta «Se crece en los grandes» de la ficha usa la misma medida.
   // v429 (visor, sin cambios en la app) · 💻 Tablet en vertical: Partido vuelve a una sola columna (720 px); las columnas, solo en horizontal.
   // v428 (visor, sin cambios en la app) · 💻 Tablet: la ficha del niño se abre a la derecha sin tapar la lista; Mi hijo, Liga (Clasif.) y En vivo en dos columnas; Partido pone tantas columnas como quepan.
   // v427 (visor, sin cambios en la app) · 💻 Visor en tablet: con pantalla ancha, barra de pestañas a la izquierda en horizontal y Partido en 2-3 columnas; el resto de pestañas, más anchas. El móvil sigue igual y en vertical; la tablet ya puede girar.
@@ -9877,7 +9878,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   // GRANDES: partido grande = contra uno de los GR_TOP rivales con más Elo el día del partido (sin contar al Hergar; Elo de antes de esa jornada).
   //  Se compara el peso en el equipo de cada niño (frente a sus compañeros del mismo partido) en los grandes y en el resto.
   //  En el visor solo salen quienes se crecen (positivo). Mínimo GR_MIN minutos en grandes y en el resto.
-  const GR_MIN = 70, GR_FIABLE = 4, GR_TOP = 4; // v223: los 4 rivales con más Elo
+  const GR_MIN = 70, GR_FIABLE = 4, GR_TOP = 4, GR_MIN_PART = 15; // v430: GR_MIN_PART = minutos mínimos en un partido para su índice // v223: los 4 rivales con más Elo
   function grPartidosGrandes(t, liga) {
     const out = new Map();
     if (!t || !liga || !liga.equipos || !liga.partidos || typeof pronPreparar !== 'function') return out;
@@ -9913,49 +9914,143 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     });
     return out;
   }
+  function grIdxFmt(v) { return v == null ? '—' : (v < 0 ? '−' : '') + Math.abs(v).toFixed(2).replace('.', ','); }
+  function grDifFmt(v) { return v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2).replace('.', ','); }
+  // v430 · Índice de acciones: lo que hace cada niño (sus acciones menos sus fallos, como «Sus acciones» de Evolución)
+  // frente a la media de sus compañeros de campo en ese mismo partido (1 = media). Sin la parte de equipo (goles, portería a cero).
   function grandesTemporada(t, liga) {
     const G = grPartidosGrandes(t, liga);
-    const pesos = pesoEquipoTemporada(t);
-    const jug = Object.values(pesos).map(r => {
-      let gs = 0, gm = 0, rs = 0, rm = 0, ng = 0;
-      r.partidos.forEach(x => { if (G.has(x.i)) { gs += x.dif * x.mins; gm += x.mins; ng++; } else { rs += x.dif * x.mins; rm += x.mins; } });
-      const g = gm ? gs / gm : null, re = rm ? rs / rm : null;
-      return { j: r.j, g, re, gm, rm, ng, dif: g != null && re != null ? g - re : null, ok: gm >= GR_MIN && rm >= GR_MIN };
+    const ps = (t && t.partidos) || [];
+    const js = Object.values((t && t.jugadores) || {});
+    const res = {};
+    js.forEach(j => { res[j.id] = { j, gs: 0, gm: 0, rs: 0, rm: 0, ng: 0, nr: 0 }; });
+    ps.forEach((p, i) => {
+      const filas = [];
+      js.forEach(j => {
+        const h = pesoHistDe(j, p); const m = Number(h && h.mins) || 0;
+        if (!h || m < GR_MIN_PART) return;
+        if (pesoEsPortero(j) || jugoDePortero(h)) return;
+        let a = null; try { a = evoSusAcciones(p, j, h); } catch (e) { a = null; }
+        if (!a) return;
+        filas.push({ j, m, v: Number(a.v) || 0 });
+      });
+      const mt = filas.reduce((s, f) => s + f.m, 0), vt = filas.reduce((s, f) => s + f.v, 0);
+      if (!mt || vt <= 0) return;
+      const base = vt / mt, big = G.has(i);
+      filas.forEach(f => {
+        const idx = (f.v / f.m) / base, r = res[f.j.id];
+        if (big) { r.gs += idx * f.m; r.gm += f.m; r.ng++; } else { r.rs += idx * f.m; r.rm += f.m; r.nr++; }
+      });
     });
-    return { grandes: [...G.values()].sort((a, b) => a.i - b.i), jug };
+    const jug = Object.values(res).map(r => {
+      const g = r.gm ? r.gs / r.gm : null, re = r.rm ? r.rs / r.rm : null;
+      return { j: r.j, g, re, gm: Math.round(r.gm), rm: Math.round(r.rm), ng: r.ng, dif: g != null && re != null ? g - re : null, okG: r.gm >= GR_MIN, ok: r.gm >= GR_MIN && r.rm >= GR_MIN };
+    });
+    return { grandes: [...G.values()].sort((a, b) => a.i - b.i), jug, G };
+  }
+  // v430 · Lo que las acciones no recogen: portería y defensa en los partidos grandes
+  function grandesDefensa(t, R) {
+    const ps = (t && t.partidos) || []; const js = Object.values((t && t.jugadores) || {});
+    const idx = R.grandes.map(x => x.i);
+    let gc = 0, tpr = 0, cs = 0;
+    idx.forEach(i => { const p = ps[i]; if (!p) return; const r = Number(p.golesRival) || 0; gc += r; tpr += Number(p.tirosRivalesPuerta) || 0; if (r === 0) cs++; });
+    const DEF = ['LI', 'LD', 'DFC'];
+    const filas = [];
+    let piv = null;
+    js.forEach(j => {
+      let mins = 0, ng = 0, ncs = 0, def = 0, par = 0, parD = 0, gcJ = 0, mPor = 0, mDef = 0;
+      idx.forEach(i => {
+        const p = ps[i]; const h = p ? pesoHistDe(j, p) : null; const m = Number(h && h.mins) || 0;
+        if (!h || m <= 0) return;
+        mins += m; ng++;
+        const r = Number(p.golesRival) || 0; if (r === 0) ncs++;
+        const a = h.acc || {};
+        def += (Number(a.def) || 0) + (Number(a.defC) || 0); par += Number(a.par) || 0; parD += Number(a.parD) || 0;
+        const mp = minsPorteroPartido(h); mPor += mp; if (mp * 2 >= m) gcJ += r;
+        const pu = h.puestos || {}; DEF.forEach(k => { mDef += Number(pu[k]) || 0; });
+      });
+      if (!ng) return;
+      const tipo = (mPor * 2 >= mins || pesoEsPortero(j)) ? 'por' : (mDef * 2 >= mins ? 'def' : 'otro');
+      const x = { j, mins: Math.round(mins), ng, ncs, def, par, parD, gcJ, tipo };
+      if (tipo === 'otro') { if (!piv || def > piv.def) piv = x; return; }
+      if (tipo === 'def' && mins < GR_MIN) return;
+      filas.push(x);
+    });
+    filas.sort((a, b) => (a.tipo === 'por' ? 0 : 1) - (b.tipo === 'por' ? 0 : 1) || b.mins - a.mins);
+    return { gc, tpr, cs, n: idx.length, filas, piv };
+  }
+  function grAvatar(j, oro) {
+    const f = fotoNinoV(j.id);
+    return `<span style="width:40px; height:40px; border-radius:50%; overflow:hidden; background:rgb(180,20,56); border:2px solid ${oro ? '#f5c542' : '#fff'}; display:flex; align-items:center; justify-content:center; font-family:'Montserrat',sans-serif; font-weight:900; font-size:12px; color:#fff; flex-shrink:0;">${f ? `<img src="${f}" alt="" style="width:100%; height:100%; object-fit:cover;">` : escHtml(j.dorsal ?? '')}</span>`;
+  }
+  function grBarraIdx(v, c, MX) {
+    const w = Math.round(Math.max(0, Math.min(1, (v || 0) / MX)) * 100), med = Math.round(1 / MX * 100);
+    return `<div style="position:relative; height:9px; border-radius:5px; background:rgba(255,255,255,.06); flex:1;"><i style="position:absolute; left:0; top:0; bottom:0; width:${w}%; border-radius:5px; background:${c};"></i><i style="position:absolute; left:${med}%; top:-3px; bottom:-3px; width:2px; background:#fff; opacity:.5;"></i></div>`;
+  }
+  function grInfo(txt) {
+    return `<button type="button" aria-label="Cómo se calcula" onclick="const b=this.parentNode.nextElementSibling; b.style.display = b.style.display === 'block' ? 'none' : 'block';" style="flex-shrink:0; width:24px; height:24px; border-radius:50%; border:1.5px solid #ff5c7a; background:none; color:#ff5c7a; font:italic 700 13px Georgia,serif; cursor:pointer;">i</button></div><div style="display:none; background:rgba(255,255,255,.05); border-radius:10px; padding:10px; font-size:11.5px; line-height:1.5; color:#e2e8f0; margin:6px 0 8px;">${txt}</div>`;
+  }
+  function grTitulo(txt) { return `<div style="display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-top:18px;"><div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:15px; color:#fff;">${txt}</div>`; }
+  function grandesHTML(t, liga) {
+    if (!liga) return `<div style="font-size:12px; color:#94a3b8;">Hace falta la Liga con resultados para saber qué rivales son los grandes.</div>`;
+    const R = grandesTemporada(t, liga);
+    const ps = R.grandes.map(x => { const gl = Number(x.p.golesLocal) || 0, gr = Number(x.p.golesRival) || 0; const c = gl > gr ? '#2ed573' : gl < gr ? '#ff5c7a' : '#f5a623';
+      return `<div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-top:1px solid rgba(255,255,255,.1); font-size:12.5px;"><span style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:11px; color:#94a3b8; width:28px;">J${x.i + 1}</span><span style="flex:1; min-width:0;">${escHtml(x.p.rival || x.nombre)} <span style="color:#94a3b8;">· ranking ${x.elo} · ${x.puesto}.º</span></span><b style="font-family:'Montserrat',sans-serif; color:${c};">${gl}-${gr}</b></div>`; }).join('');
+    const intro = `<div style="font-size:12px; line-height:1.5; color:#cbd5e1;">Partido grande: contra uno de los <b>${GR_TOP} primeros del ranking</b> (sin contar al Hergar) el día del partido.</div>`;
+    if (!R.grandes.length) return intro + `<div style="font-size:12px; color:#94a3b8; padding:8px 0;">Aún no se ha jugado ningún partido grande.</div>`;
+    const prov = R.grandes.length < GR_FIABLE ? `<div style="font-size:11px; color:#ff5c7a; margin-top:6px;">⏳ ${R.grandes.length === 1 ? 'Solo 1 partido grande' : `Solo ${R.grandes.length} partidos grandes`}: dato provisional hasta el ${GR_FIABLE}.º.</div>` : '';
+    const ir = id => `onclick="const e=document.getElementById('${id}'); if(e) e.scrollIntoView({behavior:'smooth', block:'start'});"`;
+    const chips = `<div style="display:flex; gap:6px; margin:14px 0 2px;"><button type="button" ${ir('gr430a')} style="flex:1; padding:8px 4px; border-radius:10px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); color:#e2e8f0; font:600 12px Inter,sans-serif; cursor:pointer;">🎯 Nivel</button><button type="button" ${ir('gr430b')} style="flex:1; padding:8px 4px; border-radius:10px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); color:#e2e8f0; font:600 12px Inter,sans-serif; cursor:pointer;">📈 Se crecen</button><button type="button" ${ir('gr430c')} style="flex:1; padding:8px 4px; border-radius:10px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); color:#e2e8f0; font:600 12px Inter,sans-serif; cursor:pointer;">🧱 Defensa</button></div>`;
+    const fila = (x, k, der, extra) => `<div role="button" tabindex="0" onclick="abrirPerfilJugadorTemporada('${escHtml(x.j.id)}')" style="cursor:pointer; padding:10px 0; border-top:1px solid rgba(255,255,255,.06);"><div style="display:flex; align-items:center; gap:10px;">${grAvatar(x.j, k)}<div style="flex:1; min-width:0;"><div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:14px;">${escHtml(String(x.j.name || '').split(' ')[0])}</div><div style="font-size:11px; color:#94a3b8;">${x.ng} ${x.ng === 1 ? 'grande' : 'grandes'} · ${x.gm != null ? x.gm : x.mins}'</div></div>${der}</div>${extra || ''}</div>`;
+    const MX = 2.8;
+    // 🎯 Nivel
+    const niv = R.jug.filter(x => x.okG && x.g != null).sort((a, b) => b.g - a.g);
+    const colN = v => v >= 1.2 ? '#2ed573' : v >= 0.8 ? '#94a3b8' : '#f5a623';
+    const filaN = (x, k) => fila(x, k < 3, `<b style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:18px; color:${colN(x.g)};">${grIdxFmt(x.g)}</b>`, `<div style="display:flex; margin:6px 0 0 50px;">${grBarraIdx(x.g, colN(x.g), MX)}</div>`);
+    const nivTop = niv.slice(0, 6).map(filaN).join(''), nivResto = niv.slice(6).map((x, k) => filaN(x, k + 6)).join('');
+    const bNivel = `<div id="gr430a" style="scroll-margin-top:70px;">${grTitulo('🎯 Los que mejor rinden en los grandes')}${grInfo(`Cuenta solo lo que hace cada niño en el partido: sus acciones (gol, asistencia, pase clave, pase al área, tiro, regate, acción defensiva…) <b>menos sus fallos</b>, con los valores de la app, como en «Sus acciones» de Evolución. Se compara con la media de sus compañeros de campo en ese mismo partido: <b>1 = la media del equipo</b> ese día, 2 = el doble. No cuenta la parte de equipo (goles a favor o en contra, portería a cero), así que no depende del resultado. Mínimo ${GR_MIN}' en partidos grandes. El portero no entra: sus números están en «La defensa en los grandes».`)}
+      <div style="font-size:12px; color:#cbd5e1; line-height:1.45;">Lo que hace cada niño en esos partidos comparado con sus compañeros. <b>1 = la media del equipo</b>.</div>
+      ${nivTop || `<div style="font-size:12px; color:#94a3b8; padding:6px 0;">Aún nadie llega a ${GR_MIN}' en partidos grandes.</div>`}
+      ${nivResto ? `<details style="margin-top:2px;"><summary style="cursor:pointer; list-style:none; font-size:12.5px; font-weight:600; color:#cbd5e1; padding:8px 0 2px;">Ver los otros ${niv.length - 6} ›</summary>${nivResto}</details>` : ''}
+      <div style="font-size:10.5px; color:#94a3b8; margin-top:8px;">Raya blanca = media del equipo. Verde: 1,2 o más · gris: en la media · naranja: por debajo de 0,8.</div></div>`;
+    // 📈 Se crecen
+    const cre = R.jug.filter(x => x.ok && x.dif != null).sort((a, b) => b.dif - a.dif);
+    const colD = d => d > 0.1 ? '#2ed573' : d >= -0.1 ? '#94a3b8' : '#f5a623';
+    const par = (txt, v, c) => `<div style="display:grid; grid-template-columns:52px 1fr 38px; gap:8px; align-items:center; font-size:11px; color:#94a3b8; margin-top:5px;"><span>${txt}</span>${grBarraIdx(v, c, MX)}<b style="text-align:right; font-family:'Montserrat',sans-serif; color:#e2e8f0;">${grIdxFmt(v)}</b></div>`;
+    const filaC = x => fila(x, false, `<b style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:18px; color:${colD(x.dif)};">${grDifFmt(x.dif)}</b>`, `<div style="margin-left:50px;">${par('Grandes', x.g, '#e2e8f0')}${par('Resto', x.re, '#7d8aa0')}</div>`);
+    const up = cre.filter(x => x.dif > 0.1), igual = cre.filter(x => x.dif >= -0.1 && x.dif <= 0.1), down = cre.filter(x => x.dif < -0.1);
+    const bCrecen = `<div id="gr430b" style="scroll-margin-top:70px;">${grTitulo('📈 Los que se crecen')}${grInfo(`La misma medida que «Los que mejor rinden», comparando su nivel en los partidos grandes con su nivel en el resto. El número grande es <b>cuánto sube o baja</b>. Un niño que rinde muy bien siempre casi no «crece», porque no cambia; y bajar aquí no es rendir mal: quien es el mejor ante los de abajo puede bajar mucho y seguir por encima de la media en los grandes. Mínimo ${GR_MIN}' en grandes y ${GR_MIN}' en el resto.`)}
+      <div style="font-size:12px; color:#cbd5e1; line-height:1.45;">Su nivel en los partidos grandes comparado con el resto. El número grande es <b>cuánto sube o baja</b>.</div>
+      ${up.map(filaC).join('') || `<div style="font-size:12px; color:#94a3b8; padding:6px 0;">De momento nadie rinde claramente más en los grandes que en el resto.</div>`}
+      ${igual.length ? `<div style="font-size:11.5px; color:#cbd5e1; margin-top:8px; line-height:1.45;"><b>Rinden igual:</b> ${igual.map(x => `${escHtml(String(x.j.name || '').split(' ')[0])} (${grDifFmt(x.dif)})`).join(', ')}.</div>` : ''}
+      ${down.length ? `<details style="margin-top:2px;"><summary style="cursor:pointer; list-style:none; font-size:12.5px; font-weight:600; color:#cbd5e1; padding:8px 0 2px;">Les cuesta más en los grandes (${down.length}) ›</summary>${down.map(filaC).join('')}</details>` : ''}</div>`;
+    // 🧱 Defensa
+    const D = grandesDefensa(t, R);
+    const chip = (v, l) => `<div style="background:rgba(255,255,255,.06); border-radius:8px; padding:4px 7px; text-align:center; min-width:50px;"><b style="font-family:'Montserrat',sans-serif; font-size:15px; display:block; color:#fff;">${v}</b><span style="font-size:9.5px; color:#94a3b8;">${l}</span></div>`;
+    const filaD = x => fila(Object.assign({}, x, { gm: x.mins }), false, `<div style="display:flex; gap:5px;">${x.tipo === 'por' ? chip(x.ncs, 'a cero') + chip(x.par, 'paradas') + chip((x.par + x.gcJ) ? Math.round(100 * x.par / (x.par + x.gcJ)) + ' %' : '—', 'acierto') : chip(x.ncs, 'a cero') + chip(x.def, 'acc. def.')}</div>`);
+    const caja = (v, l) => `<div style="flex:1; background:rgba(255,255,255,.06); border-radius:10px; padding:8px; text-align:center;"><b style="font-family:'Montserrat',sans-serif; font-size:21px; display:block; color:#fff;">${v}</b><span style="font-size:10.5px; color:#94a3b8;">${l}</span></div>`;
+    const bDef = `<div id="gr430c" style="scroll-margin-top:70px;">${grTitulo('🧱 La defensa en los grandes')}${grInfo(`Lo que las acciones no recogen: un defensa bien colocado muchas veces no tiene nada que apuntar. «A cero» = partidos grandes que jugó en los que el Hergar no encajó. «Acc. def.» = acciones defensivas apuntadas en esos partidos. «Acierto» del portero = paradas entre tiros a puerta que le llegaron (paradas + goles). Defensas: los que han jugado la mayoría de sus minutos en los grandes de lateral o central, con un mínimo de ${GR_MIN}'.`)}
+      <div style="font-size:12px; color:#cbd5e1; line-height:1.45;">Lo que las acciones no recogen: un defensa bien colocado muchas veces no tiene nada que apuntar.</div>
+      <div style="display:flex; gap:6px; margin:10px 0 4px;">${caja(D.gc, `goles encajados en ${D.n} ${D.n === 1 ? 'partido' : 'partidos'}`)}${caja(D.cs, D.cs === 1 ? 'portería a cero' : 'porterías a cero')}${caja(D.tpr, 'tiros a puerta del rival')}</div>
+      ${D.filas.map(filaD).join('')}
+      ${D.piv && D.piv.def ? `<div style="font-size:11.5px; color:#cbd5e1; margin-top:8px; line-height:1.45;">En el centro del campo, <b>${escHtml(String(D.piv.j.name || '').split(' ')[0])}</b> es el que más defiende en los grandes: ${D.piv.def} acciones defensivas en ${D.piv.mins}'.</div>` : ''}</div>`;
+    return `${intro}${ps}${prov}${chips}${bNivel}${bCrecen}${bDef}`;
+  }
+  function grandesJugadorHTML(t, liga, j) {
+    if (!t || !liga || !j) return '';
+    let x = null; try { x = grandesTemporada(t, liga).jug.find(r => String(r.j.id) === String(j.id)); } catch (e) { return ''; }
+    if (!x || !x.ok || x.dif == null || x.dif <= 0.1) return '';
+    return `<div style="display:flex; align-items:center; gap:10px; background:rgba(46,213,115,.06); border:1px solid rgba(46,213,115,.3); border-radius:12px; padding:10px 12px; margin-top:12px;">
+      <span style="font-size:18px;">🏟️</span><div style="flex:1; min-width:0;"><div style="font-size:12.5px; font-weight:700; color:#e2e8f0;">Se crece en los grandes</div><div style="font-size:11px; color:#94a3b8;">${grIdxFmt(x.g)} en grandes · ${grIdxFmt(x.re)} en el resto (sus acciones frente a la media del equipo, 1 = media)</div></div>
+      <b style="font-family:'Montserrat',sans-serif; color:#2ed573;">${grDifFmt(x.dif)}</b></div>`;
   }
   function grBarras(x, maxAbs) {
     const w = v => Math.round(Math.min(1, Math.abs(v) / maxAbs) * 100);
     const lab = (txt, v, c) => `<div style="display:grid; grid-template-columns:58px 1fr 40px; gap:8px; align-items:center; font-size:11px; color:#94a3b8; margin-top:5px;"><span>${txt}</span><div style="position:relative; height:9px; border-radius:5px; background:rgba(255,255,255,.06); overflow:hidden;"><i style="position:absolute; left:0; top:0; bottom:0; width:${v > 0 ? w(v) : 0}%; border-radius:5px; background:${c};"></i></div><b style="text-align:right; font-family:'Montserrat',sans-serif; color:#e2e8f0;">${pesoFmt(v, 1)}</b></div>`;
     return lab('Grandes', x.g, '#2ed573') + lab('Resto', x.re, '#7d8aa0');
   }
-  function grandesHTML(t, liga) {
-    if (!liga) return `<div style="font-size:12px; color:#94a3b8;">Hace falta la Liga con resultados para saber qué rivales son los grandes.</div>`;
-    const R = grandesTemporada(t, liga);
-    const ps = R.grandes.map(x => { const gl = Number(x.p.golesLocal) || 0, gr = Number(x.p.golesRival) || 0; const c = gl > gr ? '#2ed573' : gl < gr ? '#ff5c7a' : '#f5a623';
-      return `<div style="display:flex; align-items:center; gap:10px; padding:7px 0; border-top:1px solid rgba(255,255,255,.1); font-size:12.5px;"><span style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:11px; color:#94a3b8; width:28px;">J${x.i + 1}</span><span style="flex:1; min-width:0;">${escHtml(x.p.rival || x.nombre)} <span style="color:#94a3b8;">· ranking ${x.elo} · ${x.puesto}.º</span></span><b style="font-family:'Montserrat',sans-serif; color:${c};">${gl}-${gr}</b></div>`; }).join('');
-    const pos = R.jug.filter(x => x.ok && x.dif != null && x.dif > 0.05).sort((a, b) => b.dif - a.dif);
-    const maxAbs = Math.max(1, ...pos.map(x => Math.max(Math.abs(x.g), Math.abs(x.re))));
-    const filas = pos.map((x, k) => { const f = fotoNinoV(x.j.id);
-      return `<div role="button" tabindex="0" onclick="abrirPerfilJugadorTemporada('${escHtml(x.j.id)}')" style="cursor:pointer; padding:10px 0; border-top:${k ? '1px solid rgba(255,255,255,.06)' : '0'};">
-        <div style="display:flex; align-items:center; gap:10px;"><span style="width:36px; height:36px; border-radius:50%; overflow:hidden; background:rgb(180,20,56); border:2px solid #fff; display:flex; align-items:center; justify-content:center; font-family:'Montserrat',sans-serif; font-weight:900; font-size:12px; color:#fff; flex-shrink:0;">${f ? `<img src="${f}" alt="" style="width:100%; height:100%; object-fit:cover;">` : escHtml(x.j.dorsal ?? '')}</span>
-          <div style="flex:1; min-width:0;"><div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:14px;">${escHtml(String(x.j.name || '').split(' ')[0])}</div><div style="font-size:11px; color:#94a3b8;">${x.ng} ${x.ng === 1 ? 'grande' : 'grandes'} · ${x.gm}'</div></div>
-          <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:18px; color:#2ed573;">${pesoFmt(x.dif, 1)}</div></div>${grBarras(x, maxAbs)}</div>`; }).join('');
-    const prov = R.grandes.length < GR_FIABLE;
-    return `<div style="font-size:12px; line-height:1.5; color:#cbd5e1;">Partido grande: contra uno de los <b>${GR_TOP} primeros del ranking</b> (sin contar al Hergar) el día del partido. Se compara el <b>peso en el equipo</b> de cada niño en esos partidos con el resto: así las goleadas no influyen.</div>
-      ${R.grandes.length ? ps : `<div style="font-size:12px; color:#94a3b8; padding:8px 0;">Aún no se ha jugado ningún partido grande.</div>`}
-      ${R.grandes.length && prov ? `<div style="font-size:11px; color:#ff5c7a; margin-top:6px;">⏳ ${R.grandes.length === 1 ? 'Solo 1 partido grande' : `Solo ${R.grandes.length} partidos grandes`}: dato provisional hasta el ${GR_FIABLE}.º.</div>` : ''}
-      ${R.grandes.length ? `<div style="font-size:11px; font-weight:800; color:#cbd5e1; letter-spacing:.5px; margin:14px 0 2px;">LOS QUE SE CRECEN</div>${filas || `<div style="font-size:12px; color:#94a3b8; padding:6px 0;">De momento nadie rinde claramente más en los grandes que en el resto.</div>`}
-      <div style="font-size:10.5px; color:#94a3b8; margin-top:8px; line-height:1.45;">Peso en el equipo por 70'. Solo salen quienes rinden más en los grandes que en el resto, con un mínimo de ${GR_MIN}' en partidos grandes y ${GR_MIN}' en el resto.</div>` : ''}`;
-  }
-  function grandesJugadorHTML(t, liga, j) {
-    if (!t || !liga || !j) return '';
-    let x = null; try { x = grandesTemporada(t, liga).jug.find(r => String(r.j.id) === String(j.id)); } catch (e) { return ''; }
-    if (!x || !x.ok || x.dif == null || x.dif <= 0.05) return '';
-    return `<div style="display:flex; align-items:center; gap:10px; background:rgba(46,213,115,.06); border:1px solid rgba(46,213,115,.3); border-radius:12px; padding:10px 12px; margin-top:12px;">
-      <span style="font-size:18px;">🏟️</span><div style="flex:1; min-width:0;"><div style="font-size:12.5px; font-weight:700; color:#e2e8f0;">Se crece en los grandes</div><div style="font-size:11px; color:#94a3b8;">${pesoFmt(x.g, 1)} en grandes · ${pesoFmt(x.re, 1)} en el resto (peso por 70')</div></div>
-      <b style="font-family:'Montserrat',sans-serif; color:#2ed573;">${pesoFmt(x.dif, 1)}</b></div>`;
-  }
+  
+  
 
   // BOX-TO-BOX: en un mismo partido, 4 o más puntos de ataque y 4 o más de defensa (📦); 6 y 6 es el total (📦📦).
   //  Ataque: gol 2 · asistencia 2 · pase clave 1 · pase al área 1 · regate 1 · tiro a puerta 1 (sin contar los que son gol).
@@ -22645,7 +22740,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v429</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v430</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   inn = h.querySelector('.vh-in.aj'); inn.scrollTop = sc;

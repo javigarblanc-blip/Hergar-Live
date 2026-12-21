@@ -2996,6 +2996,17 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   #rbClave { min-height:36px; border:0; border-radius:10px; background:rgba(245,197,66,.13); color:#ffe08a; font-size:12.5px; font-weight:700; padding:6px 10px; cursor:pointer; }
   .rb-nota { font-size:11px; line-height:1.4; color:#a3afc0; text-align:center; }
   @media (prefers-reduced-motion: reduce) { .rb-campo .jf-wrap, .rb-campo .jf-foto, .rb-prob i { transition:none; } .rb-ic, .rb-riv { animation:none; } }
+  /* ── v434 · 🖼️ ILUSTRACIONES EN EL ADN: la figura entera a la derecha de cada estilo ── */
+  .adn-est { position:relative; min-height:158px; border-radius:16px; margin-bottom:10px; padding:11px 0 8px 12px; overflow:hidden; border:1px solid var(--c); background:#150b10; }
+  .adn-ilu { position:absolute; right:0; top:0; height:100%; max-height:220px; aspect-ratio:1; background-size:cover; background-position:50% 50%; pointer-events:none; }
+  .adn-ilu::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,#150b10 6%,rgba(21,11,16,.12) 55%,rgba(21,11,16,0)), linear-gradient(180deg,rgba(21,11,16,0) 86%,#150b10); }
+  .adn-est > .tx { position:relative; width:calc(100% - 128px); }
+  .adn-ninos { display:flex; flex-wrap:wrap; gap:8px 2px; margin:12px 0 0 -4px; }
+  .adn-ninos > div { flex:0 0 66px; text-align:center; cursor:pointer; }
+  .adn-ninos b, .adn-ninos small { text-shadow:0 1px 4px #150b10, 0 0 8px #150b10; }
+  .adn-dos { position:relative; display:flex; height:clamp(140px,22vw,220px); margin:-14px -14px 10px; border-radius:15px 15px 0 0; overflow:hidden; }
+  .adn-dos i { flex:1; background-size:cover; }
+  .adn-dos::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg,rgba(26,21,32,0) 55%,#1a1520); }
   /* ── v433 · 🧭 MAPA DE LA PLANTILLA (ADN del equipo) ── */
   .mp-chips { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
   .mp-chips button { min-height:36px; padding:4px 11px; border:0; border-radius:99px; background:rgba(255,255,255,.08); color:#e2e8f0; font-weight:700; font-size:12px; cursor:pointer; }
@@ -3016,6 +3027,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   .mp-b i i { background:var(--c); }
 </style>
 <script type="module">
+  // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
   // v432 (visor; app v319) · 📣 Aviso para animar a jugar al Trivial a quien aún no ha jugado en el parón (el 2.º día y a mitad del parón, sobre las 18:00, y cuando Javi pulse «Animar a jugar» en la app). La etiqueta tqU vale 'x' con «No me interesa» o el aviso del Trivial quitado en Mis ajustes (no reciben ninguno de los dos avisos). Cada visor deja en trivial/j/<id> el parón en curso (p = primer día, f = último día; sin d mientras no juegue) para que GitHub y la app sepan las fechas.
   // v431 (visor, sin cambios en la app) · 🔔 Recordatorio del Trivial: quien jugó un día del parón y al siguiente no, recibe un aviso al otro día (sobre las 18:00) «⚔️ Trivial del Hergar: tu equipo te necesita». El visor pone dos etiquetas de OneSignal (tqU = último día jugado, tqF = último día del parón) y un trabajo diario de GitHub (.github/workflows/trivial-aviso.yml) manda el aviso a los que tienen tqU = anteayer. Se puede quitar en ⚙️ Mis ajustes → Avisos; con «No me interesa» tampoco llega. El aviso abre el Trivial (?tq=1).
@@ -8887,10 +8899,11 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     try {
       const porN = grupos.filter(G => G.k !== 'gua').slice().sort((a, b) => b.g.length - a.g.length || orden.indexOf(a.k) - orden.indexOf(b.k));
       const g1 = porN[0], g2 = porN[1];
-      let tit = '', frase = '';
+      let tit = '', frase = '', ilu = '';
       if (g1) {
         const dos = g2 && g2.g.length >= 2 && g2.g.length >= g1.g.length - 1;
         tit = dos ? `Un equipo de <span style="color:${g1.E.col};">${pl(g1.k)}</span> y <span style="color:${g2.E.col};">${pl(g2.k)}</span>` : `Un equipo de <span style="color:${g1.E.col};">${pl(g1.k)}</span>`;
+        ilu = `<div class="adn-dos" aria-hidden="true">${[g1].concat(dos ? [g2] : []).filter(G => EST_IMG[G.k]).map(G => `<i style="background-image:url('img/estilos/${G.k}.webp'); background-position:${EST_IMG[G.k]};"></i>`).join('')}</div>`; // v434
         const n12 = g1.g.length + (dos ? g2.g.length : 0);
         frase = `${n12} de los ${N} niños ${dos ? 'son de estos dos estilos' : 'son ' + pl(g1.k)}.`;
         const falta = ESTILO_ORDEN.map(k => ({ k, g: (grupos.find(G => G.k === k) || { g: [] }).g })).filter(o => o.g.length <= 1).sort((a, b) => a.g.length - b.g.length)[0];
@@ -8898,7 +8911,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
       }
       const barra = grupos.slice().sort((a, b) => b.g.length - a.g.length).map(G => `<div style="width:${(G.g.length / N * 100).toFixed(1)}%; background:${G.E.col};"></div>`).join('');
       const ley = grupos.slice().sort((a, b) => b.g.length - a.g.length).map(G => `<span style="white-space:nowrap;"><i style="display:inline-block; width:8px; height:8px; border-radius:2px; background:${G.E.col}; margin-right:4px;"></i>${G.E.pl.charAt(0) + G.E.pl.slice(1).toLowerCase()} ${G.g.length}</span>`).join('');
-      h += `<div style="border-radius:16px; padding:14px; margin-bottom:12px; background:radial-gradient(120% 90% at 100% 0%, ${(g1 ? g1.E.col : '#4dabf7')}33, transparent 60%), linear-gradient(160deg,#1a2133,#121826); border:1px solid rgba(255,255,255,.08);">
+      h += `<div style="border-radius:16px; padding:14px; margin-bottom:12px; background:#1a1520; border:1px solid rgba(255,255,255,.12);">${ilu}
         <div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:10px; letter-spacing:1px; color:#94a3b8;">🧬 NUESTRO ADN</div>
         ${tit ? `<div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:20px; line-height:1.15; color:#fff; margin:4px 0 6px;">${tit}</div>` : ''}
         ${frase ? `<div style="font-size:12.5px; color:#cbd5e1; line-height:1.45;">${frase}</div>` : ''}
@@ -8909,15 +8922,16 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     // ── 2 · cada estilo, con las caras de sus niños (👑 al que más lo es) ──
     h += `<div style="font-size:11px; color:#94a3b8; line-height:1.45; margin:0 2px 8px;">Cada niño, por lo que más le distingue de sus compañeros (mínimo ${ESTILO_MIN}'). Toca una cara para ver su carta.</div>`;
     grupos.forEach(({ k, E, g }) => {
-      h += `<div style="border-radius:16px; padding:11px 12px 8px; margin-bottom:10px; border:1px solid ${E.col}66; background:linear-gradient(160deg, ${E.col}1c, ${E.col}05);">
-        <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px;"><span style="min-width:0;"><span style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:14px; letter-spacing:.5px; color:${E.col};">${E.pl}</span> <span style="font-size:11px; color:#cbd5e1;">· ${E.frase.replace(/\.$/, '')}</span></span><b style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:18px; color:${E.col};">${g.length}</b></div>
-        <div style="display:flex; gap:8px; overflow-x:auto; padding:10px 2px 4px; scrollbar-width:none;">${g.map((x, i) => {
+      h += `<div class="adn-est" style="--c:${E.col}66;">${EST_IMG[k] ? `<div class="adn-ilu" aria-hidden="true" style="background-image:url('img/estilos/${k}.webp');"></div>` : ''}<div class="tx">
+        <div style="font-family:'Montserrat',sans-serif; font-weight:900; font-size:14.5px; letter-spacing:.5px; white-space:nowrap; text-shadow:0 1px 6px #150b10; color:${E.col};">${E.pl} <span style="color:#fff;">${g.length}</span></div>
+        <div style="font-size:11.5px; line-height:1.35; color:#cbd5e1; margin-top:2px;">${E.frase.replace(/\.$/, '')}</div>
+        <div class="adn-ninos">${g.map((x, i) => {
           const jc = juegaComo(x);
-          return `<div onclick="${abrir}(${idq(x)})" style="flex:0 0 74px; text-align:center; cursor:pointer;">
-            <div style="position:relative; width:56px; height:56px; margin:0 auto 5px;">${cara(x, E.col, 56)}${i === 0 && g.length > 1 ? '<span style="position:absolute; top:-8px; left:-5px; font-size:16px;">👑</span>' : ''}<span style="position:absolute; bottom:-4px; right:-4px; background:#0b0f17; border:1px solid rgba(255,255,255,.2); border-radius:999px; font:800 9.5px Montserrat,sans-serif; color:#e2e8f0; padding:1px 5px;">${estEsc(x.j.dorsal ?? '')}</span></div>
+          return `<div role="button" tabindex="0" onclick="${abrir}(${idq(x)})" onkeydown="if(event.key==='Enter'){this.click();}">
+            <div style="position:relative; width:50px; height:50px; margin:0 auto 5px;">${cara(x, E.col, 50)}${i === 0 && g.length > 1 ? '<span style="position:absolute; top:-9px; left:-5px; font-size:15px;">👑</span>' : ''}<span style="position:absolute; bottom:-4px; right:-4px; background:#0b0f17; border:1px solid rgba(255,255,255,.2); border-radius:999px; font:800 9.5px Montserrat,sans-serif; color:#e2e8f0; padding:1px 5px;">${estEsc(x.j.dorsal ?? '')}</span></div>
             <b style="display:block; font-family:'Montserrat',sans-serif; font-weight:800; font-size:11.5px; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${estEsc(estNom(x.j))}</b>
-            ${jc ? `<small style="display:block; font-size:9.5px; color:#94a3b8; line-height:1.25; margin-top:1px;">como ${estEsc(jc[0])}</small>` : ''}</div>`;
-        }).join('')}</div></div>`;
+            ${jc ? `<small style="display:block; font-size:9.5px; color:#cbd5e1; line-height:1.25; margin-top:1px;">como ${estEsc(jc[0])}</small>` : ''}</div>`;
+        }).join('')}</div></div></div>`;
     });
     h += oportunistaAdnHTML(t); // v174
   // ── 3 · gemelos de estilo: parejas que se eligen mutuamente o con más parecido ──
@@ -23059,7 +23073,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v433</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v434</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   inn = h.querySelector('.vh-in.aj'); inn.scrollTop = sc;

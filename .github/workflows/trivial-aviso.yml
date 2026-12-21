@@ -1,6 +1,8 @@
 # v431 · 🔔 Recordatorio del Trivial del parón
 # Cada tarde manda un aviso a los móviles que jugaron anteayer y ayer no (etiqueta tqU = anteayer),
 # solo si el parón sigue hoy (etiqueta tqF >= hoy). Las etiquetas las pone el visor.
+# v432 · 📣 El 2.º día del parón y a mitad del parón, además, «animar a jugar» a quien aún no ha jugado
+# (las fechas del parón las lee de Firebase: trivial/j, campos p y f).
 # Necesita el secreto ONESIGNAL_KEY (la misma clave os_v2_… que tienes en la app):
 # Settings → Secrets and variables → Actions → New repository secret.
 name: Recordatorio del Trivial
@@ -42,3 +44,37 @@ jobs:
           echo "$RES"
           CODE=$(echo "$RES" | tail -n1)
           [ "$CODE" -lt 300 ] || exit 1
+
+      - name: Animar a jugar (2.º día y mitad del parón)
+        if: always()
+        env:
+          ONESIGNAL_KEY: ${{ secrets.ONESIGNAL_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, datetime, zoneinfo
+          hoy = datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Madrid')).date()
+          J = json.load(urllib.request.urlopen('https://hergar-fut-11-live-default-rtdb.europe-west1.firebasedatabase.app/trivial/j.json', timeout=30)) or {}
+          ps = [x.get('p') for x in J.values() if isinstance(x, dict) and x.get('p')]
+          if not ps: print('Sin parón en Firebase'); raise SystemExit(0)
+          p = max(ps); ini = datetime.date.fromisoformat(p)
+          fs = [x.get('f') for x in J.values() if isinstance(x, dict) and x.get('p') == p and x.get('f')]
+          fin = datetime.date.fromisoformat(max(fs)) if fs else ini + datetime.timedelta(days=24)
+          d2 = ini + datetime.timedelta(days=1); mit = ini + datetime.timedelta(days=(fin - ini).days // 2)
+          dias = {d2} | ({mit} if d2 < mit <= fin else set())
+          print('Parón', ini, '→', fin, '· días de aviso:', sorted(dias), '· hoy:', hoy)
+          if os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch': print('Prueba a mano: no se manda el aviso de animar'); raise SystemExit(0)
+          if hoy not in dias or hoy > fin: raise SystemExit(0)
+          U = lambda rel, v=None: {'field': 'tag', 'key': 'tqU', 'relation': rel, **({} if v is None else {'value': v})}
+          body = {
+            'app_id': 'd633132d-6ebc-4dce-9bf2-6f05c3576139',
+            'filters': [U('not_exists'), {'operator': 'OR'}, U('=', '0'), {'operator': 'OR'}, U('!=', 'x'), U('<', p.replace('-', ''))],
+            'headings': {'en': '⚔️ Trivial del Hergar: Jugadores contra Afición'},
+            'contents': {'en': '¿Cuánto sabes del equipo? Son 3 preguntas al día y tu equipo suma con cada acierto.'},
+            'url': 'https://javigarblanc-blip.github.io/Hergar-Live/?tq=1&n=1',
+            'chrome_web_icon': 'https://javigarblanc-blip.github.io/Hergar-Live/icon-192.png',
+            'web_push_topic': 'trivial-animar-' + hoy.isoformat()
+          }
+          req = urllib.request.Request('https://api.onesignal.com/notifications', data=json.dumps(body).encode(), method='POST',
+                                       headers={'Content-Type': 'application/json', 'Authorization': 'Key ' + os.environ['ONESIGNAL_KEY']})
+          print(urllib.request.urlopen(req, timeout=30).read().decode())
+          PY

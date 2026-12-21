@@ -2952,6 +2952,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 </style>
 <script type="module">
+  // v432 (visor; app v319) · 📣 Aviso para animar a jugar al Trivial a quien aún no ha jugado en el parón (el 2.º día y a mitad del parón, sobre las 18:00, y cuando Javi pulse «Animar a jugar» en la app). La etiqueta tqU vale 'x' con «No me interesa» o el aviso del Trivial quitado en Mis ajustes (no reciben ninguno de los dos avisos). Cada visor deja en trivial/j/<id> el parón en curso (p = primer día, f = último día; sin d mientras no juegue) para que GitHub y la app sepan las fechas.
   // v431 (visor, sin cambios en la app) · 🔔 Recordatorio del Trivial: quien jugó un día del parón y al siguiente no, recibe un aviso al otro día (sobre las 18:00) «⚔️ Trivial del Hergar: tu equipo te necesita». El visor pone dos etiquetas de OneSignal (tqU = último día jugado, tqF = último día del parón) y un trabajo diario de GitHub (.github/workflows/trivial-aviso.yml) manda el aviso a los que tienen tqU = anteayer. Se puede quitar en ⚙️ Mis ajustes → Avisos; con «No me interesa» tampoco llega. El aviso abre el Trivial (?tq=1).
   // v430 (visor, sin cambios en la app) · 🏟️ Grandes en tres bloques: «Los que mejor rinden» (nivel con sus acciones menos fallos frente a la media de sus compañeros del mismo partido, 1 = media), «Los que se crecen» (misma medida, grandes frente al resto) y «La defensa en los grandes» (porterías a cero, paradas y acciones defensivas). Ya no usa el peso en el equipo, que subía a portero y defensas por los 1-0 y 0-0. La tarjeta «Se crece en los grandes» de la ficha usa la misma medida.
   // v429 (visor, sin cambios en la app) · 💻 Tablet en vertical: Partido vuelve a una sola columna (720 px); las columnas, solo en horizontal.
@@ -21932,8 +21933,20 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     const E = tqEstado(V); let u = '';
     Object.entries(E.dias || {}).forEach(([dk, x]) => { if (x && (x.fin || x.empezado) && dk > u) u = dk; });
     let fin = V.fin; if (!fin) { fin = new Date(V.ini); fin.setDate(fin.getDate() + 24); } // Navidad sin fecha de vuelta: como mucho 25 días tras el último partido
-    return { tqU: E.oculto || !u ? '0' : u.replace(/-/g, ''), tqF: tqNum(fin) };
+    return { tqU: E.oculto ? 'x' : !u ? '0' : u.replace(/-/g, ''), tqF: tqNum(fin) }; // v432: 'x' = no quiere avisos del Trivial
   };
+  function tqFinKey(V) { let fin = V.fin; if (!fin) { fin = new Date(V.ini); fin.setDate(fin.getDate() + 24); } return tqFechaKey(fin); } // v432
+  // v432 · 📍 el parón en curso en la nube (para el aviso de «animar a jugar»): sin perfil, solo { p, f, t } (no cuenta en el ranking ni en el duelo)
+  let tqMarcaHecha = false;
+  function tqMarcar(V) {
+    if (tqMarcaHecha || TQ_DEMO || TQ_PRUEBA || !V) return; tqMarcaHecha = true;
+    const id = tqMiId(); if (!id) return; const pk = tqFechaKey(V.ini), fk = tqFinKey(V);
+    if (tqPerfil()) { const S = tqLeer(); if (S.p === pk && Object.values(S.dias || {}).some(x => x && x.fin)) { tqSubir(V); return; } }
+    const J = (tqNube && tqNube.j) || null, yo = J && J[id];
+    if (yo && yo.p === pk && yo.f === fk) return;
+    if (yo && yo.p === pk && yo.d) { tqSubir(V); return; }
+    try { set(ref(db, `trivial/j/${id}`), { p: pk, f: fk, t: Date.now() }).catch(() => {}); } catch (e) {}
+  }
   const tqAvisar = () => { try { if (typeof window.__ajTagsSync === 'function') window.__ajTagsSync(); } catch (e) {} };
   function tqGuardaDia(V, dk, f) { const S = tqLeer(); if (S.p !== tqFechaKey(V.ini)) { S.p = tqFechaKey(V.ini); S.dias = {}; S.oculto = false; } S.dias = S.dias || {}; S.dias[dk] = f(S.dias[dk] || { r: [] }); tqGuardar(S); }
 
@@ -21954,7 +21967,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     if (TQ_DEMO || TQ_PRUEBA || !V) return; const P = tqPerfil(), id = tqMiId(); if (!P || !id) return;
     const S = tqLeer(), dias = (S.p === tqFechaKey(V.ini) ? S.dias : null) || {}, d = {};
     Object.entries(dias).forEach(([dk, x]) => { if (x && x.fin) d[dk] = { r: (x.r || []).map(v => v ? 1 : 0), x: x.ex ? (x.ex.ok ? 1 : 0) : null }; });
-    try { set(ref(db, `trivial/j/${id}`), { n: String(P.nom).slice(0, 16), eq: P.eq, jid: P.jid != null ? String(P.jid) : null, rk: P.rk !== false, p: tqFechaKey(V.ini), d, t: Date.now() }).catch(() => {}); } catch (e) {}
+    try { set(ref(db, `trivial/j/${id}`), { n: String(P.nom).slice(0, 16), eq: P.eq, jid: P.jid != null ? String(P.jid) : null, rk: P.rk !== false, p: tqFechaKey(V.ini), f: tqFinKey(V), d, t: Date.now() }).catch(() => {}); } catch (e) {} // v432: + f
   }
   // los de este parón, con sus cuentas
   function tqGente(V) {
@@ -22038,6 +22051,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     if (!V || !ultimaTemporada) { limpia(); return; }
     const plan = tqPlan(V, tqHoy()), hoyP = plan[plan.length - 1]; if (!hoyP || hoyP.qs.length < 3) { limpia(); return; }
     const E = tqEstado(V); tqHoyCache = { V, plan, hoyP, E }; tqEscuchar(); tqAvisar(); // v431
+    setTimeout(() => { try { tqMarcar(V); } catch (e) {} }, 6000); // v432: con la nube ya leída
     if (TQ_ABRIR && !tqAbreHecho && !E.oculto && !tqAbierto) { tqAbreHecho = true; setTimeout(() => { try { tqAbrir(); } catch (e) {} }, 900); } // v431: el aviso abre el Trivial
     const du = tqDuelo(V), duT = du ? ` · ⚔️ Jugadores ${du.j.pct} % – Afición ${du.a.pct} %` : '';
     const x = E.dias[E.hk] || {}, hecha = !!x.fin, k = (x.r || []).length, ultimoDia = V.fin && tqFechaKey(V.fin) === E.hk && hecha;
@@ -22606,7 +22620,7 @@ function ajTags() {
   t.hijo = h != null ? String(h) : '0';
   // v431 · 🧠 recordatorio del Trivial (solo durante el parón)
   let q = null; try { q = typeof window.__tqTags === 'function' ? window.__tqTags() : null; } catch (e) { q = null; }
-  if (q) { t.tqU = a.av.tq ? q.tqU : '0'; t.tqF = q.tqF; }
+  if (q) { t.tqU = a.av.tq ? q.tqU : 'x'; t.tqF = q.tqF; } // v432: 'x' = aviso del Trivial quitado
   return t;
 }
 let ajTT = null;
@@ -22761,7 +22775,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v431</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v432</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   inn = h.querySelector('.vh-in.aj'); inn.scrollTop = sc;

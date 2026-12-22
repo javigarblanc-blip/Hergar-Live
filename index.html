@@ -38,7 +38,11 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     try { // v440: si OneSignal no arranca, se guarda el motivo para enseñarlo en Mis ajustes
       await OneSignal.init({
         appId: "d633132d-6ebc-4dce-9bf2-6f05c3576139",
-        serviceWorkerPath: "OneSignalSDKWorker.js",
+        // v442: OneSignal ignoraba esto y buscaba el trabajador en la raíz (javigarblanc-blip.github.io/OneSignalSDKWorker.js → 404);
+        // con serviceWorkerOverrideForTypical usa el nuestro, que está en /Hergar-Live/
+        serviceWorkerOverrideForTypical: true,
+        path: "/Hergar-Live/",
+        serviceWorkerPath: "Hergar-Live/OneSignalSDKWorker.js",
         serviceWorkerParam: { scope: "/Hergar-Live/" },
         promptOptions: { slidedown: { prompts: [{ type: "push", autoPrompt: false }] } }
       });
@@ -3031,6 +3035,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
+  // v442 (visor, sin cambios en la app) · 📡 EL FALLO DE LOS AVISOS: OneSignal no hacía caso a nuestra configuración y buscaba el trabajador en la raíz del dominio (javigarblanc-blip.github.io/OneSignalSDKWorker.js, que no existe → 404), así que ningún móvil se apuntaba. Ahora se le dice que use el nuestro (serviceWorkerOverrideForTypical + Hergar-Live/OneSignalSDKWorker.js).
   // v441 (visor, sin cambios en la app) · 📡 «Volver a apuntar» hace un reinicio completo de los avisos en ese móvil: quita los trabajadores, borra lo que OneSignal tenía guardado (que podía apuntar a un usuario que OneSignal ya no tiene), recarga y apunta el móvil desde cero.
   // v440 (visor, sin cambios en la app) · 📡 Si OneSignal no arranca (init), Mis ajustes enseña el motivo.
   // v439 (visor, sin cambios en la app) · 📡 El trabajador lo pone solo OneSignal (con su dirección ?appId=…): el visor ya no lo registra por su cuenta, porque cada vez que se abría le cambiaba el trabajador a OneSignal y este no terminaba de apuntar el móvil. Si el activo no es el de OneSignal, se quita.
@@ -23164,7 +23169,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v441</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v442</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   try { ajOsPintar(); } catch (e) {} // v435

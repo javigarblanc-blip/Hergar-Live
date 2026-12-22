@@ -3029,6 +3029,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
+  // v436 (visor, sin cambios en la app) · 📡 «Volver a apuntar» más fuerte: espera como mucho 15 s, si no lo consigue borra la suscripción vieja del navegador y lo intenta otra vez, y enseña qué falla (trabajador, suscripción del navegador, error).
   // v435 (visor, sin cambios en la app) · 📡 Avisos: si el móvil tiene el permiso dado pero no está apuntado en OneSignal, se vuelve a apuntar solo; en ⚙️ Mis ajustes → Avisos se ve si este móvil está apuntado de verdad (con botón «Volver a apuntar»).
   // v432 (visor; app v319) · 📣 Aviso para animar a jugar al Trivial a quien aún no ha jugado en el parón (el 2.º día y a mitad del parón, sobre las 18:00, y cuando Javi pulse «Animar a jugar» en la app). La etiqueta tqU vale 'x' con «No me interesa» o el aviso del Trivial quitado en Mis ajustes (no reciben ninguno de los dos avisos). Cada visor deja en trivial/j/<id> el parón en curso (p = primer día, f = último día; sin d mientras no juegue) para que GitHub y la app sepan las fechas.
   // v431 (visor, sin cambios en la app) · 🔔 Recordatorio del Trivial: quien jugó un día del parón y al siguiente no, recibe un aviso al otro día (sobre las 18:00) «⚔️ Trivial del Hergar: tu equipo te necesita». El visor pone dos etiquetas de OneSignal (tqU = último día jugado, tqF = último día del parón) y un trabajo diario de GitHub (.github/workflows/trivial-aviso.yml) manda el aviso a los que tienen tqU = anteayer. Se puede quitar en ⚙️ Mis ajustes → Avisos; con «No me interesa» tampoco llega. El aviso abre el Trivial (?tq=1).
@@ -20871,8 +20872,30 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
       });
     });
   };
+  // v436 · apuntar con tiempo máximo; si no sale, se borra la suscripción vieja del navegador y se vuelve a probar
+  const osEsperar = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('tarda demasiado')), ms))]);
+  window.__osDiag = async function () {
+    const d = {};
+    try { const reg = await navigator.serviceWorker.getRegistration('/Hergar-Live/'); d.sw = reg ? ((reg.active && reg.active.scriptURL || '').split('/').pop() || 'sin activar') : 'ninguno';
+      if (reg) { const sub = await reg.pushManager.getSubscription(); d.push = sub ? (new URL(sub.endpoint).host) : 'sin suscripción'; } } catch (e) { d.sw = 'error: ' + (e && e.message || e); }
+    return d;
+  };
   window.__osApuntar = async function () {
-    return new Promise(res => { (window.OneSignalDeferred = window.OneSignalDeferred || []).push(async function (OS) { try { await OS.User.PushSubscription.optIn(); } catch (e) { console.warn('Avisos (apuntar):', e); } res(); }); });
+    const OS = await new Promise(res => { const t = setTimeout(() => res(null), 8000); (window.OneSignalDeferred = window.OneSignalDeferred || []).push(async function (o) { clearTimeout(t); res(o); }); });
+    if (!OS) return { ok: false, err: 'no carga el servicio de avisos' };
+    const listo = () => !!(OS.User.PushSubscription.id && OS.User.PushSubscription.optedIn);
+    let err = '';
+    try { await osEsperar(OS.User.PushSubscription.optIn(), 15000); } catch (e) { err = String(e && e.message || e); }
+    await new Promise(r => setTimeout(r, 1500));
+    if (listo()) return { ok: true };
+    try { // 2.º intento: fuera la suscripción vieja del navegador
+      const reg = await navigator.serviceWorker.getRegistration('/Hergar-Live/'); const sub = reg && await reg.pushManager.getSubscription();
+      if (sub) await sub.unsubscribe();
+      try { await osEsperar(OS.User.PushSubscription.optOut(), 8000); } catch (e) {}
+      await osEsperar(OS.User.PushSubscription.optIn(), 15000); err = '';
+    } catch (e) { err = String(e && e.message || e); }
+    await new Promise(r => setTimeout(r, 2000));
+    return { ok: listo(), err };
   };
   setTimeout(async () => {
     try {
@@ -23064,7 +23087,13 @@ async function ajOsPintar() {
   if (e.cargado && e.on && e.id) d.innerHTML = '📡 Este móvil está apuntado a los avisos ✓';
   else {
     d.innerHTML = `⚠️ Este móvil no está apuntado a los avisos${e.cargado ? '' : ' (no carga el servicio de avisos)'}. <button type="button" id="ajOsBtn" style="margin-left:6px; min-height:34px; padding:0 10px; border-radius:9px; border:0; background:#b41438; color:#fff; font-weight:700;">Volver a apuntar</button>`;
-    const b = document.getElementById('ajOsBtn'); if (b) b.onclick = async () => { b.disabled = true; b.textContent = 'Apuntando…'; await window.__osApuntar(); try { localStorage.removeItem('hergarLive_ajTags'); } catch (x) {} setTimeout(() => { try { ajTagsSync(); } catch (x) {} ajOsPintar(); }, 2500); };
+    const b = document.getElementById('ajOsBtn'); if (b) b.onclick = async () => { // v436: con resultado y qué falla
+      b.disabled = true; b.textContent = 'Apuntando… (hasta 30 s)';
+      const r = await window.__osApuntar(); try { localStorage.removeItem('hergarLive_ajTags'); } catch (x) {}
+      if (r.ok) { try { ajTagsSync(); } catch (x) {} ajOsPintar(); return; }
+      const dg = await window.__osDiag(); const d2 = el(); if (!d2) return;
+      d2.innerHTML = `⚠️ No se ha podido apuntar. <small style="display:block; color:#94a3b8; margin-top:4px;">Trabajador: ${escHtml(dg.sw || '?')} · Navegador: ${escHtml(dg.push || '?')}${r.err ? ' · Error: ' + escHtml(r.err) : ''}</small>`;
+    };
   }
 }
 function ajPintar() {
@@ -23105,7 +23134,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v435</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v436</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   try { ajOsPintar(); } catch (e) {} // v435

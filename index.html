@@ -3029,6 +3029,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
+  // v438 (visor, sin cambios en la app) · 📡 ARREGLO DE LOS AVISOS: el trabajador cargaba https://cdn.onesignal.com/sdks/web/v16/OneSignalSDKWorker.js, que OneSignal ya no sirve (404), y no arrancaba; ningún móvil podía apuntarse. Ahora carga OneSignalSDK.sw.js (la dirección oficial).
   // v437 (visor, sin cambios en la app) · 📡 Avisos rotos por el trabajador viejo (sw.js de las primeras versiones seguía mandando en algunos móviles y OneSignal no conseguía apuntarlos): si el trabajador activo no es OneSignalSDKWorker.js, se quita y se pone el bueno antes de apuntar (al abrir el visor y con «Volver a apuntar»). sw.js ahora se da de baja solo.
   // v436 (visor, sin cambios en la app) · 📡 «Volver a apuntar» más fuerte: espera como mucho 15 s, si no lo consigue borra la suscripción vieja del navegador y lo intenta otra vez, y enseña qué falla (trabajador, suscripción del navegador, error).
   // v435 (visor, sin cambios en la app) · 📡 Avisos: si el móvil tiene el permiso dado pero no está apuntado en OneSignal, se vuelve a apuntar solo; en ⚙️ Mis ajustes → Avisos se ve si este móvil está apuntado de verdad (con botón «Volver a apuntar»).
@@ -23154,7 +23155,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v437</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v438</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   try { ajOsPintar(); } catch (e) {} // v435

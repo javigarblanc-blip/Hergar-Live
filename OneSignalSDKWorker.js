@@ -14,9 +14,9 @@
 //     - img/ y el resto de imágenes: se enseña la guardada al instante y se comprueba por detrás si ha cambiado.
 //     - Se guardan aparte (hergar-img-1) y no se borran al subir versión; como mucho 400 imágenes.
 
-importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDKWorker.js');
+importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); // v438: la dirección vieja (…/OneSignalSDKWorker.js) da 404 y el trabajador no arrancaba
 
-const CACHE = 'hergar-live-v426';
+const CACHE = 'hergar-live-v438';
 const CACHE_IMG = 'hergar-img-1';
 const MAX_IMG = 400;
 const ESPERA_MS = 4000;

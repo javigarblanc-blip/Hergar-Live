@@ -61,7 +61,6 @@ jobs:
           fin = datetime.date.fromisoformat(max(fs)) if fs else ini + datetime.timedelta(days=24)
           d2 = ini + datetime.timedelta(days=1); mit = ini + datetime.timedelta(days=(fin - ini).days // 2)
           dias = {d2} | ({mit} if d2 < mit <= fin else set())
-          dias |= {datetime.date(2026, 12, 22)}  # parón de Navidad 2026: el 2.º día (21 dic) no salió, se manda el 22
           print('Parón', ini, '→', fin, '· días de aviso:', sorted(dias), '· hoy:', hoy)
           if os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch': print('Prueba a mano: no se manda el aviso de animar'); raise SystemExit(0)
           if hoy not in dias or hoy > fin: raise SystemExit(0)

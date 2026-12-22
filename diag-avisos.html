@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnóstico de avisos · Hergar Live</title>
+<style>body{font-family:system-ui,sans-serif;background:#0a0e14;color:#e2e8f0;padding:16px;font-size:15px}h1{font-size:18px}pre{white-space:pre-wrap;background:#111827;padding:12px;border-radius:10px;font-size:13px}button{font-size:16px;padding:12px 16px;border-radius:10px;border:0;background:#b41438;color:#fff;font-weight:700}</style></head>
+<body><h1>🔎 Diagnóstico de avisos</h1><p>Haz captura de todo lo que sale abajo.</p><button id="b">Probar otra vez</button><pre id="o">Comprobando…</pre>
+<script>
+const o = document.getElementById('o'); let L = [];
+const log = (t) => { L.push(t); o.textContent = L.join('\n'); };
+async function probar() {
+  L = []; log('Navegador: ' + navigator.userAgent.replace(/\(.*?\)/, '').slice(0, 90));
+  log('Permiso de avisos: ' + (('Notification' in window) ? Notification.permission : 'no admite'));
+  if (!('serviceWorker' in navigator)) { log('❌ El navegador no admite trabajadores'); return; }
+  try { const rs = await navigator.serviceWorker.getRegistrations(); log('Trabajadores apuntados: ' + rs.length); rs.forEach(r => log('  · ' + r.scope + ' → ' + ((r.active || r.waiting || r.installing || {}).scriptURL || '?'))); } catch (e) { log('Error al listar: ' + e); }
+  try { const r = await fetch('OneSignalSDKWorker.js', { cache: 'no-store' }); log('OneSignalSDKWorker.js: ' + r.status + ' ' + (r.headers.get('content-type') || '')); } catch (e) { log('❌ No se descarga OneSignalSDKWorker.js: ' + e); }
+  try { const r = await fetch('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDKWorker.js', { cache: 'no-store' }); log('CDN de OneSignal: ' + r.status); } catch (e) { log('❌ No se llega al CDN de OneSignal: ' + e); }
+  try {
+    const reg = await navigator.serviceWorker.register('OneSignalSDKWorker.js', { scope: '/Hergar-Live/' });
+    log('Registro: aceptado');
+    const w = reg.installing || reg.waiting || reg.active;
+    if (w) { log('Estado: ' + w.state); await new Promise(res => { const t = setTimeout(res, 15000); w.addEventListener('statechange', () => { log('Estado: ' + w.state); if (w.state === 'activated' || w.state === 'redundant') { clearTimeout(t); res(); } }); if (w.state === 'activated') { clearTimeout(t); res(); } }); }
+    const r2 = await navigator.serviceWorker.getRegistration('/Hergar-Live/'); log('Activo al final: ' + ((r2 && r2.active && r2.active.scriptURL) || 'ninguno'));
+    if (r2 && r2.active) { const sub = await r2.pushManager.getSubscription(); log('Suscripción del navegador: ' + (sub ? new URL(sub.endpoint).host : 'ninguna')); }
+  } catch (e) { log('❌ Registro rechazado: ' + (e && (e.name + ': ' + e.message) || e)); }
+  log('Fin.');
+}
+document.getElementById('b').onclick = probar; probar();
+</script></body></html>

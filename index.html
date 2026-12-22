@@ -3029,6 +3029,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
+  // v439 (visor, sin cambios en la app) · 📡 El trabajador lo pone solo OneSignal (con su dirección ?appId=…): el visor ya no lo registra por su cuenta, porque cada vez que se abría le cambiaba el trabajador a OneSignal y este no terminaba de apuntar el móvil. Si el activo no es el de OneSignal, se quita.
   // v438 (visor, sin cambios en la app) · 📡 ARREGLO DE LOS AVISOS: el trabajador cargaba https://cdn.onesignal.com/sdks/web/v16/OneSignalSDKWorker.js, que OneSignal ya no sirve (404), y no arrancaba; ningún móvil podía apuntarse. Ahora carga OneSignalSDK.sw.js (la dirección oficial).
   // v437 (visor, sin cambios en la app) · 📡 Avisos rotos por el trabajador viejo (sw.js de las primeras versiones seguía mandando en algunos móviles y OneSignal no conseguía apuntarlos): si el trabajador activo no es OneSignalSDKWorker.js, se quita y se pone el bueno antes de apuntar (al abrir el visor y con «Volver a apuntar»). sw.js ahora se da de baja solo.
   // v436 (visor, sin cambios en la app) · 📡 «Volver a apuntar» más fuerte: espera como mucho 15 s, si no lo consigue borra la suscripción vieja del navegador y lo intenta otra vez, y enseña qué falla (trabajador, suscripción del navegador, error).
@@ -20883,20 +20884,11 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     return d;
   };
   // v437 · 🔧 si manda el trabajador viejo (sw.js), se quita y se pone OneSignalSDKWorker.js
-  window.__osTrabajador = async function () {
+  window.__osTrabajador = async function () { // v439: solo vale el que pone OneSignal (OneSignalSDKWorker.js?appId=…)
     try {
-      const reg = await navigator.serviceWorker.getRegistration('/Hergar-Live/');
-      const url = reg && reg.active ? reg.active.scriptURL : '';
-      if (/OneSignalSDKWorker\.js/.test(url)) return 'ok';
-      if (reg) { try { await reg.unregister(); } catch (e) {} }
-      const nr = await navigator.serviceWorker.register('OneSignalSDKWorker.js', { scope: '/Hergar-Live/' });
-      await new Promise(res => { // espera a que el nuevo esté activo (máx. 12 s)
-        const w = nr.installing || nr.waiting; if (nr.active && !w) return res();
-        const t = setTimeout(res, 12000);
-        (w || {}).onstatechange = () => { if (nr.active) { clearTimeout(t); res(); } };
-        if (!w) { clearTimeout(t); res(); }
-      });
-      return 'cambiado';
+      const rs = await navigator.serviceWorker.getRegistrations(); let quitados = 0;
+      for (const r of rs) { const u = (r.active || r.waiting || r.installing || {}).scriptURL || ''; if (!/OneSignalSDKWorker\.js\?.*appId=/.test(u)) { try { await r.unregister(); quitados++; } catch (e) {} } }
+      return quitados ? 'quitados ' + quitados : 'ok';
     } catch (e) { return 'error: ' + (e && e.message || e); }
   };
   window.__osApuntar = async function () {
@@ -20921,7 +20913,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     try {
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
       const e = await window.__osEstado();
-      let tr = 'ok'; try { const rg = await navigator.serviceWorker.getRegistration('/Hergar-Live/'); tr = rg && rg.active && /OneSignalSDKWorker\.js/.test(rg.active.scriptURL) ? 'ok' : 'malo'; } catch (x) {} // v437
+      let tr = 'ok'; try { const rg = await navigator.serviceWorker.getRegistration('/Hergar-Live/'); tr = rg && rg.active && /OneSignalSDKWorker\.js\?.*appId=/.test(rg.active.scriptURL) ? 'ok' : 'malo'; } catch (x) {} // v437 · v439: con ?appId=
       if ((e.cargado && (!e.on || !e.id)) || tr === 'malo') { await window.__osApuntar(); try { localStorage.removeItem('hergarLive_ajTags'); } catch (x) {} setTimeout(() => { try { window.__ajTagsSync && window.__ajTagsSync(); } catch (x) {} }, 3000); }
     } catch (x) {}
   }, 5000);
@@ -22754,7 +22746,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   })();
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('OneSignalSDKWorker.js', { scope: '/Hergar-Live/' }).catch(()=>{}); // v158: un solo trabajador (notificaciones + abrir rápido)
+    // v439: el trabajador (OneSignalSDKWorker.js, notificaciones + abrir rápido) lo registra OneSignal al arrancar; registrarlo aquí sin ?appId= se lo cambiaba y no se apuntaba nadie
   }
 
 // ── v402 · Visitas: también se apunta cuando se abre la Alineación, la ficha de un equipo, el ida/vuelta y «¿Cómo se calcula?» ──
@@ -23155,7 +23147,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v438</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v439</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   try { ajOsPintar(); } catch (e) {} // v435

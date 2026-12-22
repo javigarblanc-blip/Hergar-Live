@@ -3031,6 +3031,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
+  // v441 (visor, sin cambios en la app) · 📡 «Volver a apuntar» hace un reinicio completo de los avisos en ese móvil: quita los trabajadores, borra lo que OneSignal tenía guardado (que podía apuntar a un usuario que OneSignal ya no tiene), recarga y apunta el móvil desde cero.
   // v440 (visor, sin cambios en la app) · 📡 Si OneSignal no arranca (init), Mis ajustes enseña el motivo.
   // v439 (visor, sin cambios en la app) · 📡 El trabajador lo pone solo OneSignal (con su dirección ?appId=…): el visor ya no lo registra por su cuenta, porque cada vez que se abría le cambiaba el trabajador a OneSignal y este no terminaba de apuntar el móvil. Si el activo no es el de OneSignal, se quita.
   // v438 (visor, sin cambios en la app) · 📡 ARREGLO DE LOS AVISOS: el trabajador cargaba https://cdn.onesignal.com/sdks/web/v16/OneSignalSDKWorker.js, que OneSignal ya no sirve (404), y no arrancaba; ningún móvil podía apuntarse. Ahora carga OneSignalSDK.sw.js (la dirección oficial).
@@ -20887,6 +20888,22 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     return d;
   };
   // v437 · 🔧 si manda el trabajador viejo (sw.js), se quita y se pone OneSignalSDKWorker.js
+  // v441 · reinicio completo de los avisos en este móvil
+  window.__osReiniciar = async function () {
+    try { const rs = await navigator.serviceWorker.getRegistrations(); for (const r of rs) { try { await r.unregister(); } catch (e) {} } } catch (e) {}
+    try { await new Promise(res => { const q = indexedDB.deleteDatabase('ONE_SIGNAL_SDK_DB'); q.onsuccess = q.onerror = q.onblocked = () => res(); setTimeout(res, 3000); }); } catch (e) {}
+    try { Object.keys(localStorage).filter(k => /^onesignal|^os_|OneSignal/i.test(k)).forEach(k => localStorage.removeItem(k)); localStorage.removeItem('hergarLive_ajTags'); } catch (e) {}
+    try { sessionStorage.setItem('hergarLive_osReinicio', '1'); } catch (e) {}
+    location.reload();
+  };
+  setTimeout(async () => { // tras el reinicio: apuntar y abrir Mis ajustes para ver el resultado
+    let f = null; try { f = sessionStorage.getItem('hergarLive_osReinicio'); sessionStorage.removeItem('hergarLive_osReinicio'); } catch (e) {}
+    if (!f) return;
+    try { const r = await window.__osApuntar(); window.__osUltErr = r && r.err; } catch (e) {}
+    try { window.__ajTagsSync && window.__ajTagsSync(); } catch (e) {}
+    try { const dg = await window.__osDiag(); window.__osUltimo = `Trabajador: ${dg.sw || '?'} · Navegador: ${dg.push || '?'}${window.__osInitErr ? ' · Arranque: ' + window.__osInitErr : ''}`; } catch (e) {}
+    try { if (typeof window.ajAbrir === 'function') window.ajAbrir(); } catch (e) {}
+  }, 4000);
   window.__osTrabajador = async function () { // v439: solo vale el que pone OneSignal (OneSignalSDKWorker.js?appId=…)
     try {
       const rs = await navigator.serviceWorker.getRegistrations(); let quitados = 0;
@@ -23102,13 +23119,10 @@ async function ajOsPintar() {
   const e = await window.__osEstado(); const d = el(); if (!d) return;
   if (e.cargado && e.on && e.id) d.innerHTML = '📡 Este móvil está apuntado a los avisos ✓';
   else {
-    d.innerHTML = `⚠️ Este móvil no está apuntado a los avisos${e.cargado ? '' : ' (no carga el servicio de avisos)'}. <button type="button" id="ajOsBtn" style="margin-left:6px; min-height:34px; padding:0 10px; border-radius:9px; border:0; background:#b41438; color:#fff; font-weight:700;">Volver a apuntar</button>`;
-    const b = document.getElementById('ajOsBtn'); if (b) b.onclick = async () => { // v436: con resultado y qué falla
-      b.disabled = true; b.textContent = 'Apuntando… (hasta 30 s)';
-      const r = await window.__osApuntar(); try { localStorage.removeItem('hergarLive_ajTags'); } catch (x) {}
-      if (r.ok) { try { ajTagsSync(); } catch (x) {} ajOsPintar(); return; }
-      const dg = await window.__osDiag(); const d2 = el(); if (!d2) return;
-      d2.innerHTML = `⚠️ No se ha podido apuntar. <small style="display:block; color:#94a3b8; margin-top:4px;">Trabajador: ${escHtml(dg.sw || '?')} · Navegador: ${escHtml(dg.push || '?')}${r.err ? ' · Error: ' + escHtml(r.err) : ''}${window.__osInitErr ? ' · Arranque: ' + escHtml(window.__osInitErr) : ''}</small>`;
+    d.innerHTML = `⚠️ Este móvil no está apuntado a los avisos${e.cargado ? '' : ' (no carga el servicio de avisos)'}. <button type="button" id="ajOsBtn" style="margin-left:6px; min-height:34px; padding:0 10px; border-radius:9px; border:0; background:#b41438; color:#fff; font-weight:700;">Volver a apuntar</button>${window.__osUltimo ? `<small style="display:block; color:#94a3b8; margin-top:4px;">${escHtml(window.__osUltimo)}${window.__osUltErr ? ' · Error: ' + escHtml(window.__osUltErr) : ''}</small>` : ''}`; // v441
+    const b = document.getElementById('ajOsBtn'); if (b) b.onclick = async () => { // v441: reinicio completo (recarga el visor)
+      b.disabled = true; b.textContent = 'Reiniciando los avisos…';
+      await window.__osReiniciar();
     };
   }
 }
@@ -23150,7 +23164,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v440</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v441</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   try { ajOsPintar(); } catch (e) {} // v435

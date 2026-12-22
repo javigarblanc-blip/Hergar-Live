@@ -42,7 +42,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
         // con serviceWorkerOverrideForTypical usa el nuestro, que está en /Hergar-Live/
         serviceWorkerOverrideForTypical: true,
         path: "/Hergar-Live/",
-        serviceWorkerPath: "Hergar-Live/OneSignalSDKWorker.js",
+        serviceWorkerPath: "OneSignalSDKWorker.js", // OneSignal lo junta con path → /Hergar-Live/OneSignalSDKWorker.js
         serviceWorkerParam: { scope: "/Hergar-Live/" },
         promptOptions: { slidedown: { prompts: [{ type: "push", autoPrompt: false }] } }
       });
@@ -3035,7 +3035,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
-  // v442 (visor, sin cambios en la app) · 📡 EL FALLO DE LOS AVISOS: OneSignal no hacía caso a nuestra configuración y buscaba el trabajador en la raíz del dominio (javigarblanc-blip.github.io/OneSignalSDKWorker.js, que no existe → 404), así que ningún móvil se apuntaba. Ahora se le dice que use el nuestro (serviceWorkerOverrideForTypical + Hergar-Live/OneSignalSDKWorker.js).
+  // v442 (visor, sin cambios en la app) · 📡 EL FALLO DE LOS AVISOS: OneSignal no hacía caso a nuestra configuración y buscaba el trabajador en la raíz del dominio (javigarblanc-blip.github.io/OneSignalSDKWorker.js, que no existe → 404), así que ningún móvil se apuntaba. Ahora se le dice que use el nuestro (serviceWorkerOverrideForTypical + path /Hergar-Live/).
   // v441 (visor, sin cambios en la app) · 📡 «Volver a apuntar» hace un reinicio completo de los avisos en ese móvil: quita los trabajadores, borra lo que OneSignal tenía guardado (que podía apuntar a un usuario que OneSignal ya no tiene), recarga y apunta el móvil desde cero.
   // v440 (visor, sin cambios en la app) · 📡 Si OneSignal no arranca (init), Mis ajustes enseña el motivo.
   // v439 (visor, sin cambios en la app) · 📡 El trabajador lo pone solo OneSignal (con su dirección ?appId=…): el visor ya no lo registra por su cuenta, porque cada vez que se abría le cambiaba el trabajador a OneSignal y este no terminaba de apuntar el móvil. Si el activo no es el de OneSignal, se quita.

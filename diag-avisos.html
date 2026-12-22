@@ -25,7 +25,7 @@ async function probar() {
     log('Probando el arranque de OneSignal…');
     await new Promise((res, rej) => { if (window.OneSignalDeferred && window.__osCargado) return res(); const sc = document.createElement('script'); sc.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; sc.defer = true; sc.onload = () => { window.__osCargado = 1; res(); }; sc.onerror = () => rej(new Error('no se descarga OneSignalSDK.page.js')); document.head.appendChild(sc); });
     window.OneSignalDeferred = window.OneSignalDeferred || [];
-    const r = await Promise.race([new Promise(res => OneSignalDeferred.push(async function (OS) { try { await OS.init({ appId: 'd633132d-6ebc-4dce-9bf2-6f05c3576139', serviceWorkerOverrideForTypical: true, path: '/Hergar-Live/', serviceWorkerPath: 'Hergar-Live/OneSignalSDKWorker.js', serviceWorkerParam: { scope: '/Hergar-Live/' } }); res('✅ OneSignal arranca bien'); } catch (e) { res('❌ OneSignal no arranca: ' + (e && e.message || e)); } })), new Promise(res => setTimeout(() => res('❌ OneSignal tarda demasiado en arrancar'), 15000))]);
+    const r = await Promise.race([new Promise(res => OneSignalDeferred.push(async function (OS) { try { await OS.init({ appId: 'd633132d-6ebc-4dce-9bf2-6f05c3576139', serviceWorkerOverrideForTypical: true, path: '/Hergar-Live/', serviceWorkerPath: 'OneSignalSDKWorker.js', serviceWorkerParam: { scope: '/Hergar-Live/' } }); res('✅ OneSignal arranca bien'); } catch (e) { res('❌ OneSignal no arranca: ' + (e && e.message || e)); } })), new Promise(res => setTimeout(() => res('❌ OneSignal tarda demasiado en arrancar'), 15000))]);
     log(r);
   } catch (e) { log('❌ ' + (e && e.message || e)); }
   log('Fin.');

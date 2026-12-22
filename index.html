@@ -3035,6 +3035,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
+  // v443 (visor; app con «Apuntados de verdad» en Visitas) · 📡 Cada móvil apunta en sus visitas del día ap: 1 si está apuntado de verdad en OneSignal (se mira a los 25 s de abrir y al apuntarse).
   // v442 (visor, sin cambios en la app) · 📡 EL FALLO DE LOS AVISOS: OneSignal no hacía caso a nuestra configuración y buscaba el trabajador en la raíz del dominio (javigarblanc-blip.github.io/OneSignalSDKWorker.js, que no existe → 404), así que ningún móvil se apuntaba. Ahora se le dice que use el nuestro (serviceWorkerOverrideForTypical + path /Hergar-Live/).
   // v441 (visor, sin cambios en la app) · 📡 «Volver a apuntar» hace un reinicio completo de los avisos en ese móvil: quita los trabajadores, borra lo que OneSignal tenía guardado (que podía apuntar a un usuario que OneSignal ya no tiene), recarga y apunta el móvil desde cero.
   // v440 (visor, sin cambios en la app) · 📡 Si OneSignal no arranca (init), Mis ajustes enseña el motivo.
@@ -20924,7 +20925,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     let err = '';
     try { await osEsperar(OS.User.PushSubscription.optIn(), 15000); } catch (e) { err = String(e && e.message || e); }
     await new Promise(r => setTimeout(r, 1500));
-    if (listo()) return { ok: true };
+    if (listo()) { try { window.__visApuntado && window.__visApuntado(); } catch (e) {} return { ok: true }; } // v443
     try { // 2.º intento: fuera la suscripción vieja del navegador
       const reg = await navigator.serviceWorker.getRegistration('/Hergar-Live/'); const sub = reg && await reg.pushManager.getSubscription();
       if (sub) await sub.unsubscribe();
@@ -20932,7 +20933,8 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
       await osEsperar(OS.User.PushSubscription.optIn(), 15000); err = '';
     } catch (e) { err = String(e && e.message || e); }
     await new Promise(r => setTimeout(r, 2000));
-    return { ok: listo(), err };
+    const ok = listo(); if (ok) { try { window.__visApuntado && window.__visApuntado(); } catch (e) {} } // v443
+    return { ok, err };
   };
   setTimeout(async () => {
     try {
@@ -21763,6 +21765,13 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     if (!visActivo()) return;
     try { update(ref(db, `visitas/dias/${visDia}/${visId}`), obj).catch(() => {}); } catch (e) {}
   }
+  // v443 · 📡 ¿apuntado de verdad en OneSignal? (ap: 1 en las visitas del día)
+  async function visApuntado() {
+    if (!visActivo()) return;
+    try { const e = window.__osEstado ? await window.__osEstado() : null; if (e && e.cargado && e.on && e.id) { if (!visDia) visDia = visHoy(); visEscribir({ ap: 1 }); } } catch (e) {}
+  }
+  window.__visApuntado = visApuntado;
+  setTimeout(visApuntado, 25000);
   function visVisita() {
     if (!visActivo()) return;
     const hoy = visHoy();
@@ -23169,7 +23178,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v442</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v443</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   try { ajOsPintar(); } catch (e) {} // v435

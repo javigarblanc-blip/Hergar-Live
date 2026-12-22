@@ -1,0 +1,22 @@
+# Diagnóstico: lista los últimos avisos de OneSignal y a cuántos móviles llegaron (solo lee, no manda nada)
+name: Diagnóstico de avisos
+on:
+  workflow_dispatch:
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Últimos avisos
+        env:
+          ONESIGNAL_KEY: ${{ secrets.ONESIGNAL_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, datetime
+          req = urllib.request.Request('https://api.onesignal.com/notifications?app_id=d633132d-6ebc-4dce-9bf2-6f05c3576139&limit=25',
+                                       headers={'Authorization': 'Key ' + os.environ['ONESIGNAL_KEY']})
+          d = json.load(urllib.request.urlopen(req, timeout=30))
+          print('Total avisos guardados:', d.get('total_count'))
+          for n in d.get('notifications', []):
+              t = datetime.datetime.utcfromtimestamp(n.get('queued_at') or 0).strftime('%Y-%m-%d %H:%M')
+              print(t, '| enviados:', n.get('successful'), '| fallidos:', n.get('failed'), '| no apuntados:', n.get('errored'), '| abiertos:', n.get('converted'), '|', (n.get('headings') or {}).get('en'))
+          PY

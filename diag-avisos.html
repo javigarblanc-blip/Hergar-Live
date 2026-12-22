@@ -12,7 +12,7 @@ async function probar() {
   if (!('serviceWorker' in navigator)) { log('❌ El navegador no admite trabajadores'); return; }
   try { const rs = await navigator.serviceWorker.getRegistrations(); log('Trabajadores apuntados: ' + rs.length); rs.forEach(r => log('  · ' + r.scope + ' → ' + ((r.active || r.waiting || r.installing || {}).scriptURL || '?'))); } catch (e) { log('Error al listar: ' + e); }
   try { const r = await fetch('OneSignalSDKWorker.js', { cache: 'no-store' }); log('OneSignalSDKWorker.js: ' + r.status + ' ' + (r.headers.get('content-type') || '')); } catch (e) { log('❌ No se descarga OneSignalSDKWorker.js: ' + e); }
-  try { const r = await fetch('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDKWorker.js', { cache: 'no-store' }); log('CDN de OneSignal: ' + r.status); } catch (e) { log('❌ No se llega al CDN de OneSignal: ' + e); }
+  try { const r = await fetch('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js', { cache: 'no-store' }); log('CDN de OneSignal: ' + r.status); } catch (e) { log('❌ No se llega al CDN de OneSignal: ' + e); }
   try {
     const reg = await navigator.serviceWorker.register('OneSignalSDKWorker.js', { scope: '/Hergar-Live/' });
     log('Registro: aceptado');

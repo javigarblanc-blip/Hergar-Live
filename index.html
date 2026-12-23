@@ -3059,6 +3059,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
+  // v447 (solo visor) · 🔍 Gol analizado: el tamaño de los aros se puede ajustar en cada momento (r y rs en goles-analizados.json).
   // v446 (solo visor) · 🔍 Gol de la jornada, analizado: bajo el resumen en Último partido, en Temporada → Partidos y en el reproductor de vídeos. El vídeo se para solo en los momentos clave, con zoom, aros, flechas y rótulo. Los análisis van en goles-analizados.json, uno por vídeo; el gol que no está ahí no enseña nada.
   // v445 (visor; frases desde la app v325) · 🎙️ Locutor en el 🎬 resumen del partido: apagado por defecto, con botón «🎙️ Poner locutor» dentro del resumen (se recuerda en ese móvil). Cuenta el partido gol a gol con las frases del resumen según lo que pasó (abre el marcador, empate, se pone por delante, el último…), sin repetir. El vídeo baja el sonido mientras habla y espera si el gol es muy corto. Con el locutor puesto también va en la descarga.
   // v444 (solo visor) · 🔄 Fuera el bloqueo en vertical del móvil con el visor instalado: gira libre.
@@ -12782,6 +12783,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   // Los análisis van en goles-analizados.json (junto al visor), con el archivo del vídeo como clave:
   //  W, H: tamaño del vídeo · sigue: el aro que sigue a cada niño [[segundo, x, y]…] · paradas: t (segundo), d (cuánto dura),
   //  z [zoom, x, y], titulo, texto, m (marcas: aro o fle), pre (desde cuándo va lento) y lento (cuánto sigue lento después).
+  // Opcional: r en cada parada y rs (uno por recorrido de sigue), el tamaño de los aros (23 si no se dice).
   // El vídeo no se toca: se para solo y las marcas se dibujan encima. Un gol sin análisis no enseña nada.
   let gaDatos = null, gaPedido = 0;
   const GA_KEY = 'hergarLive_golesAnalizados';
@@ -12818,10 +12820,11 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   const gaEl = (id) => document.getElementById(id);
   const gaEase = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
   const GA_COL = { r: '255,60,62', w: '255,255,255' };
-  function gaAro(c, x, y, cc, p, al) {
+  function gaAro(c, x, y, cc, p, al, r) { // v447: r, tamaño del aro (los niños que salen lejos, más pequeño)
+    r = r || 23;
     const k = GA_COL[cc] || GA_COL.w;
-    c.save(); c.translate(x, y); c.scale(1, .34); c.beginPath(); c.arc(0, 0, 23 * p, 0, 7);
-    c.fillStyle = `rgba(${k},${.24 * al})`; c.fill(); c.lineWidth = 3.4; c.strokeStyle = `rgba(${k},${al})`; c.stroke(); c.restore();
+    c.save(); c.translate(x, y); c.scale(1, .34); c.beginPath(); c.arc(0, 0, r * p, 0, 7);
+    c.fillStyle = `rgba(${k},${.24 * al})`; c.fill(); c.lineWidth = 3.4 * r / 23; c.strokeStyle = `rgba(${k},${al})`; c.stroke(); c.restore();
   }
   function gaU() { return ga.fr < 0 ? 1 : ga.a.W / 832 * 1.55 / ga.a.paradas[ga.fr].z[0]; } // nombres y flechas, igual de grandes con cualquier zoom
   function gaNombre(c, x0, y0, t, al) {
@@ -12850,16 +12853,16 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     if (ga.fr >= 0) {
       const s = paradas[ga.fr], q = Math.max(0, Math.min(1, el / .4) * Math.min(1, (s.d - el) / .3)), M = s.m || [];
       c.fillStyle = `rgba(10,0,2,${.34 * q})`; c.fillRect(0, 0, W, H);
-      M.filter(m => m.k === 'aro').forEach(m => { const p = gaEase((el - m.a) / .45); if (p > 0) gaAro(c, m.x, m.y, m.c, p * (1 + .05 * Math.sin(el * 5)), 1); });
+      M.filter(m => m.k === 'aro').forEach(m => { const p = gaEase((el - m.a) / .45); if (p > 0) gaAro(c, m.x, m.y, m.c, p * (1 + .05 * Math.sin(el * 5)), 1, s.r); });
       M.filter(m => m.k === 'fle').forEach(m => gaFlecha(c, m, gaEase((el - m.a) / .9), el));
       M.filter(m => m.n).forEach(m => { const p = gaEase((el - m.a - .2) / .3); if (p > 0) gaNombre(c, m.x, m.y - m.h, m.n, p); });
       return;
     }
     const t = v.currentTime; if (!(t > 0)) return;
-    (sigue || []).forEach(p => {
+    (sigue || []).forEach((p, j) => {
       const n = p.length; if (n < 2 || t < p[0][0] || t > p[n - 1][0]) return;
       const k = Math.max(1, p.findIndex(q => q[0] >= t)), A = p[k - 1], B = p[k], f = (t - A[0]) / (B[0] - A[0]);
-      gaAro(c, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f, 'w', 1, Math.max(0, Math.min(1, (t - p[0][0]) / .3, (p[n - 1][0] - t) / .2 + .05)));
+      gaAro(c, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f, 'w', 1, Math.max(0, Math.min(1, (t - p[0][0]) / .3, (p[n - 1][0] - t) / .2 + .05)), ga.a.rs && ga.a.rs[j]);
     });
   }
   function gaZoom(z) {

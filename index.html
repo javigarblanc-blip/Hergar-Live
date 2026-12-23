@@ -2957,6 +2957,30 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   details.qm406[open] .qm406-chev { transform:rotate(180deg); display:inline-block; }
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
   /* ── v433 · ⏪ REBOBINAR EL PARTIDO ── */
+  /* v446 · 🔍 gol analizado */
+  #gaModal { position:fixed; inset:0; z-index:10060; background:#14060a; display:none; overflow-y:auto; overscroll-behavior:contain; color:#fff; }
+  #gaModal.on { display:block; }
+  .ga-caja { max-width:960px; margin:0 auto; padding:0 12px calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .ga-caja .vg-top { padding-left:2px; padding-right:2px; }
+  #gaMarco { position:relative; margin:0 auto; width:min(100%, calc((100vh - 76px) * var(--ga, 1.78))); aspect-ratio:var(--ga, 1.78); overflow:hidden; border-radius:12px; background:#000; cursor:pointer; }
+  #gaZoom { position:absolute; inset:0; transform-origin:0 0; transition:transform .7s cubic-bezier(.3,.7,.2,1); }
+  #gaZoom video, #gaZoom canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  #gaRot { position:absolute; left:3%; bottom:5%; max-width:94%; display:flex; align-items:stretch; opacity:0; transform:translateX(-20px); transition:.35s; pointer-events:none; border-radius:6px; overflow:hidden; font-family:'Montserrat',sans-serif; font-weight:800; line-height:1.2; }
+  #gaRot.on { opacity:1; transform:none; }
+  #gaRotN { background:#e00507; padding:6px 11px; font-size:clamp(18px, 4.6vw, 30px); display:flex; align-items:center; }
+  #gaRotT { background:rgba(18,3,4,.94); padding:7px 11px; font-size:clamp(14px, 3.6vw, 22px); }
+  #gaLento { position:absolute; right:3%; top:5%; background:rgba(18,3,4,.82); border-radius:6px; padding:3px 9px; font-size:12px; font-weight:700; opacity:0; transition:.3s; pointer-events:none; }
+  #gaLento.on { opacity:1; }
+  #gaAviso { position:absolute; inset:0; margin:auto; height:20px; text-align:center; font-size:13px; color:#cbd5e1; pointer-events:none; }
+  .ga-fila { display:flex; gap:8px; margin:10px 0 16px; } .ga-fila button { flex:1 1 auto; min-height:44px; padding:0 8px; border-radius:10px; border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.07); color:#fff; font-weight:700; font-size:12.5px; cursor:pointer; font-family:inherit; }
+  .ga-fila button[aria-pressed="true"] { background:rgb(180,20,56); border-color:#ff5c7a; }
+  #gaMom { display:grid; gap:8px; }
+  #gaMom button { display:flex; gap:13px; align-items:center; text-align:left; min-height:54px; padding:8px 13px; border-radius:12px; border:1px solid rgba(255,92,122,.3); background:rgba(180,20,56,.16); color:#fff; cursor:pointer; font-family:inherit; }
+  #gaMom button.on { border-color:#fff; }
+  #gaMom i { font:900 22px 'Montserrat',sans-serif; color:#ff5c7a; flex-shrink:0; }
+  #gaMom b { display:block; font-family:'Montserrat',sans-serif; font-weight:800; font-size:13.5px; } #gaMom small { font-size:12px; color:#d5c3c8; }
+  .vg-analizar { min-height:42px; padding:0 16px; margin-bottom:8px; border-radius:10px; border:1px solid #ff5c7a; background:rgb(180,20,56); color:#fff; font-weight:800; font-size:13px; cursor:pointer; }
+  .vg-analizar[hidden] { display:none; }
   .btn-rebobinar { width:100%; margin:8px 0 4px; border:1.5px solid #ff5c7a; border-radius:12px; padding:10px 12px; cursor:pointer; display:flex; align-items:center; gap:11px; background:rgba(180,20,56,.18); color:#fff; text-align:left; font-family:inherit; }
   .btn-rebobinar .rp { width:34px; height:34px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
   .btn-rebobinar b { display:block; font-family:'Montserrat',sans-serif; font-weight:800; font-size:13.5px; }
@@ -3035,6 +3059,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
+  // v446 (solo visor) · 🔍 Gol de la jornada, analizado: bajo el resumen en Último partido, en Temporada → Partidos y en el reproductor de vídeos. El vídeo se para solo en los momentos clave, con zoom, aros, flechas y rótulo. Los análisis van en goles-analizados.json, uno por vídeo; el gol que no está ahí no enseña nada.
   // v445 (visor; frases desde la app v325) · 🎙️ Locutor en el 🎬 resumen del partido: apagado por defecto, con botón «🎙️ Poner locutor» dentro del resumen (se recuerda en ese móvil). Cuenta el partido gol a gol con las frases del resumen según lo que pasó (abre el marcador, empate, se pone por delante, el último…), sin repetir. El vídeo baja el sonido mientras habla y espera si el gol es muy corto. Con el locutor puesto también va en la descarga.
   // v444 (solo visor) · 🔄 Fuera el bloqueo en vertical del móvil con el visor instalado: gira libre.
   // v443 (visor; app con «Apuntados de verdad» en Visitas) · 📡 Cada móvil apunta en sus visitas del día ap: 1 si está apuntado de verdad en OneSignal (se mira a los 25 s de abrir y al apuntarse).
@@ -12638,6 +12663,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     // navegadores bloquean dentro de otra página). Si falla, se prueba el reproductor de Drive.
     document.getElementById('vgAnt').disabled = vgPos === 0;
     document.getElementById('vgSig').disabled = vgPos >= vgLista.length - 1;
+    document.getElementById('vgAnalizar').hidden = !gaDe(g); // v446
     document.querySelector('.vg-nav').style.display = vgLista.length > 1 ? 'flex' : 'none';
     const vv = document.getElementById('vgVideo'), fr = document.getElementById('vgFrame'), av = document.getElementById('vgAviso');
     av.style.display = 'none'; fr.style.display = 'none'; fr.src = 'about:blank'; vv.style.display = '';
@@ -12751,6 +12777,163 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     if (pi < 0 || !rsHayResumen(p)) return ''; // v323
     return `<div style="display:flex; justify-content:flex-end; margin-top:5px;"><button type="button" class="btn-resumen-mini" onclick="abrirResumenPartido(${pi})">🎬 Resumen del partido</button><button type="button" class="btn-resumen-mini" style="margin-left:6px;" onclick="abrirExportarResumen(${pi})">⬇️ Vídeo</button></div>`;
   }
+
+  // ════════ v446 · 🔍 GOL DE LA JORNADA, ANALIZADO ════════
+  // Los análisis van en goles-analizados.json (junto al visor), con el archivo del vídeo como clave:
+  //  W, H: tamaño del vídeo · sigue: el aro que sigue a cada niño [[segundo, x, y]…] · paradas: t (segundo), d (cuánto dura),
+  //  z [zoom, x, y], titulo, texto, m (marcas: aro o fle), pre (desde cuándo va lento) y lento (cuánto sigue lento después).
+  // El vídeo no se toca: se para solo y las marcas se dibujan encima. Un gol sin análisis no enseña nada.
+  let gaDatos = null, gaPedido = 0;
+  const GA_KEY = 'hergarLive_golesAnalizados';
+  try { gaDatos = JSON.parse(localStorage.getItem(GA_KEY) || 'null'); } catch (e) {}
+  function gaDe(g) {
+    if (!gaDatos || !g || g.equipo === 'rival' || !esVideoGh(g.video)) return null;
+    const k = g.video.slice(3), a = Object.prototype.hasOwnProperty.call(gaDatos, k) ? gaDatos[k] : null;
+    return a && Array.isArray(a.paradas) && a.paradas.length ? a : null;
+  }
+  function gaGoles(p) { return (p && Array.isArray(p.goles) ? p.goles : []).map((g, gi) => ({ g, gi })).filter(x => gaDe(x.g)); }
+  function gaDentro(pi, mini) {
+    const p = ultimaTemporada && Array.isArray(ultimaTemporada.partidos) ? ultimaTemporada.partidos[pi] : null;
+    const L = gaGoles(p);
+    if (mini) return L.map(x => `<div style="display:flex; justify-content:flex-end; margin-top:6px;"><button type="button" class="btn-resumen-mini" style="background:#b41438; color:#fff; padding:6px 11px;" onclick="gaAbrir(${pi}, ${x.gi})">🔍 Gol analizado · ${escHtml(x.g.nombre || '')}</button></div>`).join('');
+    return L.map(x => `<button type="button" class="btn-rebobinar" onclick="gaAbrir(${pi}, ${x.gi})"><span class="rp">🔍</span><span><b>Gol de la jornada, analizado</b><small>${escHtml(x.g.nombre || '')}${x.g.min != null ? ' · ' + escHtml(x.g.min) + "'" : ''} · la jugada, paso a paso</small></span></button>`).join('');
+  }
+  function gaHuecoHTML(pi, mini) { return `<div data-ga="${pi}"${mini ? ' data-ga-mini="1"' : ''}>${gaDentro(pi, mini)}</div>`; }
+  function gaFilaHTML(p) { const t = ultimaTemporada, pi = t && Array.isArray(t.partidos) ? t.partidos.indexOf(p) : -1; return pi >= 0 ? gaHuecoHTML(pi, true) : ''; }
+  async function gaCargar() {
+    if (Date.now() - gaPedido < 600000) return;
+    gaPedido = Date.now();
+    try {
+      const r = await fetch('goles-analizados.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      gaDatos = await r.json();
+      try { localStorage.setItem(GA_KEY, JSON.stringify(gaDatos)); } catch (e) {}
+      document.querySelectorAll('[data-ga]').forEach(el => { el.innerHTML = gaDentro(Number(el.dataset.ga), !!el.dataset.gaMini); });
+    } catch (e) { gaPedido = Date.now() - 570000; } // sin conexión: valen los guardados y se prueba más tarde
+  }
+  gaCargar();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') gaCargar(); });
+
+  let ga = null; // el que está abierto
+  const gaEl = (id) => document.getElementById(id);
+  const gaEase = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+  const GA_COL = { r: '255,60,62', w: '255,255,255' };
+  function gaAro(c, x, y, cc, p, al) {
+    const k = GA_COL[cc] || GA_COL.w;
+    c.save(); c.translate(x, y); c.scale(1, .34); c.beginPath(); c.arc(0, 0, 23 * p, 0, 7);
+    c.fillStyle = `rgba(${k},${.24 * al})`; c.fill(); c.lineWidth = 3.4; c.strokeStyle = `rgba(${k},${al})`; c.stroke(); c.restore();
+  }
+  function gaU() { return ga.fr < 0 ? 1 : ga.a.W / 832 * 1.55 / ga.a.paradas[ga.fr].z[0]; } // nombres y flechas, igual de grandes con cualquier zoom
+  function gaNombre(c, x0, y0, t, al) {
+    const e = Math.max(.7, gaU());
+    c.save(); c.translate(x0, y0); c.scale(e, e); c.globalAlpha = al; c.font = "800 18px 'Montserrat',sans-serif";
+    const w = c.measureText(t).width + 14, X = Math.max((4 - x0) / e, -w / 2);
+    c.fillStyle = '#e00507'; c.beginPath(); if (c.roundRect) c.roundRect(X, -24, w, 23, 4); else c.rect(X, -24, w, 23); c.fill();
+    c.beginPath(); c.moveTo(-5, -1.5); c.lineTo(5, -1.5); c.lineTo(0, 5); c.fill();
+    c.fillStyle = '#fff'; c.fillText(t, X + 7, -6); c.restore();
+  }
+  function gaFlecha(c, m, p, t) {
+    if (p <= 0) return;
+    const [a, b, x, y] = m.p, [qx, qy] = m.q || [(a + x) / 2, (b + y) / 2], e = Math.max(.6, gaU()), col = m.c || '#ffd21f';
+    const P = f => [(1 - f) * (1 - f) * a + 2 * f * (1 - f) * qx + f * f * x, (1 - f) * (1 - f) * b + 2 * f * (1 - f) * qy + f * f * y];
+    const [X, Y] = P(p), [A, B] = P(Math.max(0, p - .04));
+    c.save(); c.lineCap = 'round'; c.shadowColor = 'rgba(0,0,0,.65)'; c.shadowBlur = 8; c.strokeStyle = col; c.lineWidth = 5 * e;
+    c.setLineDash([15 * e, 10 * e]); c.lineDashOffset = -t * 45 * e; c.beginPath(); c.moveTo(a, b);
+    for (let f = 0; f <= p * .97; f += .02) { const q = P(f); c.lineTo(q[0], q[1]); }
+    c.stroke(); c.setLineDash([]); c.translate(X, Y); c.rotate(Math.atan2(Y - B, X - A)); c.scale(e, e);
+    c.fillStyle = col; c.beginPath(); c.moveTo(8, 0); c.lineTo(-13, -10); c.lineTo(-13, 10); c.fill(); c.restore();
+  }
+  function gaPintar() {
+    const cv = gaEl('gaLienzo'), c = cv.getContext('2d'), { W, H, paradas, sigue } = ga.a, v = gaEl('gaVideo'), el = ga.el;
+    c.setTransform(ga.K, 0, 0, ga.K, 0, 0); c.clearRect(0, 0, W, H);
+    if (!ga.con) return;
+    if (ga.fr >= 0) {
+      const s = paradas[ga.fr], q = Math.max(0, Math.min(1, el / .4) * Math.min(1, (s.d - el) / .3)), M = s.m || [];
+      c.fillStyle = `rgba(10,0,2,${.34 * q})`; c.fillRect(0, 0, W, H);
+      M.filter(m => m.k === 'aro').forEach(m => { const p = gaEase((el - m.a) / .45); if (p > 0) gaAro(c, m.x, m.y, m.c, p * (1 + .05 * Math.sin(el * 5)), 1); });
+      M.filter(m => m.k === 'fle').forEach(m => gaFlecha(c, m, gaEase((el - m.a) / .9), el));
+      M.filter(m => m.n).forEach(m => { const p = gaEase((el - m.a - .2) / .3); if (p > 0) gaNombre(c, m.x, m.y - m.h, m.n, p); });
+      return;
+    }
+    const t = v.currentTime; if (!(t > 0)) return;
+    (sigue || []).forEach(p => {
+      const n = p.length; if (n < 2 || t < p[0][0] || t > p[n - 1][0]) return;
+      const k = Math.max(1, p.findIndex(q => q[0] >= t)), A = p[k - 1], B = p[k], f = (t - A[0]) / (B[0] - A[0]);
+      gaAro(c, A[1] + (B[1] - A[1]) * f, A[2] + (B[2] - A[2]) * f, 'w', 1, Math.max(0, Math.min(1, (t - p[0][0]) / .3, (p[n - 1][0] - t) / .2 + .05)));
+    });
+  }
+  function gaZoom(z) {
+    const st = gaEl('gaZoom').style; if (!z) { st.transform = ''; return; }
+    const [k, x, y] = z, lim = a => Math.min(0, Math.max(1 - k, a));
+    st.transform = `translate(${lim(.5 - k * x / ga.a.W) * 100}%,${lim(.38 - k * y / ga.a.H) * 100}%) scale(${k})`;
+  }
+  function gaMarca(k) { [...gaEl('gaMom').children].forEach((b, j) => b.classList.toggle('on', j === k)); }
+  function gaVel(lenta) { gaEl('gaVideo').playbackRate = lenta ? .4 : 1; gaEl('gaLento').classList.toggle('on', lenta); if (!lenta) ga.lentoHasta = 0; }
+  function gaLimpia() { ga.fr = -1; gaZoom(); gaEl('gaRot').classList.remove('on'); gaVel(false); gaMarca(-1); }
+  function gaIr(t) { gaLimpia(); gaEl('gaVideo').currentTime = t; const i = ga.a.paradas.findIndex(s => s.t > t); ga.i = i < 0 ? ga.a.paradas.length : i; }
+  function gaParar(k) {
+    const v = gaEl('gaVideo'), s = ga.a.paradas[k];
+    gaVel(false); ga.fr = k; ga.el = 0; v.pause(); v.currentTime = s.t; gaZoom(s.z);
+    gaEl('gaRotN').textContent = k + 1; gaEl('gaRotT').textContent = s.texto; gaEl('gaRot').classList.add('on'); gaMarca(k);
+  }
+  function gaSoltar() {
+    const s = ga.a.paradas[ga.fr];
+    ga.i = ga.fr + 1; ga.fr = -1; gaZoom(); gaEl('gaRot').classList.remove('on');
+    if (s.lento) { gaVel(true); ga.lentoHasta = s.t + s.lento; }
+    if (ga.on) gaRueda();
+  }
+  function gaRueda() { const yo = ga; if (yo.listo) gaEl('gaVideo').play().catch(() => { if (ga === yo && yo.fr < 0) { yo.on = false; gaUI(); } }); }
+  function gaUI() {
+    gaEl('gaPlay').textContent = ga.on ? '❚❚ Parar' : '▶ Ver';
+    gaEl('gaCon').textContent = ga.con ? '🔍 Con análisis' : 'Sin análisis'; gaEl('gaCon').setAttribute('aria-pressed', ga.con);
+    const mudo = gaEl('gaVideo').muted; gaEl('gaSon').textContent = mudo ? '🔇 Sin sonido' : '🔊 Con sonido'; gaEl('gaSon').setAttribute('aria-pressed', !mudo);
+  }
+  function gaBucle(n) {
+    if (!ga) return;
+    const v = gaEl('gaVideo'), P = ga.a.paradas, dt = Math.min(.1, Math.max(0, (n - ga.ult) / 1000)); ga.ult = n;
+    if (ga.fr >= 0) { if (ga.on) ga.el += dt; if (ga.el >= P[ga.fr].d) gaSoltar(); }
+    else if (ga.on && ga.con && ga.i < P.length && !v.seeking) {
+      if (v.currentTime >= P[ga.i].t) gaParar(ga.i);
+      else if (P[ga.i].pre && v.currentTime >= P[ga.i].pre && v.playbackRate === 1) gaVel(true);
+    }
+    if (ga.lentoHasta && v.currentTime > ga.lentoHasta) gaVel(false);
+    gaPintar();
+    ga.raf = requestAnimationFrame(gaBucle);
+  }
+  window.gaTocar = () => { if (!ga) return; const v = gaEl('gaVideo'); if (ga.on) { ga.on = false; v.pause(); } else { if (v.ended) gaIr(0); ga.on = true; if (ga.fr < 0) gaRueda(); } gaUI(); };
+  window.gaSonido = () => { if (!ga) return; const v = gaEl('gaVideo'); v.muted = !v.muted; gaUI(); };
+  window.gaModo = () => { if (!ga) return; const t = gaEl('gaVideo').currentTime; ga.con = !ga.con; gaIr(t); if (ga.on) gaRueda(); gaUI(); };
+  window.gaMomento = (k) => { if (!ga) return; const P = ga.a.paradas; ga.con = true; ga.on = true; gaIr(Math.max(k ? P[k - 1].t + .1 : 0, P[k].t - 1)); gaRueda(); gaUI(); gaEl('gaModal').scrollTo({ top: 0, behavior: 'smooth' }); };
+  window.gaAbrir = (pi, gi) => {
+    const p = ultimaTemporada && Array.isArray(ultimaTemporada.partidos) ? ultimaTemporada.partidos[pi] : null, g = p && Array.isArray(p.goles) ? p.goles[gi] : null, a = gaDe(g);
+    if (!a) return;
+    if (ga) window.gaCerrar();
+    const v = gaEl('gaVideo'), cv = gaEl('gaLienzo'), yo = ga = { a, K: a.W < 1000 ? 2 : 1.5, i: 0, fr: -1, el: 0, ult: performance.now(), on: true, con: true, listo: false, lentoHasta: 0, url: null };
+    cv.width = a.W * yo.K; cv.height = a.H * yo.K; gaEl('gaMarco').style.setProperty('--ga', a.W / a.H);
+    gaEl('gaTit').textContent = 'Gol de ' + (g.nombre || '¿?') + ', analizado';
+    gaEl('gaSub').textContent = `vs ${p.rival || ''}${p.fecha ? ' · ' + p.fecha : ''}${g.min != null ? ' · ' + g.min + "'" : ''}`;
+    gaEl('gaMom').innerHTML = a.paradas.map((s, k) => `<button type="button" onclick="gaMomento(${k})"><i>${k + 1}</i><span><b>${escHtml(s.titulo || '')}</b><small>${escHtml(s.texto || '')}</small></span></button>`).join('');
+    const av = gaEl('gaAviso'); av.textContent = 'Cargando el vídeo…'; av.style.display = '';
+    v.muted = true; gaLimpia(); gaUI();
+    v.onended = () => { if (ga === yo) { yo.on = false; gaMarca(-1); gaUI(); } };
+    v.onloadeddata = () => { if (ga === yo) av.style.display = 'none'; };
+    v.onerror = () => { if (ga === yo && yo.listo) { av.textContent = 'No se ha podido cargar el vídeo. Prueba otra vez en un momento.'; av.style.display = ''; } };
+    gaEl('gaModal').classList.add('on'); gaEl('gaModal').scrollTop = 0; document.body.style.overflow = 'hidden';
+    const src = g.video.slice(3); // se baja entero antes: así las paradas caen justo en su sitio
+    fetch(src).then(r => r.ok ? r.blob() : Promise.reject(r.status)).then(b => { if (ga === yo) yo.url = URL.createObjectURL(b); return yo.url; }).catch(() => src).then(u => {
+      if (ga !== yo) return;
+      yo.listo = true; v.src = u; if (yo.on && yo.fr < 0) gaRueda();
+    });
+    yo.raf = requestAnimationFrame(gaBucle);
+  };
+  window.gaCerrar = () => {
+    if (!ga) return;
+    const yo = ga, v = gaEl('gaVideo'); gaLimpia(); ga = null; cancelAnimationFrame(yo.raf);
+    v.pause(); v.onended = v.onerror = v.onloadeddata = null; v.removeAttribute('src'); try { v.load(); } catch (e) {}
+    if (yo.url) URL.revokeObjectURL(yo.url);
+    gaEl('gaModal').classList.remove('on'); document.body.style.overflow = '';
+  };
+  window.gaDesdeVideo = () => { const x = vgLista[vgPos]; if (!x || !gaDe(x.g)) return; window.cerrarVideoGol(); window.gaAbrir(x.pi, x.gi); };
 
   // ════════ v433 · ⏪ REBOBINAR EL PARTIDO ════════
   // Con lo que ya guarda cada partido: goles (p.goles), pizarra de cada momento (la misma que la Química), tarjetas y
@@ -16076,7 +16259,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
       ${gH ? `<div style="font-size:12px; color:#cbd5e1; line-height:1.5; margin-bottom:4px;">⚽ ${gH}</div>` : ''}
       ${gR ? `<div style="font-size:12px; color:#94a3b8; line-height:1.5; margin-bottom:4px;">🥅 ${rival}: ${gR}</div>` : ''}
       ${rsPi >= 0 ? (() => { try { return hitosHoyHTML(ultimaTemporada, rsPi); } catch (e) { console.error('Hitos de hoy:', e); return ''; } })() : ''}
-      ${rsPi >= 0 ? resumenBotonHTML(rsPi) + rbBotonHTML(rsPi) : ''}
+      ${rsPi >= 0 ? resumenBotonHTML(rsPi) + gaHuecoHTML(rsPi) + rbBotonHTML(rsPi) : ''}
       ${filas.length ? `<div class="vs-rojo${f353 ? ' fuera352' : ''}" style="margin-top:12px; ${rvVars(m.rival)}">
         <div class="vs-head"><span class="h" style="color:#ff5c7a;">HERGAR</span><span class="r">${rival}</span></div>
         ${filas.map(([label, h, r]) => `
@@ -16513,6 +16696,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
           ${ctxTiempoChip(p.contexto) ? `<div style="margin-top:2px;">${ctxTiempoChip(p.contexto)}</div>` : ''}
           ${golesMin}
           ${resumenFilaHTML(p)}
+          ${gaFilaHTML(p)}
           ${rbFilaHTML(p)}
           ${alinTieneDatos(p) ? `<button type="button" onclick="abrirAlineacionPartido(${(temporada.partidos || []).indexOf(p)})" style="margin-top:8px; width:100%; min-height:42px; border-radius:10px; background:rgba(93,173,226,.1); border:1px solid rgba(93,173,226,.45); color:#e2e8f0; font-family:'Montserrat',sans-serif; font-weight:800; font-size:12.5px; cursor:pointer;">👕 Alineación · once inicial y final</button>` : ''}
           ${cromoBtn}
@@ -17935,6 +18119,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     ['resumenTV', () => window.cerrarResumen()],
     ['exModal', () => window.cerrarExportar()],
     ['rebModal', () => window.cerrarRebobinar()], // v435
+    ['gaModal', () => window.gaCerrar()], // v446
     ['videoGolModal', () => window.cerrarVideoGol()],
     ['pmStory', () => window.pmCerrar()],
     ['pstModal', () => window.pstCerrar()],
@@ -22053,7 +22238,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   // Lo que se abre tocando: se envuelve la función para apuntarlo, sin cambiar lo que hace.
   (function () {
     const ENV = { abrirPerfilJugadorTemporada: 'ficha', abrirPerfilJugador: 'ficha', abrirFichaPartido: 'fichaPartido', verVideoPartido: 'video',
-      abrirResumenPartido: 'resumen', abrirRebobinar: 'rebobinar', descargarActaVisor: 'acta', abrirModoTV: 'tv', pmAbrir: 'premios', semAbrir: 'semana', informeUltimoToggle: 'informe' };
+      abrirResumenPartido: 'resumen', abrirRebobinar: 'rebobinar', gaAbrir: 'analizado', descargarActaVisor: 'acta', abrirModoTV: 'tv', pmAbrir: 'premios', semAbrir: 'semana', informeUltimoToggle: 'informe' };
     Object.keys(ENV).forEach(k => {
       const f = window[k]; if (typeof f !== 'function') return;
       window[k] = function () { try { visMarca('s', ENV[k]); if (ENV[k] === 'ficha' && arguments[0] != null) visMarca('f', arguments[0]); } catch (e) {} return f.apply(this, arguments); }; // v268: + de qué niño
@@ -22101,7 +22286,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   function visQueSeVe(act) {
     const ve = (id) => { const e = document.getElementById(id); return !!(e && getComputedStyle(e).display !== 'none'); };
     if (typeof tvActivo !== 'undefined' && tvActivo) return 'tv';
-    const capas = [['resumenTV', 'resumen'], ['videoGolModal', 'video'], ['pmStory', 'premios'], ['perfilModal', 'ficha'], ['fichaPartidoModal', 'fichaPartido'], ['alinModal', 'alineacion'], ['fichaEquipoModal', 'fichaEquipo'], ['semanaModal', 'semana']];
+    const capas = [['resumenTV', 'resumen'], ['gaModal', 'analizado'], ['videoGolModal', 'video'], ['pmStory', 'premios'], ['perfilModal', 'ficha'], ['fichaPartidoModal', 'fichaPartido'], ['alinModal', 'alineacion'], ['fichaEquipoModal', 'fichaEquipo'], ['semanaModal', 'semana']];
     for (const [id, k] of capas) if (ve(id)) return k;
     if (act && act.id === 'temporada' && act.classList.contains('tmp-portada')) return null; // v402 · en la portada no hay apartado a la vista
     const sub = act ? act.querySelector('.sub-panel.active') : null;
@@ -23388,11 +23573,19 @@ window.ajActivarAvisos = async () => { try { await window.activarNotificacionesG
   </div>
   <div id="vgAviso" style="display:none; text-align:center; color:#cbd5e1; font-size:12.5px; line-height:1.5; padding:8px 18px 0;"></div>
   <div class="vg-pie">
+    <button type="button" id="vgAnalizar" class="vg-analizar" onclick="gaDesdeVideo()" hidden>🔍 Ver este gol analizado</button>
     <div class="vg-nav"><button type="button" id="vgAnt" onclick="moverVideoGol(-1)">‹ Gol anterior</button><button type="button" id="vgSig" onclick="moverVideoGol(1)">Siguiente gol ›</button></div>
     <a id="vgDrive" href="#" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:0 16px; margin-bottom:8px; border-radius:10px; border:1px solid rgba(93,173,226,.5); background:rgba(93,173,226,.12);">↗ Abrir el vídeo en Drive</a>
     <div class="gira">📱 Gira el móvil para verlo en grande</div>
   </div>
 </div>
+<!-- v446 · GOL ANALIZADO -->
+<div id="gaModal" role="dialog" aria-modal="true" aria-label="Gol analizado"><div class="ga-caja">
+  <div class="vg-top"><div style="min-width:0;"><b id="gaTit"></b><div id="gaSub" style="font-size:11px; color:#d5c3c8; margin-top:2px;"></div></div><button type="button" class="vg-cerrar" onclick="gaCerrar()" aria-label="Cerrar">✕</button></div>
+  <div id="gaMarco" onclick="gaTocar()"><div id="gaZoom"><video id="gaVideo" playsinline muted preload="auto"></video><canvas id="gaLienzo"></canvas></div><div id="gaAviso"></div><div id="gaRot"><span id="gaRotN"></span><span id="gaRotT"></span></div><span id="gaLento">Cámara lenta</span></div>
+  <div class="ga-fila"><button type="button" id="gaPlay" onclick="gaTocar()"></button><button type="button" id="gaSon" onclick="gaSonido()"></button><button type="button" id="gaCon" onclick="gaModo()"></button></div>
+  <div id="gaMom"></div>
+</div></div>
 <div id="rebModal" role="dialog" aria-modal="true" aria-label="Rebobinar el partido"></div>
 <div id="resumenTV" role="dialog" aria-modal="true" aria-label="Resumen del partido">
   <div id="rsStage">

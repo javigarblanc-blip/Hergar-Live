@@ -1645,13 +1645,11 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   body.tab427h:has(#perfilModal[style*="display: flex"]) { padding-right:calc(min(540px, 46vw) + 12px); }
   body.tab427:not(.tab427h) #perfilModal > div { max-width:480px !important; }
 </style>
-<script>/* v427 · ¿tablet? y giro: el móvil se queda en vertical (también al salir del Modo TV); la tablet gira libre */
+<script>/* v427 · ¿tablet? y giro · v444: el giro queda libre en todos, también en el móvil con el visor instalado */
 (function(){
   function esTablet(){ try { return Math.min(screen.width, screen.height) >= 600; } catch(e){ return false; } }
-  function instalado(){ try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch(e){ return false; } }
   window.v427Soltar = function(){
     try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch(e){}
-    try { if (!esTablet() && instalado() && screen.orientation && screen.orientation.lock) screen.orientation.lock('portrait').catch(function(){}); } catch(e){}
   };
   function marcar(){
     try {
@@ -3035,6 +3033,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
+  // v444 (solo visor) · 🔄 Fuera el bloqueo en vertical del móvil con el visor instalado: gira libre.
   // v443 (visor; app con «Apuntados de verdad» en Visitas) · 📡 Cada móvil apunta en sus visitas del día ap: 1 si está apuntado de verdad en OneSignal (se mira a los 25 s de abrir y al apuntarse).
   // v442 (visor, sin cambios en la app) · 📡 EL FALLO DE LOS AVISOS: OneSignal no hacía caso a nuestra configuración y buscaba el trabajador en la raíz del dominio (javigarblanc-blip.github.io/OneSignalSDKWorker.js, que no existe → 404), así que ningún móvil se apuntaba. Ahora se le dice que use el nuestro (serviceWorkerOverrideForTypical + path /Hergar-Live/).
   // v441 (visor, sin cambios en la app) · 📡 «Volver a apuntar» hace un reinicio completo de los avisos en ese móvil: quita los trabajadores, borra lo que OneSignal tenía guardado (que podía apuntar a un usuario que OneSignal ya no tiene), recarga y apunta el móvil desde cero.
@@ -23178,7 +23177,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v443</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v444</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   try { ajOsPintar(); } catch (e) {} // v435

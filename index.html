@@ -765,6 +765,8 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   .rs-bars div.rv i { background:#94a3b8; }
   .rs-top { position:absolute; top:38px; right:26px; display:flex; gap:12px; z-index:21; }
   .rs-top button { width:52px; height:52px; border-radius:50%; background:rgba(0,0,0,.5); border:1px solid rgba(255,255,255,.25); color:#fff; font-size:22px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .rs-top #rsVozBtn { width:auto; padding:0 20px; border-radius:26px; font:800 18px 'Montserrat',sans-serif; white-space:nowrap; } .rs-top #rsVozBtn[hidden] { display:none; } .rs-top #rsVozBtn.on { background:rgb(180,20,56); border-color:#fff; } /* v445 */
+  .rs-voz-pie { position:absolute; bottom:18px; left:0; right:0; text-align:center; font:500 14px 'Inter',sans-serif; color:#94a3b8; }
   .rs-tap { position:absolute; top:100px; bottom:0; z-index:15; }
   .rs-tap.l { left:0; width:30%; } .rs-tap.c { left:30%; width:40%; } .rs-tap.r { right:0; width:30%; }
   #rsStage.rs-fin .rs-tap { display:none; }
@@ -3033,6 +3035,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
+  // v445 (visor; frases desde la app v325) · 🎙️ Locutor en el 🎬 resumen del partido: apagado por defecto, con botón «🎙️ Poner locutor» dentro del resumen (se recuerda en ese móvil). Cuenta el partido gol a gol con las frases del resumen según lo que pasó (abre el marcador, empate, se pone por delante, el último…), sin repetir. El vídeo baja el sonido mientras habla y espera si el gol es muy corto. Con el locutor puesto también va en la descarga.
   // v444 (solo visor) · 🔄 Fuera el bloqueo en vertical del móvil con el visor instalado: gira libre.
   // v443 (visor; app con «Apuntados de verdad» en Visitas) · 📡 Cada móvil apunta en sus visitas del día ap: 1 si está apuntado de verdad en OneSignal (se mira a los 25 s de abrir y al apuntarse).
   // v442 (visor, sin cambios en la app) · 📡 EL FALLO DE LOS AVISOS: OneSignal no hacía caso a nuestra configuración y buscaba el trabajador en la raíz del dominio (javigarblanc-blip.github.io/OneSignalSDKWorker.js, que no existe → 404), así que ningún móvil se apuntaba. Ahora se le dice que use el nuestro (serviceWorkerOverrideForTypical + path /Hergar-Live/).
@@ -13300,6 +13303,125 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     const s = vertical ? Math.min(H / 1280, W / 720) : Math.min(W / 1280, H / 720);
     st.style.transform = `translate(-50%, -50%) ${vertical ? 'rotate(90deg) ' : ''}scale(${s})`;
   }
+  // ── v445 · 🎙️ LOCUTOR DEL RESUMEN ──
+  // Usa los audios del locutor del Modo TV (locutor/) más las frases «r.…» que graba la app desde la v325.
+  // Apagado por defecto; cada móvil recuerda lo que eligió. rvPlan decide qué se dice en cada paso (igual en el resumen y en la descarga).
+  const RV_KEY = 'hergarLive_locutor_resumen';
+  let rvOn = false; try { rvOn = localStorage.getItem(RV_KEY) === '1'; } catch (e) {}
+  let rvF = [], rvFin = 0, rvB = null; // audios sonando · cuándo acaba (reloj del audio) · audios ya preparados
+  function rvIdJug(id, nombre) {
+    if (id != null && locHay(`j.${id}.gol`)) return id;
+    const nn = String(nombre || '').trim().split(/\s+/)[0].toLowerCase(); if (!nn) return null;
+    const c = Object.values((ultimaTemporada && ultimaTemporada.jugadores) || {}).filter(j => j && String(j.name || '').trim().split(/\s+/)[0].toLowerCase() === nn && locHay(`j.${j.id}.gol`));
+    return c.length === 1 ? c[0].id : null;
+  }
+  // Para cada gol: a = antes de verlo (pantalla del minuto), b = con el vídeo en marcha
+  function rvPlan(p, pi, goles, extra) {
+    const n = v => Number(v) || 0, usado = new Set(), una = k => { if (!locHay(k) || usado.has(k)) return null; usado.add(k); return k; };
+    const marc = (h, r) => locMarcador({ golesLocal: h, golesRival: r, rival: p.rival });
+    const gira = (base, tot) => { for (let i = 0; i < tot; i++) { const k = una(`${base}.${(i + pi) % tot + 1}`); if (k) return k; } return null; };
+    const hm = /^(\d{1,2}):/.exec(String((p.contexto && p.contexto.hora) || p.horaInicio || '')), tarde = !!hm && +hm[1] >= 14;
+    const orden = goles.every(x => x.g.min != null); // sin todos los minutos no se sabe el orden: nada de «se abrió el marcador» ni «empate»
+    const G = []; let sinMarc = 0;
+    goles.forEach((x, k) => {
+      const g = x.g, ant = goles[k - 1], ult = k === goles.length - 1;
+      if (x.riv) {
+        const fr = g.penalti ? 'golRPen' : orden && x.r > x.h && una('golR.2') ? 'golR.2' : x.h > 0 && una('r.rival') ? 'r.rival' : 'golR.1';
+        G.push({ a: [], b: [fr, ...marc(x.h, x.r)] }); sinMarc = 0; return;
+      }
+      let a = null, clave = false;
+      if (orden && !g.propia) {
+        if (x.h === x.r) { a = una('r.empate'); clave = true; }
+        else if (x.r > 0 && x.h === x.r + 1) { a = una('r.delante'); clave = true; }
+        else if (x.h === 1 && x.r === 0) { a = una('r.abre'); clave = true; }
+        else if (ult && tarde && x.h >= 3 && x.h > x.r) a = una('r.ultimo');
+        else if (x.h === 2 && x.r === 0) a = una('r.segundo');
+        else if (ant && !ant.riv && g.min - ant.g.min <= 4 && x.h > x.r) a = una('r.pronto');
+        if (!a && !clave && x.h >= 3 && x.h - x.r >= 2) a = gira('r.mas', 3);
+      }
+      const id = g.propia ? null : rvIdJug(g.jugadorId, g.nombre), b = [];
+      if (g.propia) b.push('propia.2');
+      else if (g.penalti) b.push(id != null ? `j.${id}.grito` : null, una('golPen.2') || 'golPen.1');
+      else if (id == null) b.push(una('golH.3') || 'golH.1');
+      else {
+        const cola = k % 2 ? gira('r.gol', 2) || (ult ? una('golH.3') : null) : null;
+        if (cola) b.push(`j.${id}.grito`, cola); else b.push(`j.${id}.gol`);
+      }
+      const as = !g.propia && (g.asistenteId != null || g.asistente) ? rvIdJug(g.asistenteId, g.asistente) : null;
+      if (as != null) b.push(`j.${as}.asis`);
+      if (id != null && x.n > 1) { b.push(x.n === 2 ? 'd.doblete' : x.n === 3 ? 'd.hat' : x.n === 4 ? 'd.poker' : null); b.push(una('onfire.2')); }
+      sinMarc++;
+      if (!ult && (clave || g.propia || sinMarc >= 2 || (ant && ant.riv))) { b.push(...marc(x.h, x.r)); sinMarc = 0; }
+      G.push({ a: [a].filter(locHay), b: b.filter(locHay) });
+    });
+    const gl = n(p.golesLocal), gr = n(p.golesRival), P = { G, intro: [], nums: [], final: ['r.fin', ...marc(gl, gr)].filter(locHay) };
+    P.intro = [`r.intro.${gl >= 2 ? pi % 3 + 1 : pi % 2 + 1}`].filter(locHay);
+    const f = extra && extra.nums && extra.nums.filas && extra.nums.filas[1];
+    if (f) P.nums = ['d.tirosP', locNum(f[1]), locNumA(f[2])].every(locHay) ? ['d.tirosP', locNum(f[1]), locNumA(f[2])] : [];
+    return P;
+  }
+  // Lo que toca decir en el paso i (si el vídeo de un gol falla, su tarjeta no repite lo ya dicho en la pantalla del minuto)
+  function rvFrases(P, pasos, i) {
+    const s = pasos[i], g = P.G[s.gol];
+    if (s.tipo === 'minuto') return g.a;
+    if (s.tipo === 'video') return g.b;
+    if (s.tipo === 'tarjeta') return pasos[i - 1] && pasos[i - 1].tipo === 'minuto' && pasos[i - 1].gol === s.gol ? g.b : [...g.a, ...g.b];
+    return P[s.tipo] || [];
+  }
+  function rvHayBanco() { return !!(locHayBanco && locHay('r.intro.1')); }
+  // Prepara los audios del partido: { clave: {b, ini, dur} } (null si no se puede)
+  async function rvPreparar(P) {
+    if (!locContexto() || !(await locCargarAudio())) return null;
+    const ks = [...new Set([...P.intro, ...P.nums, ...P.final, ...P.G.flatMap(g => [...g.a, ...g.b])])], B = {};
+    await Promise.all(ks.map(async k => { const x = await locDecodificar(k); if (x) B[k] = x; }));
+    return B;
+  }
+  function rvDura(B, ks) { return ks.reduce((t, k) => t + (B[k] ? B[k].dur + .12 : 0), 0); }
+  // Encadena los trozos en un contexto de audio; devuelve cuándo acaba
+  function rvEncadenar(ac, salidas, B, ks, desde, lista) {
+    let t = Math.max(ac.currentTime + .05, desde || 0), hay = false;
+    ks.forEach(k => { const x = B[k]; if (!x) return; const s = ac.createBufferSource(); s.buffer = x.b; salidas.forEach(d => s.connect(d)); s.start(t, x.ini, x.dur); lista.push(s); t += x.dur + .12; hay = true; });
+    return hay ? t : desde || 0;
+  }
+  function rvQueda() { return rvOn && locCtx && rvFin ? Math.max(0, rvFin - locCtx.currentTime) * 1000 : 0; }
+  function rvCalla() { rvF.forEach(s => { try { s.stop(); } catch (e) {} }); rvF = []; rvFin = 0; }
+  function rvDecirPaso() {
+    if (!rvOn || !rs || !rs.rv || !rvB || rs.mudo) return;
+    rvFin = rvEncadenar(locCtx, [locCtx.destination], rvB, rvFrases(rs.rv, rs.pasos, rs.i), rvFin, rvF);
+    rs.dicho = rs.tok;
+  }
+  function rvPintarBoton() {
+    const b = document.getElementById('rsVozBtn'); if (!b) return;
+    b.hidden = !rvHayBanco(); b.classList.toggle('on', rvOn); b.setAttribute('aria-pressed', String(rvOn));
+    b.textContent = rvOn ? '🎙️ Quitar locutor' : '🎙️ Poner locutor';
+  }
+  // Al abrir el resumen o al encender el locutor
+  async function rvArrancar() {
+    const yo = rs; if (!yo) return;
+    if (rvOn) locContexto(); // dentro del toque, para que el móvil deje sonar
+    await locMirarBanco();
+    if (rs !== yo) return;
+    rvPintarBoton();
+    if (!rvOn || !rvHayBanco()) return;
+    try { if (!yo.rv) yo.rv = rvPlan(yo.p, yo.pi, yo.goles, yo.extra); const B = await rvPreparar(yo.rv); if (rs !== yo || !rvOn) return; rvB = B; } catch (e) { console.error('Locutor del resumen:', e); return; }
+    // si el paso acaba de empezar, lo dice; si no, entra en el siguiente
+    const tipo = rs.pasos[rs.i].tipo;
+    if (rvB && !rs.pausa && rs.dicho !== rs.tok && tipo !== 'video' && rsTrans() < 1500) { rvDecirPaso(); rvAjustar(rs.pasos[rs.i]); }
+  }
+  function rvAjustar(paso) {
+    const q = rvQueda();
+    if (paso.tipo === 'minuto') paso.dur = Math.max(paso.dur, Math.min(2500, rsTrans() + q - 300));
+    else if (paso.tipo !== 'video' && paso.tipo !== 'final') paso.dur = Math.max(paso.dur, q ? rsTrans() + q + 200 : 0);
+  }
+  window.rvCambiar = () => {
+    if (!rs) return;
+    rvOn = !rvOn; try { localStorage.setItem(RV_KEY, rvOn ? '1' : '0'); } catch (e) {}
+    if (!rvOn) rvCalla();
+    else if (rs.mudo) window.rsSonido(); // si estaba en silencio, vuelve el sonido
+    rvPintarBoton(); rvPie(); rvArrancar();
+  };
+  function rvPie() { const f = document.querySelector('#rsCapa .rs-final'); if (!f) return; const v = f.querySelector('.rs-voz-pie'); if (v) v.remove(); if (rvOn && rvHayBanco()) f.insertAdjacentHTML('beforeend', '<div class="rs-voz-pie">Voz del locutor: elevenlabs.io</div>'); }
+
   function rsTrans() { return rs.acum + (rs.pausa ? 0 : performance.now() - rs.t0); }
   function rsVideoEl() { return document.getElementById('rsVideo'); }
   function rsSoltarVideo() {
@@ -13320,7 +13442,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   function rsIr(i) {
     if (!rs) return;
     rs.i = Math.max(0, Math.min(rs.pasos.length - 1, i));
-    rs.acum = 0; rs.t0 = performance.now(); rs.tok++;
+    rs.acum = 0; rs.t0 = performance.now(); rs.tok++; rs.finVid = false;
     rsPintar();
   }
   function rsPintarLT(x) {
@@ -13340,8 +13462,8 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     document.getElementById('rsLT').innerHTML = '';
     vv.classList.remove('rs-oculta'); carga.classList.remove('rs-oculta');
     let puesto = false;
-    vv.onplaying = () => { if (!rs || tok !== rs.tok) return; carga.classList.add('rs-oculta'); if (!puesto) { puesto = true; rsPintarLT(x); } };
-    vv.onended = () => { if (rs && tok === rs.tok) rsIr(rs.i + 1); };
+    vv.onplaying = () => { if (!rs || tok !== rs.tok) return; carga.classList.add('rs-oculta'); if (!puesto) { puesto = true; rsPintarLT(x); rvDecirPaso(); } };
+    vv.onended = () => { if (rs && tok === rs.tok) { if (rvQueda() > 150) rs.finVid = true; else rsIr(rs.i + 1); } }; // v445: si el locutor sigue hablando, espera con la última imagen
     vv.onerror = () => { if (rs && tok === rs.tok) rsFalloVideo(x); };
     vv.onloadedmetadata = () => {
       const ini = Number(x.g.inicio) || 0;
@@ -13400,6 +13522,8 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     capa.innerHTML = html;
     if (rsdEsTipo(paso.tipo)) rsdPintarLive();
     if (paso.tipo === 'video') rsCargarVideo(x);
+    else { if (paso.tipo === 'tarjeta') paso.dur = 3200; else if (rsdEsTipo(paso.tipo)) paso.dur = RSD_DUR[paso.tipo]; rvDecirPaso(); rvAjustar(paso); } // v445
+    if (paso.tipo === 'final') rvPie();
     rsBarras();
   }
   function rsBarras() {
@@ -13427,7 +13551,9 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     if (!rs) return;
     const paso = rs.pasos[rs.i];
     if (rsdEsTipo(paso.tipo)) rsdPintarLive();
-    if (!rs.pausa && paso.dur > 0 && rsTrans() >= paso.dur) rsIr(rs.i + 1);
+    { const vv = rsVideoEl(), meta = rvQueda() > 100 ? .35 : 1; if (Math.abs(vv.volume - meta) > .01) vv.volume = Math.max(0, Math.min(1, vv.volume + (meta - vv.volume) * .12)); } // v445
+    if (!rs.pausa && rs.finVid && rvQueda() < 150) rsIr(rs.i + 1);
+    else if (!rs.pausa && paso.dur > 0 && rsTrans() >= paso.dur) rsIr(rs.i + 1);
     rsBarras();
     rs.raf = requestAnimationFrame(rsBucle);
   }
@@ -13435,14 +13561,16 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     if (!rs || v === rs.pausa) return;
     if (v) { rs.acum += performance.now() - rs.t0; rs.pausa = true; }
     else { rs.t0 = performance.now(); rs.pausa = false; }
+    if (rvF.length && locCtx) { try { (v ? locCtx.suspend() : locCtx.resume()).catch(() => {}); } catch (e) {} } // v445
     document.getElementById('rsStage').classList.toggle('rs-pausada', v);
-    if (rs.pasos[rs.i].tipo === 'video') { const vv = rsVideoEl(); if (v) { try { vv.pause(); } catch (e) {} } else rsPlay(vv); }
+    if (rs.pasos[rs.i].tipo === 'video') { const vv = rsVideoEl(); if (v) { try { vv.pause(); } catch (e) {} } else if (!rs.finVid) rsPlay(vv); }
   }
   window.rsPausa = () => { if (rs && rs.pasos[rs.i].tipo !== 'final') rsSetPausa(!rs.pausa); };
   window.rsSiguiente = () => {
     if (!rs) return;
     const paso = rs.pasos[rs.i];
     if (paso.tipo === 'final') return;
+    rvCalla();
     if (paso.gol < 0) { rsIr(rs.i + 1); rsSetPausa(false); return; }
     const sig = paso.gol + 1;
     rsIr(sig < rs.goles.length ? rs.goles[sig].p0 : rs.goles[paso.gol].p1 + 1);
@@ -13451,6 +13579,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   window.rsAnterior = () => {
     if (!rs) return;
     const paso = rs.pasos[rs.i], vv = rsVideoEl();
+    rvCalla();
     if (paso.gol === -1 || paso.gol === -3 || paso.gol === -2) { rsIr(rsTrans() > 1500 || rs.i === 0 ? rs.i : rs.i - 1); rsSetPausa(false); return; }
     const k = paso.gol === -2 ? rs.goles.length : paso.gol;
     const ini = k < rs.goles.length ? rs.goles[k].p0 : rs.pasos.length - 1;
@@ -13459,8 +13588,8 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     else rsIr(k - 1 >= 0 ? rs.goles[k - 1].p0 : Math.max(0, ini - 1));
     rsSetPausa(false);
   };
-  window.rsSonido = () => { if (!rs) return; rs.mudo = !rs.mudo; rsVideoEl().muted = rs.mudo; rsIconoSonido(); };
-  window.rsDeNuevo = () => { if (!rs) return; rsIr(0); rsSetPausa(false); };
+  window.rsSonido = () => { if (!rs) return; rs.mudo = !rs.mudo; if (rs.mudo) rvCalla(); rsVideoEl().muted = rs.mudo; rsIconoSonido(); };
+  window.rsDeNuevo = () => { if (!rs) return; rvCalla(); rsIr(0); rsSetPausa(false); };
   window.abrirResumenPartido = (pi, gi) => {
     const t = ultimaTemporada, p = t && Array.isArray(t.partidos) ? t.partidos[pi] : null;
     if (!rsHayResumen(p)) return; // v323
@@ -13478,8 +13607,10 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
       exImg(ESCUDO_HERGAR_SRC).then(im => { ast.escH.img = im; }); exImg(escudoSrcVisor(eqR)).then(im => { ast.escR.img = im; }); }
     // la entrada dura 5 s más cuando se pone en pantalla completa, para que el aviso del móvil no tape el once
     if (pedirFs && rs.pasos[0] && rs.pasos[0].tipo === 'intro') rs.pasos[0].dur += 5000;
+    rvCalla(); rvB = null; rvPintarBoton();
     const inicio = gi == null ? 0 : (rs.goles.find(x => x.gi === gi) || { p0: 0 }).p0;
     rsIr(inicio);
+    rvArrancar(); // v445
     // Se "desbloquea" el reproductor con el toque del usuario para que luego los vídeos puedan sonar (iPhone)
     const vv = rsVideoEl(), primero = rs.goles.find(x => !x.riv && videoValido(x.g));
     if (primero && rs.pasos[rs.i].tipo !== 'video') {
@@ -13500,6 +13631,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   window.cerrarResumen = () => {
     if (!rs) return;
     cancelAnimationFrame(rs.raf); clearTimeout(rs.timerCarga);
+    rvCalla(); if (locCtx && locCtx.state === 'suspended') locCtx.resume().catch(() => {}); // v445
     rsSoltarVideo();
     const vv = rsVideoEl(); vv.removeAttribute('src'); try { vv.load(); } catch (e) {}
     const pre = document.getElementById('rsPre'); pre.removeAttribute('src'); try { pre.load(); } catch (e) {}
@@ -13733,6 +13865,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
         xx += it.w + 22; k++;
       });
     });
+    if (ex.rv) { c.globalAlpha = 1; c.textAlign = 'center'; exFont(c, 500, 14, 'i'); c.fillStyle = '#94a3b8'; c.fillText('Voz del locutor: elevenlabs.io', 640, EX_H - 24); } // v445
     c.globalAlpha = 1;
   }
 
@@ -13759,6 +13892,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     document.getElementById('exAbajo').innerHTML = `<div class="ex-barra"><i id="exBarra"></i></div>
       <div class="ex-info"><span id="exPaso">Entrada</span><span id="exQueda">Quedan ${exMSS(ex.total)}</span></div>
       <div class="ex-aviso">⚠️ No apagues la pantalla ni cambies de app hasta que termine.</div>
+      ${rvHayBanco() && ex.ac ? `<button type="button" class="ex-btn" onclick="exLocutor()">${ex.rv ? '🎙️ Con locutor · empezar sin él' : '🎙️ Sin locutor · empezar con él'}</button>` : ''}
       <button type="button" class="ex-btn" onclick="cerrarExportar()">Cancelar</button>`;
   }
   function exProgreso(e) {
@@ -13784,6 +13918,8 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     ex.escH = { img: await exImg(ESCUDO_HERGAR_SRC), ini: 'HE' };
     ex.escR = { img: await exImg(escudoSrcVisor(eqR)), ini: inicialesEquipoViewer(eqR ? eqR.nombre : p.rival) };
     ex.ast = rsdAssets(ex.extra); ex.ast.escH = ex.escH; ex.ast.escR = ex.escR; ex.ast.colR = colorEquipoV(p.rival); ex.ast.colR2 = colorEquipo2V(p.rival);
+    try { await locMirarBanco(); } catch (e) {} // v445: para saber si se enseña el botón del locutor
+    if (!ex || tok !== ex.tok) return false;
     if (ex.pasos.some(s => rsdEsTipo(s.tipo))) { exEstado('Preparando los rótulos…'); await ex.ast.listo; }
     const conVideo = [];
     ex.pasos.forEach(s => { if (s.tipo === 'video') conVideo.push(s.gol); });
@@ -13807,6 +13943,10 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
         if (!audio) ex.sinSonido++;
       } catch (e) { x.fallo = true; }
     }
+    // v445 · con el locutor puesto, su voz también va en la descarga
+    if (rvOn && ex.ac) {
+      try { exEstado('Preparando el locutor…'); await locMirarBanco(); if (rvHayBanco()) { const P = rvPlan(p, ex.pi, ex.goles, ex.extra), B = await rvPreparar(P); if (ex && B) { ex.rv = P; ex.rvB = B; } } } catch (e) { console.error('Locutor en la descarga:', e); }
+    }
     if (!ex || tok !== ex.tok) return false;
     // los goles cuyo vídeo no se ha podido preparar pasan a tarjeta
     ex.pasos = ex.pasos.filter(s => !(s.tipo === 'minuto' && !ex.medios[s.gol])).map(s => (s.tipo === 'video' && !ex.medios[s.gol]) ? { tipo: 'tarjeta', dur: 3200, gol: s.gol } : s);
@@ -13815,6 +13955,12 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
       else if (s.tipo === 'final') s.dur = EX_FINAL;
       else if (s.tipo === 'video') s.dur = (ex.medios[s.gol].dur - ex.medios[s.gol].ini) * 1000;
     });
+    if (ex.rv) { let sobra = 0; ex.pasos.forEach((s, i) => { // v445: cada paso dura lo que necesite el locutor
+      const d = rvDura(ex.rvB, rvFrases(ex.rv, ex.pasos, i)) * 1000 + sobra; sobra = 0;
+      if (s.tipo === 'minuto') { s.dur = Math.max(1500, Math.min(2500, d - 300)); sobra = Math.max(0, d - s.dur); }
+      else if (s.tipo === 'video') { s.extra = Math.max(0, d + 150 - s.dur); s.dur += s.extra; }
+      else s.dur = Math.max(s.dur, d + 300);
+    }); }
     ex.antes = []; let acum = 0;
     ex.pasos.forEach(s => { ex.antes.push(acum); acum += s.dur; });
     ex.total = acum;
@@ -13848,6 +13994,10 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     ex.raf = requestAnimationFrame(exBucle);
   }
   function exPaso0() { exEmpezarPaso(); }
+  function exDecirPaso() { // v445
+    if (!ex || !ex.rv || !ex.dest) return;
+    ex.rvFin = rvEncadenar(ex.ac, [ex.dest, ex.ac.destination], ex.rvB, rvFrases(ex.rv, ex.pasos, ex.i), ex.rvFin, ex.rvF = ex.rvF || []);
+  }
   function exParaAudio() { if (ex && ex.fuente) { try { ex.fuente.stop(); } catch (e) {} ex.fuente = null; } }
   // Carga el vídeo de un gol en el reproductor (se hace durante la pantalla del minuto, para que esté listo a tiempo)
   function exCargar(k) {
@@ -13870,6 +14020,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
       try { v.pause(); } catch (e) {}
       ex.t0 = performance.now();
       if (paso.tipo === 'minuto' && ex.medios[paso.gol]) exCargar(paso.gol);
+      exDecirPaso();
       return;
     }
     const x = ex.goles[paso.gol], med = ex.medios[paso.gol];
@@ -13879,19 +14030,21 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     } catch (e) {
       if (!ex || tok !== ex.tok) return;
       x.fallo = true; paso.tipo = 'tarjeta'; ex.total += 3200 - paso.dur; paso.dur = 3200;
-      ex.cambiando = false; ex.t0 = performance.now();
+      ex.cambiando = false; ex.t0 = performance.now(); exDecirPaso();
+      if (ex.rvFin) paso.dur = Math.max(3200, (ex.rvFin - ex.ac.currentTime) * 1000 + 200);
       return;
     }
     if (!ex || tok !== ex.tok) return;
     ex.cambiando = false; ex.t0 = performance.now();
-    v.onended = () => { if (ex && tok === ex.tok) exSiguiente(); };
+    v.onended = () => { setTimeout(() => { if (ex && tok === ex.tok) exSiguiente(); }, paso.extra ? Math.max(0, ((ex && ex.rvFin || 0) - (ex && ex.ac ? ex.ac.currentTime : 0)) * 1000 + 100) : 0); };
     try { await v.play(); } catch (e) {}
     if (!ex || tok !== ex.tok) return;
-    ex.ltT0 = performance.now();
+    ex.ltT0 = performance.now(); exDecirPaso();
     if (med.audio && ex.ac && ex.dest) {
       try {
         const s = ex.ac.createBufferSource(); s.buffer = med.audio;
-        s.connect(ex.dest); s.connect(ex.ac.destination);
+        const vol = ex.ac.createGain(); s.connect(vol); vol.connect(ex.dest); vol.connect(ex.ac.destination);
+        if (ex.rvFin > ex.ac.currentTime) { vol.gain.setValueAtTime(.35, ex.ac.currentTime); vol.gain.setValueAtTime(.35, ex.rvFin); vol.gain.linearRampToValueAtTime(1, ex.rvFin + .5); } // v445: bajito mientras habla el locutor
         s.start(0, Math.min(med.ini, Math.max(0, med.audio.duration - .05)));
         ex.fuente = s;
       } catch (e) {}
@@ -13966,6 +14119,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     if (!ex) return;
     ex.tok++;
     cancelAnimationFrame(ex.raf); exParaAudio();
+    (ex.rvF || []).forEach(s => { try { s.stop(); } catch (e) {} }); ex.rvF = [];
     if (ex.silencio) { try { ex.silencio.stop(); } catch (e) {} ex.silencio = null; }
     if (ex.rec && ex.rec.state !== 'inactive') { ex.cancelado = ex.cancelado || ex.fase !== 'parando'; try { ex.rec.stop(); } catch (e) {} }
     if (ex.stream) ex.stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
@@ -13984,6 +14138,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     exEstado(msg);
     document.getElementById('exAbajo').innerHTML = `<button type="button" class="ex-btn rojo" onclick="exReintentar()">↺ Volver a intentarlo</button><button type="button" class="ex-btn" onclick="cerrarExportar()">Cerrar</button>`;
   }
+  window.exLocutor = () => { rvOn = !(ex && ex.rv); try { localStorage.setItem(RV_KEY, rvOn ? '1' : '0'); } catch (e) {} window.exReintentar(); }; // v445
   window.exReintentar = () => { const pi = ex ? ex.pi : null; window.cerrarExportar(); if (pi != null) window.abrirExportarResumen(pi); };
   window.cerrarExportar = () => {
     if (ex) { ex.cancelado = true; exSoltar(true); }
@@ -14784,7 +14939,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   }
   // prio: 3 gol (corta lo que suene) · 2 inicio/descanso/final · 1 lo importante · 0 detalle (se descarta si hay algo sonando)
   function locDecir(claves, prio) {
-    if (locModo === 'off' || !tvActivo) return;
+    if (locModo === 'off' || !tvActivo || rs) return; // v445: con el resumen abierto habla el locutor del resumen
     claves = claves.filter(locHay);
     if (!claves.length) return;
     if (locSonando) {
@@ -23177,7 +23332,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v444</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v445</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   try { ajOsPintar(); } catch (e) {} // v435
@@ -23250,7 +23405,7 @@ window.ajActivarAvisos = async () => { try { await window.activarNotificacionesG
     <div class="rs-tap l" onclick="rsAnterior()"></div>
     <div class="rs-tap c" onclick="rsPausa()"></div>
     <div class="rs-tap r" onclick="rsSiguiente()"></div>
-    <div class="rs-top"><button type="button" id="rsSonidoBtn" onclick="rsSonido()" aria-label="Sonido">🔊</button><button type="button" onclick="cerrarResumen()" aria-label="Cerrar">✕</button></div>
+    <div class="rs-top"><button type="button" id="rsVozBtn" onclick="rvCambiar()" aria-pressed="false" hidden>🎙️ Poner locutor</button><button type="button" id="rsSonidoBtn" onclick="rsSonido()" aria-label="Sonido">🔊</button><button type="button" onclick="cerrarResumen()" aria-label="Cerrar">✕</button></div>
   </div>
   <video id="rsPre" preload="auto" muted playsinline style="display:none;"></video>
 </div>

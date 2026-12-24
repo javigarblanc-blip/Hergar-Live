@@ -3078,6 +3078,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
+  // v449 (solo visor) · 📷 Último partido (On fire) y Temporada se repintan cuando llegan las fotos: si llegaban después que el partido, se quedaba el dorsal.
   // v448 (solo visor) · 🆕 Novedades del visor: de vez en cuando, un globo pequeño sale del escudo de la cabecera; al tocarlo se despliega con 1 a 3 novedades y cada una abre lo suyo (al cerrarlo, su botón de Último partido se marca). Se escriben en NVD. También al pie de cada pestaña. ?novedades=1 lo enseña siempre (para probar). · Arreglado: «el día de partido, abrir siempre en Partido» (Mis ajustes) no se enteraba hasta que empezaba.
   // v447 (solo visor) · 🔍 Gol analizado: el tamaño de los aros se puede ajustar en cada momento (r y rs en goles-analizados.json).
   // v446 (solo visor) · 🔍 Gol de la jornada, analizado: bajo el resumen en Último partido, en Temporada → Partidos y en el reproductor de vídeos. El vídeo se para solo en los momentos clave, con zoom, aros, flechas y rótulo. Los análisis van en goles-analizados.json, uno por vídeo; el gol que no está ahí no enseña nada.
@@ -19565,6 +19566,8 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     if (ultimaLiga) { try { pintarLigaEquipos(ultimaLiga); renderLigaViewerJornada(); pintarLigaClasificacion(ultimaLiga); } catch (e) {} }
     try { pintarCabeceraPartido(ultimoMatchData); if (ultimoMatchData) pintarCampo(ultimoMatchData); } catch (e) {} // v211: escudos y fotos
     try { if (ultimaTemporada) pintarPartidos(ultimaTemporada); } catch (e) {} // v211: escudos del historial
+    try { if (ultimoMatchData) { pintarResumenUltimo(ultimoMatchData); pintarRecordsHoy(ultimoMatchData); } } catch (e) { console.error('Fotos (último partido):', e); } // v449: si las fotos llegan después que el partido
+    try { tmpCambio(); } catch (e) { console.error('Fotos (temporada):', e); } // v449
     if (tvActivo) tvRender();
   }, (err) => { console.error('Firebase fotos read error:', err); });
 
@@ -23540,7 +23543,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v448</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v449</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   try { ajOsPintar(); } catch (e) {} // v435

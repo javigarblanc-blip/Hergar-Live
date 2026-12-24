@@ -3078,6 +3078,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
+  // v450 (solo visor) · 🎬 Once inicial del resumen: cada niño en su sitio de la pizarra del inicio (las líneas de química salían cruzadas) y solo las parejas rodadas en grueso.
   // v449 (solo visor) · 📷 Último partido (On fire) y Temporada se repintan cuando llegan las fotos: si llegaban después que el partido, se quedaba el dorsal.
   // v448 (solo visor) · 🆕 Novedades del visor: de vez en cuando, un globo pequeño sale del escudo de la cabecera; al tocarlo se despliega con 1 a 3 novedades y cada una abre lo suyo (al cerrarlo, su botón de Último partido se marca). Se escriben en NVD. También al pie de cada pestaña. ?novedades=1 lo enseña siempre (para probar). · Arreglado: «el día de partido, abrir siempre en Partido» (Mis ajustes) no se enteraba hasta que empezaba.
   // v447 (solo visor) · 🔍 Gol analizado: el tamaño de los aros se puede ajustar en cada momento (r y rs en goles-analizados.json).
@@ -13221,7 +13222,10 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
         }
         out.once = { form: pts && form ? '1-' + form : null, js: lista.map(o => ({ id: o.x.id, dorsal: o.x.dorsal, nombre: o.x.nombre, fx: o.fx, fy: o.fy })) };
         // v406 · 🔗 enlaces de la química del once inicial (se encienden mientras salen los niños)
-        try { const r = qmDe(ultimaTemporada, p); if (r && r.q != null && r.tramos && r.tramos[0] && pts) { out.once.enl = r.tramos[0].enlaces.map(e => ({ a: String(e.a), b: String(e.b), v: e.v })); out.once.q = r.q; } } catch (e) {}
+        try { const r = qmDe(ultimaTemporada, p); if (r && r.q != null && r.tramos && r.tramos[0] && pts) { out.once.enl = r.tramos[0].enlaces.map(e => ({ a: String(e.a), b: String(e.b), v: e.v })); out.once.q = r.q;
+          // v450 · cada niño, en el hueco de la pizarra con la que se empezó (antes, en el puesto donde más jugó: si luego cambiaba de sitio, las líneas unían a niños que no estaban al lado)
+          const T0 = r.tramos[0], co0 = COORDENADAS_FORMACIONES[T0.form], sl0 = (T0.tit || []).map(String), hueco = out.once.js.map(j => sl0.indexOf(String(j.id)));
+          if (co0 && hueco.every(h => h >= 0 && co0[h])) { out.once.js.forEach((j, n) => { j.fx = co0[hueco[n]].x; j.fy = co0[hueco[n]].y; }); out.once.form = '1-' + T0.form; } } } catch (e) {}
       }
     } catch (e) { out.once = null; }
     // El partido en números (solo partidos con tiros apuntados)
@@ -13339,12 +13343,13 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     if (Array.isArray(O.enl) && O.enl.length) {
       const orden = {}; js.forEach((j, k) => { orden[String(j.id)] = k; });
       c.save(); c.lineCap = 'round';
-      O.enl.forEach(l => {
+      O.enl.slice().sort((p, q) => p.v - q.v).forEach(l => { // v450: las rodadas, encima
         const ka = orden[l.a], kb = orden[l.b]; if (ka == null || kb == null) return;
         const A = js[ka], B = js[kb], pr = exEase(exP(e, 350 + Math.max(ka, kb) * 90 + 300, 420)); if (pr <= 0) return;
         const ax = posX(A), ay = posY(A), bx = posX(B), by = posY(B);
         c.strokeStyle = l.v >= QM_RODADA ? '#2ed573' : l.v >= QM_CASI_NUEVA ? '#f5a623' : '#ff5c7a';
-        c.lineWidth = 6; c.globalAlpha = 0.9; c.setLineDash(l.v >= QM_CASI_NUEVA ? [] : [14, 12]);
+        const rod = l.v >= QM_RODADA; // v450: solo las rodadas en grueso; las demás, finas y suaves
+        c.lineWidth = rod ? 6 : 3; c.globalAlpha = rod ? 0.9 : 0.55; c.setLineDash(l.v >= QM_CASI_NUEVA ? [] : [9, 9]);
         c.beginPath(); c.moveTo(ax, ay); c.lineTo(ax + (bx - ax) * pr, ay + (by - ay) * pr); c.stroke();
       });
       c.restore();
@@ -23543,7 +23548,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v449</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v450</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   try { ajOsPintar(); } catch (e) {} // v435

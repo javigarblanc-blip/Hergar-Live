@@ -1550,6 +1550,23 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   #vsFranja .vs-fr button.ir i { font-style:normal; font-size:10px; font-weight:800; color:#1a1300; background:#f5c542; padding:2px 6px; border-radius:6px; }
   #vsFranja .vs-fr button.ir b { color:#f5c542; }
   #vsFranja .vs-fr button.x { flex:0 0 38px; width:38px; height:38px; border:0; border-radius:9px; background:transparent; color:#94a3b8; font-size:14px; cursor:pointer; }
+  /* v448 · 🆕 novedades del visor: globo que sale del escudo */
+  #nvdBox { position:relative; height:0; z-index:40; }
+  #nvdBox .nvd-g { position:absolute; left:6px; top:3px; display:flex; align-items:center; max-width:calc(100% - 12px); background:#fff; color:#1d1014; border-radius:16px; box-shadow:0 10px 26px rgba(0,0,0,.5); transform-origin:20px -8px; animation:nvdPop .4s cubic-bezier(.2,.9,.3,1.3) both; }
+  #nvdBox .nvd-g::before { content:''; position:absolute; left:13px; top:-6px; width:14px; height:14px; background:#fff; transform:rotate(45deg); border-radius:3px; }
+  #nvdBox .nvd-g.ab { right:6px; display:block; padding:8px 12px 4px 14px; animation:nvdAbre .28s ease-out both; }
+  #nvdBox button { font-family:'Inter',sans-serif; border:0; background:transparent; color:inherit; cursor:pointer; }
+  #nvdBox .ver { min-height:44px; padding:0 4px 0 14px; font-weight:800; font-size:14px; white-space:nowrap; } #nvdBox .ver b { color:#b41438; font-size:17px; }
+  #nvdBox .x { flex:none; width:44px; height:44px; font-size:14px; color:#6d5a5f; }
+  #nvdBox .nvd-c { display:flex; align-items:center; } #nvdBox .nvd-c b { flex:1; font-family:'Montserrat',sans-serif; font-weight:900; font-size:15px; color:#b41438; } #nvdBox .nvd-c .x { margin:-4px -10px -2px 0; }
+  .nvd-f { display:flex; align-items:center; gap:11px; width:100%; min-height:54px; padding:7px 0; text-align:left; border:0; border-top:1px solid #efe3e6 !important; background:transparent; font-family:'Inter',sans-serif; cursor:pointer; }
+  .nvd-f .e { flex:none; width:30px; font-size:23px; text-align:center; } .nvd-f .t { flex:1; min-width:0; font-size:13px; line-height:1.3; color:#5d4a50; } .nvd-f .t b { display:block; font-size:14.5px; color:#1d1014; } .nvd-f .k { font-weight:800; font-size:20px; color:#b41438; }
+  #vsHoja .nvd-f { border-top-color:rgba(255,255,255,.12) !important; } #vsHoja .nvd-f .t { color:#a9b6c8; } #vsHoja .nvd-f .t b { color:#fff; } #vsHoja .nvd-f .k { color:#ff8aa3; }
+  .nvd-luz { animation:nvdLuz 1s ease-in-out 3; }
+  @keyframes nvdPop { from { opacity:0; transform:scale(.3); } }
+  @keyframes nvdAbre { from { opacity:.4; transform:scale(.55); } }
+  @keyframes nvdLuz { 0%,100% { box-shadow:0 0 0 0 rgba(255,224,138,0); } 50% { box-shadow:0 0 0 4px #ffe08a; } }
+  @media (prefers-reduced-motion: reduce) { #nvdBox .nvd-g { animation:none; } .nvd-luz { animation:none; box-shadow:0 0 0 4px #ffe08a; } }
   #vsHoja { position:fixed; inset:0; z-index:975; display:none; align-items:flex-end; justify-content:center; background:rgba(0,0,0,.66); }
   #vsHoja.on { display:flex; animation:csCajaF .2s ease-out; }
   #vsHoja .vh-in { width:100%; max-width:480px; background:#141c2b; border-top:1px solid rgba(255,255,255,.14); border-radius:24px 24px 0 0; padding:10px 18px calc(22px + env(safe-area-inset-bottom,0px)); animation:csCajaS .25s ease-out; }
@@ -1691,6 +1708,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     <div style="text-align:center;"><button type="button" class="btn-modo-tv" onclick="abrirModoTV()">📺 Modo TV</button></div>
   </div>
   <div class="mini-cab" id="miniCab" onclick="cabFinaIrPartido()" role="button" aria-label="Ir a Partido"></div>
+  <div id="nvdBox"></div><!-- v448 · 🆕 globo de novedades -->
   <div id="nvLuces" aria-hidden="true"></div><!-- v360 · 🎄 luces de Navidad -->
   <div id="ftCab" aria-hidden="true"></div><!-- v361 · 🎉 confeti en la cabecera (Carnaval y campeones) -->
   <div class="cab269" id="cab269" role="button" aria-label="Volver arriba" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"></div>
@@ -2114,6 +2132,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     </div>
   </div>
   <div id="pstModal" class="pst-modal" role="dialog" aria-modal="true" aria-label="Póster de la vuelta"><div class="pst-in"><div class="pst-sel" id="pstSel"></div><div class="pst-img" id="pstImg"><div class="loader">Preparando el póster…</div></div><div class="pst-btns"><button type="button" onclick="pstDescargar('png')">⬇️ Imagen</button><button type="button" onclick="pstDescargar('pdf')">📄 PDF</button><button type="button" class="x" onclick="pstCerrar()">Cerrar</button></div></div></div>
+  <button type="button" class="vs-pie" id="nvdPie" onclick="nvdHoja()" style="display:none;">🆕 <b>Novedades del visor</b> <span>›</span></button><!-- v448 -->
   <button type="button" class="vs-pie" id="vsPie" onclick="vsAbrirHoja()"></button><!-- v358 · cambiar de visor -->
   <div class="marca-pie" aria-hidden="true">— C.D. HERGAR · SALAMANCA —</div><!-- v276 · marca del club -->
 </div>
@@ -3059,6 +3078,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
+  // v448 (solo visor) · 🆕 Novedades del visor: de vez en cuando, un globo pequeño sale del escudo de la cabecera; al tocarlo se despliega con 1 a 3 novedades y cada una abre lo suyo (al cerrarlo, su botón de Último partido se marca). Se escriben en NVD. También al pie de cada pestaña. ?novedades=1 lo enseña siempre (para probar). · Arreglado: «el día de partido, abrir siempre en Partido» (Mis ajustes) no se enteraba hasta que empezaba.
   // v447 (solo visor) · 🔍 Gol analizado: el tamaño de los aros se puede ajustar en cada momento (r y rs en goles-analizados.json).
   // v446 (solo visor) · 🔍 Gol de la jornada, analizado: bajo el resumen en Último partido, en Temporada → Partidos y en el reproductor de vídeos. El vídeo se para solo en los momentos clave, con zoom, aros, flechas y rótulo. Los análisis van en goles-analizados.json, uno por vídeo; el gol que no está ahí no enseña nada.
   // v445 (visor; frases desde la app v325) · 🎙️ Locutor en el 🎬 resumen del partido: apagado por defecto, con botón «🎙️ Poner locutor» dentro del resumen (se recuerda en ese móvil). Cuenta el partido gol a gol con las frases del resumen según lo que pasó (abre el marcador, empate, se pone por delante, el último…), sin repetir. El vídeo baja el sonido mientras habla y espera si el gol es muy corto. Con el locutor puesto también va en la descarga.
@@ -23439,7 +23459,7 @@ setTimeout(() => { try { ajFijosPintar(); } catch (e) { console.warn('Fijados:',
 // ── 🏠 pestaña al abrir ──
 function ajDiaDePartido() {
   try { if (mhEnJuego()) return true; } catch (e) {}
-  try { const p = proximoPartidoActual(); if (p && v260DiasDesde(p.fechaPartido || '') === 0) return true; } catch (e) {}
+  try { const d = proximoPartidoActual(); if (d && v260DiasDesde(d.p.fechaPartido || d.p.fecha || '') === 0) return true; } catch (e) {} // v448: miraba la fecha en d, no en d.p, y no se enteraba
   return false;
 }
 (function ajInicio() {
@@ -23520,7 +23540,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v445</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v448</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   try { ajOsPintar(); } catch (e) {} // v435
@@ -23566,6 +23586,81 @@ window.ajEfectos = (v) => {
   location.reload(); // los efectos se ponen (o se quitan) al arrancar
 };
 window.ajActivarAvisos = async () => { try { await window.activarNotificacionesGol(); } catch (e) {} ajPintar(); };
+
+// ════════ v448 · 🆕 NOVEDADES DEL VISOR ════════
+// Solo lo importante para las familias (de 1 a 3 por tanda, la más nueva primero). Para anunciar algo: añadir ARRIBA otra tanda
+// con su id (la fecha), hasta cuándo se anuncia y sus novedades: e, t (título), c (título corto, si va sola), s (frase),
+// hay() → dónde está (null si aún no hay datos), abrir(x), modal (la ventana que abre) y btn (su botón en Último partido).
+// El globo sale como mucho en 3 aperturas, hasta tocarlo o cerrarlo; nunca en día de partido, ni a quien entra por primera
+// vez, ni antes de 14 días desde la tanda anterior.
+const nvdUltimo = (ok) => { const P = (ultimaTemporada && ultimaTemporada.partidos) || []; for (let i = P.length - 1; i >= 0; i--) { try { if (P[i] && ok(P[i])) return i; } catch (e) {} } return null; };
+const NVD = [
+  { id: '2026-12-24', hasta: '2027-02-07', L: [
+    { e: '🔍', t: 'El gol de la jornada, analizado', c: 'Gol analizado', s: 'La jugada paso a paso, como en la tele', hay: () => nvdUltimo(p => gaGoles(p).length), abrir: (pi) => window.gaAbrir(pi, gaGoles(ultimaTemporada.partidos[pi])[0].gi), modal: 'gaModal', btn: '[onclick^="gaAbrir("]' },
+    { e: '🎙️', t: 'Resumen con locutor', c: 'Resumen con locutor', s: 'Ponle voz al resumen del partido', hay: () => nvdUltimo(rsHayResumen), abrir: (pi) => window.abrirResumenPartido(pi), modal: 'resumenTV', btn: '.btn-resumen' },
+    { e: '⏪', t: 'Rebobina el partido', c: 'Rebobina el partido', s: 'Vuelve a cualquier minuto con el dedo', hay: () => nvdUltimo(rbHay), abrir: (pi) => window.abrirRebobinar(pi), modal: 'rebModal', btn: '[onclick^="abrirRebobinar("]' }
+  ] }
+];
+const NVD_KEY = 'hergarLive_novedades', NVD_PRUEBA = /[?&]novedades=1/.test(location.search);
+function nvdLeer() { try { return JSON.parse(localStorage.getItem(NVD_KEY) || 'null') || {}; } catch (e) { return {}; } }
+function nvdGuardar(o) { try { localStorage.setItem(NVD_KEY, JSON.stringify(o)); return true; } catch (e) { return false; } }
+function nvdHay(k) { return NVD[k].L.map((n, i) => ({ n, i, k })).filter(x => { try { return x.n.hay() != null; } catch (e) { return false; } }); }
+function nvdFilas(L) { return L.map(x => `<button type="button" class="nvd-f" onclick="nvdIr(${x.k}, ${x.i})"><span class="e">${x.n.e}</span><span class="t"><b>${x.n.t}</b>${x.n.s}</span><span class="k">›</span></button>`).join(''); }
+function nvdFuera() { const b = document.getElementById('nvdBox'); if (b) b.innerHTML = ''; }
+window.nvdCerrar = () => { const o = nvdLeer(); o.visto = NVD[0].id; nvdGuardar(o); nvdFuera(); };
+window.nvdAbrir = () => {
+  const b = document.getElementById('nvdBox'), o = nvdLeer(); o.visto = NVD[0].id; nvdGuardar(o);
+  b.innerHTML = `<div class="nvd-g ab" role="region" aria-label="Novedades del visor"><div class="nvd-c"><b>🆕 Novedades del visor</b><button type="button" class="x" onclick="nvdCerrar()" aria-label="Cerrar novedades">✕</button></div>${nvdFilas(nvdHay(0))}</div>`;
+};
+window.nvdHoja = () => { // desde el pie: las últimas tandas
+  window.vsAbrirHoja(); const h = document.getElementById('vsHoja'); h.setAttribute('aria-label', 'Novedades del visor');
+  h.innerHTML = `<div class="vh-in"><div class="vh-asa"></div><div class="vh-t" style="margin-bottom:10px;">🆕 Novedades del visor</div>${nvdFilas(NVD.slice(0, 3).flatMap((_, k) => nvdHay(k)))}<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button></div>`;
+};
+window.nvdIr = (k, i) => {
+  const n = NVD[k].L[i], pi = n.hay(); window.nvdCerrar(); window.vsCerrarHoja();
+  if (pi == null) return;
+  n.abrir(pi);
+  const abierta = () => { const m = document.getElementById(n.modal); return !!m && m.classList.contains('on'); };
+  if (!abierta()) return;
+  // al cerrarla (y con el «atrás» ya en su sitio), a Partido, con su botón marcado un momento
+  const t = setInterval(() => {
+    if (abierta() || at399Nuestra() || at399Ignorar > 0) return;
+    clearInterval(t);
+    if (at399Abiertas().length || tvActivo) return;
+    if ((document.querySelector('.panel.active') || {}).id !== 'partido') showTab('partido');
+    setTimeout(() => {
+      const c = document.getElementById('resumenUltimoCard'); if (!c || !c.getClientRects().length) return;
+      let b = c.querySelector(n.btn); if (b && !b.getClientRects().length) b = null;
+      (b || c).scrollIntoView({ block: b ? 'center' : 'start', behavior: 'smooth' });
+      if (b) { b.classList.add('nvd-luz'); setTimeout(() => b.classList.remove('nvd-luz'), 3200); }
+    }, 350);
+  }, 300);
+};
+(function nvdInicio() {
+  const N = NVD[0], o = nvdLeer(), t0 = Date.now();
+  if (!window.__vsViejo && !o.visto && !o.id) { o.visto = N.id; nvdGuardar(o); } // primera visita: para él todo es nuevo
+  const hoy = new Date(), iso = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+  const toca = NVD_PRUEBA || (o.visto !== N.id && iso <= N.hasta && !(o.id === N.id && o.n >= 3) && !(o.id && o.id !== N.id && Date.now() - (o.ult || 0) < 14 * 864e5) && !/[?&](m|n|premios|tv|tq)=/.test(location.search));
+  let puesto = false;
+  setInterval(() => {
+    try {
+      if (document.hidden) return;
+      const pie = document.getElementById('nvdPie'), box = document.getElementById('nvdBox'), cab = document.getElementById('miniCab');
+      if (pie && pie.style.display === 'none' && ultimaTemporada && nvdHay(0).length) pie.style.display = '';
+      if (!toca || !box || !cab) return;
+      const bien = cab.getClientRects().length && !cab.classList.contains('vivo') && (NVD_PRUEBA || !ajDiaDePartido());
+      if (puesto) { box.style.display = bien ? '' : 'none'; return; }
+      if (!bien || !v260SplashOut || !ultimaTemporada || Date.now() - t0 < 4000 || (ultimoMatchData == null && Date.now() - t0 < 9000)) return;
+      if (celAbierta || tvActivo || window.scrollY > 60 || at399Abiertas().length || document.getElementById('vsElegir')) return;
+      const dd = document.getElementById('ddAviso'); if (dd && dd.classList.contains('on')) return; // primero, el dato del día
+      const L = nvdHay(0); if (!L.length || (L.length < N.L.length && Date.now() - t0 < 9000)) return;
+      puesto = true;
+      const a = nvdLeer(); if (!NVD_PRUEBA && a.visto === N.id) return;
+      if (!NVD_PRUEBA && !nvdGuardar({ id: N.id, n: a.id === N.id ? (a.n || 0) + 1 : 1, ult: Date.now(), visto: a.visto })) return; // si el móvil no guarda, mejor no salir cada vez
+      box.innerHTML = `<div class="nvd-g"><button type="button" class="ver" onclick="nvdAbrir()">🆕 ${L.length === 1 ? L[0].n.c : L.length + ' novedades'} <b>›</b></button><button type="button" class="x" onclick="nvdCerrar()" aria-label="Cerrar aviso">✕</button></div>`;
+    } catch (e) { console.error('Novedades:', e); }
+  }, 700);
+})();
 </script>
 <!-- v119 · REPRODUCTOR DE VÍDEO DE LOS GOLES -->
 <div id="videoGolModal" role="dialog" aria-modal="true" aria-label="Vídeo del gol">

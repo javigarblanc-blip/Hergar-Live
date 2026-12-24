@@ -2734,6 +2734,10 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   .rk383-todos.on { border-style:solid; border-color:#ff5c7a; color:#fff; background:rgba(255,92,122,.1); }
   .rk383-que { font-size:11px; color:#94a3b8; line-height:1.4; margin:0 0 10px; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.03); }
   .rk383-que b { color:#e2e8f0; }
+  .rk451-tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:13px; background:rgba(0,0,0,.35); margin-bottom:10px; }
+  .rk451-tabs[hidden] { display:none; }
+  .rk451-tabs button { min-width:0; min-height:42px; border:0; border-radius:10px; background:transparent; color:#cbd5e1; font:800 12.5px Montserrat,sans-serif; cursor:pointer; }
+  .rk451-tabs button.on { background:#b5173a; color:#fff; }
   #rk383Hoja { position:fixed; inset:0; z-index:9000; display:none; background:rgba(0,0,0,.55); }
   #rk383Hoja.ver { display:block; }
   #rk383Hoja .cj { position:absolute; left:0; right:0; bottom:0; max-height:80vh; overflow:auto; border-radius:18px 18px 0 0; background:#111722; border-top:1px solid rgba(255,255,255,.1); padding:10px 14px calc(18px + env(safe-area-inset-bottom)); }
@@ -3078,6 +3082,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
+  // v451 (solo visor) · 📊 Ranking: pestañas «Total» y «Normalizado» (a su ritmo, si hubiera jugado todos los minutos de la temporada; mínimo 25 % de los minutos) en goles, asistencias, pases clave, pases al área, regates, acciones defensivas, defensivas clave y puntos de sus goles.
   // v450 (solo visor) · 🎬 Once inicial del resumen: cada niño en su sitio de la pizarra del inicio (las líneas de química salían cruzadas) y solo las parejas rodadas en grueso.
   // v449 (solo visor) · 📷 Último partido (On fire) y Temporada se repintan cuando llegan las fotos: si llegaban después que el partido, se quedaba el dorsal.
   // v448 (solo visor) · 🆕 Novedades del visor: de vez en cuando, un globo pequeño sale del escudo de la cabecera; al tocarlo se despliega con 1 a 3 novedades y cada una abre lo suyo (al cerrarlo, su botón de Último partido se marca). Se escriben en NVD. También al pie de cada pestaña. ?novedades=1 lo enseña siempre (para probar). · Arreglado: «el día de partido, abrir siempre en Partido» (Mis ajustes) no se enteraba hasta que empezaba.
@@ -16384,6 +16389,29 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
       <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px; font-size:11px; color:#94a3b8;"><span>Acciones · valor del rival · cuenta</span><button type="button" onclick="event.stopPropagation(); abrirPerfilJugadorTemporada('${j.id}')" style="background:none; border:none; color:#ff5c7a; font-weight:800; font-size:11.5px; cursor:pointer;">Ver su ficha ›</button></div>
     </div>`;
   }
+  // ── v451 · 📊 Ranking normalizado: lo que llevaría cada niño, a su ritmo, si hubiera jugado todos los minutos de la temporada ──
+  const RKN_CRIT = ['goles', 'asistencias', 'pasesClave', 'pasesArea', 'regates', 'accionesDef', 'accionesDefClave', 'puntosGol'];
+  const RKN_MIN = 0.25; // mínimo: parte de los minutos de la temporada que hay que haber jugado
+  let rknOn = false;
+  function rknActivo(criterio) { return rknOn && RKN_CRIT.includes(criterio); }
+  // Los partidos cargados a mano no tienen detalle de acciones: en las acciones no cuentan ni sus minutos.
+  // Tampoco cuenta el partido en que un jugador de campo hizo de portero (misma regla que en el resto de estadísticas de campo).
+  function rknTemporada(t, criterio, ptsT) {
+    const js = Object.values(t.jugadores || {});
+    const ps = (t.partidos || []).filter(p => ['goles', 'asistencias', 'puntosGol'].includes(criterio) || !p.manual);
+    const total = ps.reduce((s, p) => s + mmDuracion(p, js.map(j => ptsHistDe(j, p)).filter(Boolean).map(h => ({ mins: Number(h.mins) || 0 }))), 0);
+    const res = {};
+    js.forEach(j => {
+      const mins = ps.reduce((s, p) => { const h = ptsHistDe(j, p); return s + (h && !partidoPorteroDeCampo(j, h) ? Number(h.mins) || 0 : 0); }, 0);
+      const n = criterio === 'puntosGol'
+        ? (((ptsT && ptsT.jugadores[j.id]) || {}).lista || []).reduce((s, x) => s + (partidoPorteroDeCampo(j, ptsHistDe(j, x.p)) ? 0 : x.v), 0)
+        : Number(estSinPartidosPortero(j)[criterio]) || 0;
+      res[j.id] = { n, mins, v: mins > 0 ? n / mins * total : 0 };
+    });
+    return { total, min: Math.ceil(total * RKN_MIN), j: res };
+  }
+  window.rknElegir = (on) => { rknOn = !!on; rerenderRanking(); };
+
   function pintarRanking(temporada) {
     const jugadores = Object.values(temporada.jugadores || {});
     jugadores.forEach(j => {
@@ -16480,6 +16508,14 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     if (esAcc) lista = lista.filter(j => (Number(j[criterio]) || 0) > 0);
     if (esTarj) lista = lista.filter(j => (Number(j.amarillas) || 0) + (Number(j.rojas) || 0) > 0);
     const enObservacion = esImpacto ? jugadores.filter(j => (j.minutos || 0) < minRanking).sort((a,b) => (b.minutos || 0) - (a.minutos || 0)) : [];
+    // v451 · pestaña «Normalizado»
+    const rkn = rknActivo(criterio) ? rknTemporada(temporada, criterio, ptsT) : null;
+    let rknObs = [];
+    if (rkn) {
+      const con = jugadores.filter(j => rkn.j[j.id].n > 0);
+      lista = con.filter(j => rkn.j[j.id].mins >= rkn.min).sort((a, b) => rkn.j[b.id].v - rkn.j[a.id].v);
+      rknObs = con.filter(j => rkn.j[j.id].mins < rkn.min).sort((a, b) => rkn.j[b.id].mins - rkn.j[a.id].mins);
+    } else
     lista.sort((a,b) => getVal(b) - getVal(a));
     const cont = document.getElementById('rankingLista');
     if (jugadores.length === 0) { cont.innerHTML = '<div class="loader">Sin datos de temporada todavía</div>'; return; }
@@ -16505,13 +16541,14 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     etiquetaVal.cuota = j => { const v = valPeso(j); return `<span style="color:${(v ?? 0) >= 1 ? '#2ed573' : '#ff5c7a'};">${pesoFmtCuota(v)}</span>`; };
     const f1m = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1).replace('.', ',');
     etiquetaVal.mvp = j => { const r = mvpT[j.id]; return `<span style="color:${r.tot >= 0 ? '#f5c542' : '#ff5c7a'};">${f1m(r.tot)}</span>${r.mvps ? `<span style="font-size:10.5px; color:#cbd5e1; margin-left:6px;">⭐${r.mvps}</span>` : ''}<div style="font-size:9.5px; color:#94a3b8; text-align:right;">sin ajuste ${f1m(r.bruto)}</div>`; };
-    const getEtiqueta = etiquetaVal[criterio] || etiquetaVal.pond;
+    const rknLleva = j => `lleva ${rkn.j[j.id].n} en ${rkn.j[j.id].mins}'`;
+    const getEtiqueta = rkn ? j => `<div style="text-align:right;">${rkn.j[j.id].v.toFixed(1).replace('.', ',')}</div><div style="font-size:10px; font-weight:600; color:#a9b4c4; text-align:right;">${rknLleva(j)}</div>` : (etiquetaVal[criterio] || etiquetaVal.pond);
     // v347 · la cifra de algunos rankings abre su desglose partido a partido (el resto de la fila sigue abriendo la ficha)
     const dk347 = { pond: 'imp', goles: 'goles', asistencias: 'asis', minutos: 'min', partidos: 'min', pasesClave: 'pc', pasesArea: 'pa', regates: 'reg', accionesDef: 'def', accionesDefClave: 'defC', paradas: 'par', peso: 'peso' }[criterio || 'pond'];
     // v383 · barra suave de fondo (lo cerca que está del primero) en los rankings de una cifra simple
     const num383 = { minutos: j => j.minutos || 0, partidos: j => j.partidos || 0, goles: j => j.goles || 0, asistencias: j => j.asistencias || 0, pond: j => j._pond || 0 };
     RK_ACC.forEach(k => { num383[k] = j => Number(j[k]) || 0; });
-    const nf383 = num383[criterio], max383 = nf383 ? Math.max(0, ...lista.map(nf383)) : 0;
+    const nf383 = rkn ? j => rkn.j[j.id].v : num383[criterio], max383 = nf383 ? Math.max(0, ...lista.map(nf383)) : 0;
     const MED384 = ['#f5c542', '#cbd5e1', '#d97706'];
     const cara384 = (j, i) => { const col = i < 3 ? MED384[i] : 'rgba(255,255,255,.18)', f = fotoNinoV(j.id), ini = escHtml(((j.name || '?').trim()[0] || '?').toUpperCase());
       return `<span class="rk384-av" style="border-color:${col};${i < 3 ? ` box-shadow:0 0 0 2px ${col}33;` : ''}">${f ? `<img src="${f}" alt="">` : `<b>${ini}</b>`}${j.dorsal != null && j.dorsal !== '' ? `<i>${escHtml(String(j.dorsal))}</i>` : ''}</span>`; };
@@ -16554,7 +16591,17 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     }
     // v311 · la explicación de cada ranking va solo en la ⓘ; aquí solo quedan los avisos que dependen de los datos
     const rkNota = (t) => t ? `<div style="font-size:11px; line-height:1.45; color:#94a3b8; margin:0 0 8px;">${t}</div>` : '';
-    if (esMvp) {
+    if (rkn) {
+      if (!lista.length) cont.innerHTML = `<div class="loader">${rknObs.length ? `Aún nadie llega a ${rkn.min} minutos` : 'Aún no hay datos'}</div>`;
+      if (rknObs.length) cont.innerHTML += `<div style="margin-top:12px; padding:10px 12px; border:1px dashed rgba(255,255,255,.18); border-radius:12px;">
+        <div style="font-family:'Montserrat',sans-serif; font-weight:800; font-size:12px; color:#e2e8f0;">En observación</div>
+        <div style="font-size:11px; color:#a9b4c4; margin:2px 0 4px;">Menos de ${rkn.min}' jugados: aún es pronto para calcularlo</div>
+        ${rknObs.map(j => `<div class="rank-row" onclick="abrirPerfilJugadorTemporada('${j.id}')" style="cursor:pointer;">
+          <div class="rank-name">${escHtml((j.name || '').split(' ')[0])}</div>
+          <div style="font-size:11.5px; color:#cbd5e1;">${rknLleva(j)}</div>
+        </div>`).join('')}
+      </div>`;
+    } else if (esMvp) {
       // sin nota
     } else if (esWpa) {
       if (!lista.length) cont.innerHTML = '<div class="loader">Aún no hay goles con minuto</div>';
@@ -19648,6 +19695,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
         ].join(''); })()],
       'orden-impacto': [P(`<strong>Impacto por 70 min</strong> = impacto acumulado ÷ minutos jugados × 70, para poder comparar a quien juega más con quien juega menos.`, `Hacen falta <strong>${R.minMinutosRanking || 35} minutos</strong> acumulados para entrar en el ranking de impacto. Hasta entonces, el niño aparece en «en observación».`)],
       mvp: [mvpExplicacionHTML(R.minMinutosMVP || 10)],
+      'normalizado': [P(`<strong>Normalizado</strong> = lo que lleva ÷ sus minutos jugados × los minutos de todos los partidos de la temporada. Quien ha jugado la mitad y lleva 2 regates, sale con 4.`, `Es una proyección para comparar a todos por igual, no lo que ha hecho de verdad: eso está en «Total» y debajo de cada cifra.`, `Hace falta haber jugado al menos el <strong>${Math.round(RKN_MIN * 100)} % de los minutos</strong>. Con menos, el niño aparece en «En observación».`, `En pases, regates y acciones defensivas no cuentan los partidos cargados a mano, porque no tienen ese detalle. Si un jugador de campo hizo de portero, ese partido tampoco cuenta.`)],
       'ranking-mvp': [P(`Suma todo lo que hace cada niño en la temporada, juegue lo que juegue: goles, asistencias, tiros, pases, regates, acciones defensivas y paradas, con los fallos restando. Sin la parte de equipo (goles a favor y en contra, tiros del rival, portería a cero).`, `Cada partido vale más cuanto mejor era el rival: <strong>jornadas 1-3</strong>, ×1; <strong>jornadas 4-8</strong>, según la clasificación antes del partido (6 % por puesto de diferencia); <strong>desde la 9</strong>, según los puntos Elo antes del partido (60 puntos = 10 %). Como mucho, de ×0,5 a ×1,5.`, `No hay mínimo de minutos: quien juega poco suma poco. ⭐ = veces MVP. Tocando a un niño se ve partido a partido.`)],
       once: [P(`El mejor once por su <strong>peso en el equipo</strong> en cada línea: cómo ha estado cada niño frente a sus compañeros del mismo partido (por 70'), así que ni las goleadas ni jugar más minutos lo inflan. A quien ha jugado poco se le acerca a la media sumándole 70' de relleno al nivel medio.`, `Se puede ver la <strong>temporada</strong> (mínimo 70' en la línea), <strong>esta vuelta</strong> o los <strong>últimos 5 partidos</strong> (mínimo 35'). Si un partido jugó en varias líneas, cuenta en cada una por los minutos que estuvo. <strong>A las puertas</strong>: los dos siguientes de cada línea.`)],
       peso: [pesoExplicacionHTML(R.minMinutosRanking || 35)],
@@ -19695,6 +19743,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     { id: 'penaltis', b: 'imp', t: 'Penaltis', kw: 'penalti penaltis provocar fallar parar' },
     { id: 'orden-impacto', b: 'imp', t: 'Cómo se ordena el Ranking de impacto', kw: 'ranking impacto x70 70 minutos observacion minimo' },
     { id: 'mvp', b: 'imp', t: '⭐ MVP del partido', kw: 'mvp mejor jugador partido' },
+    { id: 'normalizado', b: 'jug', t: '📊 Ranking normalizado', kw: 'ranking normalizado total proyeccion minutos ritmo observacion' },
     { id: 'ranking-mvp', b: 'imp', t: '🏅 Ranking MVP', kw: 'ranking mvp acciones bruto rival valor elo' },
     { id: 'once', b: 'imp', t: '🏅 Once ideal', kw: 'once ideal mejor once' },
     { id: 'peso', b: 'jug', t: '⚖️ Peso en el equipo y cuota de acciones', kw: 'peso equipo cuota acciones companeros' },
@@ -19753,7 +19802,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { const caja = document.getElementById('csCaja'); if (caja && caja.classList.contains('on')) csCerrarCaja(); } });
   // ⓘ junto al desplegable del Ranking: la explicación del ranking elegido
   const CS_RANKING = { mvp: 'ranking-mvp', pond: 'orden-impacto', puntosGol: 'puntos', clave: 'momentos', wpa: 'pro', peso: 'peso', cuota: 'peso', masmenos: 'puntos', tirosCampo: 'pro', companeros: 'companeros', echa: 'momentos', b2b: 'b2b' };
-  window.csRankingI = () => { const v = (document.getElementById('rankingCriterioSelect') || {}).value || 'mvp'; abrirComoSeCalcula(CS_RANKING[v] || 'suma'); };
+  window.csRankingI = () => { const v = (document.getElementById('rankingCriterioSelect') || {}).value || 'mvp'; abrirComoSeCalcula(rknActivo(v) ? 'normalizado' : CS_RANKING[v] || 'suma'); };
   // ⓘ en los títulos de las tarjetas que tienen explicación (se ponen solas cada vez que se pinta una tarjeta)
   const CS_TITULOS = [
     [/^Momentum/, 'dominio'], [/Probabilidad de ganar/, 'probabilidad'], [/^Clasificación$/, 'pro'],
@@ -19810,6 +19859,9 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     fila.insertBefore(todos, sel);
     const que = document.createElement('div'); que.id = 'rk383Que'; que.className = 'rk383-que'; que.setAttribute('data-n340-no', '');
     fila.parentNode.insertBefore(que, fila.nextSibling);
+    const tabs = document.createElement('div'); tabs.id = 'rk451Tabs'; tabs.className = 'rk451-tabs'; tabs.hidden = true; // v451
+    tabs.innerHTML = '<button type="button" onclick="rknElegir(false)">Total</button><button type="button" onclick="rknElegir(true)">Normalizado</button>';
+    fila.parentNode.insertBefore(tabs, que);
     const hoja = document.createElement('div'); hoja.id = 'rk383Hoja'; hoja.onclick = (e) => { if (e.target === hoja) rk383Hoja(false); };
     document.body.appendChild(hoja);
     rk383Sync();
@@ -19820,7 +19872,9 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     const rap = RK383_RAPIDOS.some(r => r[0] === v);
     document.querySelectorAll('#rk383Chips button').forEach(b => b.classList.toggle('on', b.dataset.k === v));
     const td = document.getElementById('rk383Todos'); if (td) { td.classList.toggle('on', !rap); td.textContent = rap ? `☰ Todos los rankings (${sel.options.length}) ▾` : `☰ ${nom} · cambiar ▾`; }
-    const q = document.getElementById('rk383Que'); if (q) q.innerHTML = RK383_QUE[v] ? `<b>${escHtml(nom.replace(/^Ranking\s+/, ''))}:</b> ${RK383_QUE[v]}` : '';
+    const nor = rknActivo(v), tb = document.getElementById('rk451Tabs'); // v451
+    if (tb) { tb.hidden = !RKN_CRIT.includes(v); [...tb.children].forEach((b, i) => { const on = (i === 1) === nor; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+    const q = document.getElementById('rk383Que'); if (q) q.innerHTML = nor ? `<b>${escHtml(nom)}, normalizado:</b> los que llevaría cada uno, a su ritmo, si todos hubieran jugado todos los minutos.` : RK383_QUE[v] ? `<b>${escHtml(nom.replace(/^Ranking\s+/, ''))}:</b> ${RK383_QUE[v]}` : '';
   }
   window.rk383Hoja = (a) => rk383Hoja(a);
   window.rk383Elegir = (k) => { const sel = rk383Sel(); if (!sel) return; sel.value = k; rk383Hoja(false); rerenderRanking(); };
@@ -23548,7 +23602,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v450</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v451</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   try { ajOsPintar(); } catch (e) {} // v435

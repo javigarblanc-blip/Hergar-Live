@@ -1861,6 +1861,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
             <option value="partidos">📋 Partidos</option>
             </optgroup>
             <optgroup label="Sus acciones">
+            <option value="produccion">⚔️ Producción ofensiva</option>
             <option value="pasesClave">🔑 Pases clave</option>
             <option value="pasesArea">📯 Pases al área</option>
             <option value="regates">🌀 Regates</option>
@@ -2735,6 +2736,8 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   .rk383-que { font-size:11px; color:#94a3b8; line-height:1.4; margin:0 0 10px; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.03); }
   .rk383-que b { color:#e2e8f0; }
   .rk451-tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border-radius:13px; background:rgba(0,0,0,.35); margin-bottom:10px; }
+  .rk452-d { font:600 11px Inter,sans-serif; color:#a9b4c4; margin-top:3px; white-space:normal; line-height:1.45; }
+  .rk452-d span { white-space:nowrap; margin-right:7px; }
   .rk451-tabs[hidden] { display:none; }
   .rk451-tabs button { min-width:0; min-height:42px; border:0; border-radius:10px; background:transparent; color:#cbd5e1; font:800 12.5px Montserrat,sans-serif; cursor:pointer; }
   .rk451-tabs button.on { background:#b5173a; color:#fff; }
@@ -3082,6 +3085,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
+  // v452 (solo visor) · ⚔️ Producción ofensiva: gol 2, asistencia 2, pase clave 1, pase al área 1 y tiro a puerta sin gol 1 (el gol ya se apunta como tiro a puerta: no cuenta dos veces). Ranking nuevo en «Sus acciones» (Total y Normalizado), primera línea del bloque Ataque de la ficha con sus puestos, y desglose partido a partido.
   // v451 (solo visor) · 📊 Ranking: pestañas «Total» y «Normalizado» (a su ritmo, si hubiera jugado todos los minutos de la temporada; mínimo 25 % de los minutos) en goles, asistencias, pases clave, pases al área, regates, acciones defensivas, defensivas clave y puntos de sus goles.
   // v450 (solo visor) · 🎬 Once inicial del resumen: cada niño en su sitio de la pizarra del inicio (las líneas de química salían cruzadas) y solo las parejas rodadas en grueso.
   // v449 (solo visor) · 📷 Último partido (On fire) y Temporada se repintan cuando llegan las fotos: si llegaban después que el partido, se quedaba el dorsal.
@@ -5014,7 +5018,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
         const imp = (stats.impactoPond || 0), sImp = (imp > 0 ? '+' : '') + imp.toFixed(1).replace('.', ',');
         tres = `<div ${d347Attr(stats.id, 'imp')} style="cursor:pointer; display:grid;">` + caja(`<span class="d347-u">${sImp}</span>`, "impacto por 70'", X.rank ? `${X.rank}.º del equipo` : '', true) + '</div>' + pmin + mvp; // v347
       }
-      const filasAt = fdStatRow('⚽', 'Goles', t.goles, mt, 'goles') + fdEficaciaRow(t) + fdStatRow('👟', 'Asistencias', t.asistencias, mt, 'asis') + fdStatRow('🔑', 'Pases clave', t.pasesClave, mt, 'pc') + fdStatRow('📯', 'Pases al área', t.pasesArea, mt, 'pa')
+      const filasAt = (X.prod || '') + fdStatRow('⚽', 'Goles', t.goles, mt, 'goles') + fdEficaciaRow(t) + fdStatRow('👟', 'Asistencias', t.asistencias, mt, 'asis') + fdStatRow('🔑', 'Pases clave', t.pasesClave, mt, 'pc') + fdStatRow('📯', 'Pases al área', t.pasesArea, mt, 'pa')
         + fdStatRow('🌀', 'Regates / jugadas individuales', t.regates, mt, 'reg') + (t.palos ? fdStatRow('🪵', 'Tiros al palo', t.palos, mt) : '') + (t.fuerasJuego ? fdStatRow('🚩', 'Fueras de juego', t.fuerasJuego, mt) : '');
       const filasDef = stats.esPortero
         ? fdStatRow('🥅', 'Goles recibidos', t.golesRecibidos, mt) + fdPorteroFilas(stats) + (stats.porteroClaveHTML || '') + fdStatRow('🧤', 'Paradas', t.paradas, mt, 'par') + fdStatRow('✋', 'De ellas, difíciles', t.paradasDificiles, mt, 'parD')
@@ -11511,6 +11515,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
       comp: (vsS() ? '' : fdTry(() => mhQuimicaHTML(ultimaTemporada, j, true), 'Socios en el campo')) + fdTry(() => companeroJugadorHTML(ultimaTemporada, j, true, '#f5a623'), 'Compañeros') + fdTry(() => sociosJugadorHTML(ultimaTemporada, j.name), 'Socios') + fdTry(() => pegamentoJugadorHTML(ultimaTemporada, j), 'Pegamento'),
       peso: fdTry(() => pesoJugadorHTML(ultimaTemporada, j, mmin, '#f5a623'), 'Peso') + fdTry(() => puntosMasMenosHTML(ultimaTemporada, j, mmin, '#f5a623'), 'Puntos/más-menos') + fdTry(() => proJugadorHTML(ultimaTemporada, ultimaLiga, j, mmin, '#f5a623'), 'Victorias añadidas')
         + fdTry(() => claveEchaHTML(ultimaTemporada, j, '#f5a623'), 'Momento clave') + fdTry(() => grandesJugadorHTML(ultimaTemporada, ultimaLiga, j), 'Grandes') + fdTry(() => b2bJugadorHTML(ultimaTemporada, j), 'Box-to-box') + fdTry(() => cadenasJugadorHTML(ultimaTemporada, j), 'Cadenas'),
+      prod: fdTry(() => poFichaHTML(ultimaTemporada, j), 'Producción ofensiva'), // v452
       hitos: fdTry(() => hitosFichaHTML(ultimaTemporada, j), 'Hitos') // v231
     };
     try { // puesto en el equipo por impacto a 70' (mismo mínimo de minutos que el Ranking) y minutos posibles
@@ -16390,10 +16395,38 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     </div>`;
   }
   // ── v451 · 📊 Ranking normalizado: lo que llevaría cada niño, a su ritmo, si hubiera jugado todos los minutos de la temporada ──
-  const RKN_CRIT = ['goles', 'asistencias', 'pasesClave', 'pasesArea', 'regates', 'accionesDef', 'accionesDefClave', 'puntosGol'];
+  const RKN_CRIT = ['goles', 'asistencias', 'produccion', 'pasesClave', 'pasesArea', 'regates', 'accionesDef', 'accionesDefClave', 'puntosGol'];
   const RKN_MIN = 0.25; // mínimo: parte de los minutos de la temporada que hay que haber jugado
   let rknOn = false;
   function rknActivo(criterio) { return rknOn && RKN_CRIT.includes(criterio); }
+  // v452 · ⚔️ Producción ofensiva (mismos puntos que el ataque del Box-to-box, sin el regate)
+  function poCuenta(g, as, pc, pa, tp) { return { g, as, pc, pa, tp, n: 2 * g + 2 * as + pc + pa + tp }; }
+  function poDe(j) { // temporada: los goles de partidos cargados a mano cuentan, pero no tienen tiro apuntado
+    const N = k => Number(j[k]) || 0, gt = j.golesConTiros !== undefined ? N('golesConTiros') : N('goles');
+    return poCuenta(N('goles'), N('asistencias'), N('pasesClave'), N('pasesArea'), Math.max(0, N('disparosPuerta') - gt));
+  }
+  function poPartido(h) { // un partido
+    if (!h) return null;
+    const a = h.acc || {}, N = v => Number(v) || 0;
+    return poCuenta(N(h.goles), N(h.asistencias), N(a.pc), N(a.pa), Math.max(0, N(a.dp) - N(h.goles)));
+  }
+  function poDetalle(o) { return [['⚽', o.g], ['👟', o.as], ['🔑', o.pc], ['📯', o.pa], ['🎯', o.tp]].filter(x => x[1] > 0).map(x => `<span>${x[0]} ${x[1]}</span>`).join(''); }
+  // sus puestos en el Ranking: en Total y en Normalizado (null si no llega al mínimo de minutos)
+  function poPuestos(t, j) {
+    const js = Object.values(t.jugadores || {}), pos = (L) => { const k = L.findIndex(x => String(x.id) === String(j.id)); return k >= 0 ? k + 1 : null; };
+    const R = rknTemporada(t, 'produccion');
+    return { total: pos(js.filter(x => poDe(x).n > 0).sort((a, b) => poDe(b).n - poDe(a).n)),
+      nor: pos(js.filter(x => R.j[x.id].n > 0 && R.j[x.id].mins >= R.min).sort((a, b) => R.j[b.id].v - R.j[a.id].v)) };
+  }
+  function poFichaHTML(t, j) {
+    const o = poDe(j); if (!o.n) return '';
+    const P = poPuestos(t, j);
+    return `<div class="fd-stat-row" ${d347Attr(j.id, 'prod')} style="cursor:pointer; border-color:rgba(255,92,122,.45); background:rgba(180,20,56,.16);">
+      <div class="ic">⚔️</div>
+      <div class="label"><div class="nom">Producción ofensiva</div><div class="ratio" style="color:#cbd5e1;">${P.total ? `${P.total}.º del equipo` : ''}${P.nor ? ` · normalizado, ${P.nor}.º` : ''}</div></div>
+      <div class="total d347-u">${o.n}</div>
+    </div>`;
+  }
   // Los partidos cargados a mano no tienen detalle de acciones: en las acciones no cuentan ni sus minutos.
   // Tampoco cuenta el partido en que un jugador de campo hizo de portero (misma regla que en el resto de estadísticas de campo).
   function rknTemporada(t, criterio, ptsT) {
@@ -16405,6 +16438,8 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
       const mins = ps.reduce((s, p) => { const h = ptsHistDe(j, p); return s + (h && !partidoPorteroDeCampo(j, h) ? Number(h.mins) || 0 : 0); }, 0);
       const n = criterio === 'puntosGol'
         ? (((ptsT && ptsT.jugadores[j.id]) || {}).lista || []).reduce((s, x) => s + (partidoPorteroDeCampo(j, ptsHistDe(j, x.p)) ? 0 : x.v), 0)
+        : criterio === 'produccion'
+        ? Math.max(0, poDe(estSinPartidosPortero(j)).n - (t.partidos || []).filter(p => p.manual).reduce((s, p) => { const h = ptsHistDe(j, p); return s + (h && !partidoPorteroDeCampo(j, h) ? poPartido(h).n : 0); }, 0))
         : Number(estSinPartidosPortero(j)[criterio]) || 0;
       res[j.id] = { n, mins, v: mins > 0 ? n / mins * total : 0 };
     });
@@ -16430,6 +16465,8 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     const RK_ACC = ['pasesClave', 'pasesArea', 'regates', 'accionesDef', 'accionesDefClave', 'paradas'];
     const esAcc = RK_ACC.includes(criterio), esTarj = criterio === 'tarjetas';
     RK_ACC.forEach(k => { valorPorCriterio[k] = j => (Number(j[k]) || 0) + (Number(j[k]) || 0) / 1000 / Math.max(1, j.partidos || 1); });
+    const esProd = criterio === 'produccion'; // v452
+    valorPorCriterio.produccion = j => poDe(j).n;
     valorPorCriterio.tarjetas = j => (Number(j.rojas) || 0) * 100 + (Number(j.amarillas) || 0);
     // v132: Peso en el equipo y Cuota de acciones (mismo mínimo de minutos que el impacto)
     const esPesoCuota = criterio === 'peso' || criterio === 'cuota';
@@ -16505,6 +16542,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     if (esComp) lista = lista.filter(j => valComp(j) && valComp(j).efecto != null && valComp(j).efecto > 0);
     if (esB2b) lista = lista.filter(j => valB2b(j) && valB2b(j).n > 0);
     if (esMvp) lista = lista.filter(j => mvpT[j.id]);
+    if (esProd) lista = lista.filter(j => poDe(j).n > 0);
     if (esAcc) lista = lista.filter(j => (Number(j[criterio]) || 0) > 0);
     if (esTarj) lista = lista.filter(j => (Number(j.amarillas) || 0) + (Number(j.rojas) || 0) > 0);
     const enObservacion = esImpacto ? jugadores.filter(j => (j.minutos || 0) < minRanking).sort((a,b) => (b.minutos || 0) - (a.minutos || 0)) : [];
@@ -16528,6 +16566,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     };
     const rkMedia = (v, j) => { const pj = Number(j.partidos) || 0; return pj ? `<div style="font-size:9.5px; color:#94a3b8; text-align:right;">${(v / pj).toFixed(1).replace('.', ',')} por partido</div>` : ''; };
     RK_ACC.forEach(k => { etiquetaVal[k] = j => { const v = Number(j[k]) || 0; return `${v}${rkMedia(v, j)}`; }; });
+    etiquetaVal.produccion = j => { const v = poDe(j).n; return `${v}${rkMedia(v, j)}`; };
     etiquetaVal.tarjetas = j => `<span style="display:inline-flex; gap:8px; align-items:center;">${(j.amarillas || 0) ? `<span><span style="display:inline-block; width:8px; height:11px; border-radius:2px; background:#f5c518; vertical-align:-1px;"></span> ${j.amarillas}</span>` : ''}${(j.rojas || 0) ? `<span><span style="display:inline-block; width:8px; height:11px; border-radius:2px; background:#e74c3c; vertical-align:-1px;"></span> ${j.rojas}</span>` : ''}</span>`;
     etiquetaVal.wpa = j => { const r = valWpa(j); return `<span style="color:${r.v >= 0 ? '#2ed573' : '#ff5c7a'};">${proFmt(r.v, 2)}</span>`; };
     etiquetaVal.tirosCampo = j => { const r = valTC(j); return `<span style="color:${tcT.media == null || r.cuota >= tcT.media ? '#2ed573' : '#ff5c7a'};">${proPct(r.cuota)}</span>`; };
@@ -16544,17 +16583,18 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     const rknLleva = j => `lleva ${rkn.j[j.id].n} en ${rkn.j[j.id].mins}'`;
     const getEtiqueta = rkn ? j => `<div style="text-align:right;">${rkn.j[j.id].v.toFixed(1).replace('.', ',')}</div><div style="font-size:10px; font-weight:600; color:#a9b4c4; text-align:right;">${rknLleva(j)}</div>` : (etiquetaVal[criterio] || etiquetaVal.pond);
     // v347 · la cifra de algunos rankings abre su desglose partido a partido (el resto de la fila sigue abriendo la ficha)
-    const dk347 = { pond: 'imp', goles: 'goles', asistencias: 'asis', minutos: 'min', partidos: 'min', pasesClave: 'pc', pasesArea: 'pa', regates: 'reg', accionesDef: 'def', accionesDefClave: 'defC', paradas: 'par', peso: 'peso' }[criterio || 'pond'];
+    const dk347 = { pond: 'imp', goles: 'goles', asistencias: 'asis', minutos: 'min', partidos: 'min', pasesClave: 'pc', pasesArea: 'pa', regates: 'reg', accionesDef: 'def', accionesDefClave: 'defC', paradas: 'par', peso: 'peso', produccion: 'prod' }[criterio || 'pond'];
     // v383 · barra suave de fondo (lo cerca que está del primero) en los rankings de una cifra simple
     const num383 = { minutos: j => j.minutos || 0, partidos: j => j.partidos || 0, goles: j => j.goles || 0, asistencias: j => j.asistencias || 0, pond: j => j._pond || 0 };
     RK_ACC.forEach(k => { num383[k] = j => Number(j[k]) || 0; });
+    num383.produccion = j => poDe(j).n;
     const nf383 = rkn ? j => rkn.j[j.id].v : num383[criterio], max383 = nf383 ? Math.max(0, ...lista.map(nf383)) : 0;
     const MED384 = ['#f5c542', '#cbd5e1', '#d97706'];
     const cara384 = (j, i) => { const col = i < 3 ? MED384[i] : 'rgba(255,255,255,.18)', f = fotoNinoV(j.id), ini = escHtml(((j.name || '?').trim()[0] || '?').toUpperCase());
       return `<span class="rk384-av" style="border-color:${col};${i < 3 ? ` box-shadow:0 0 0 2px ${col}33;` : ''}">${f ? `<img src="${f}" alt="">` : `<b>${ini}</b>`}${j.dorsal != null && j.dorsal !== '' ? `<i>${escHtml(String(j.dorsal))}</i>` : ''}</span>`; };
     // v400 · v401 · 📈 Tendencia: flechita ▲ / ▼ / ▬ al lado del nombre (de los 5 últimos partidos del equipo, sus 2 últimos
     //        frente a su media de los anteriores; hace falta haber jugado 4). En Minutos, sin flecha.
-    const TR400 = { mvp: 'mvp', goles: 'goles', asistencias: 'asis', minutos: 'min', pond: 'imp', pasesClave: 'pc', pasesArea: 'pa', regates: 'reg', accionesDef: 'def', accionesDefClave: 'defC', paradas: 'par' };
+    const TR400 = { mvp: 'mvp', produccion: 'prod', goles: 'goles', asistencias: 'asis', minutos: 'min', pond: 'imp', pasesClave: 'pc', pasesArea: 'pa', regates: 'reg', accionesDef: 'def', accionesDefClave: 'defC', paradas: 'par' };
     const tr400k = TR400[criterio];
     const tr400Det = tr400k && !['goles', 'asis', 'min'].includes(tr400k); // necesita el detalle de acciones: fuera los partidos cargados a mano
     const tr400Ps = tr400k ? (temporada.partidos || []).filter(p => !(tr400Det && p.manual)).slice(-5) : [];
@@ -16567,6 +16607,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
       if (tr400k === 'imp') return h.impPond !== undefined ? Number(h.impPond) || 0 : evoImpDe(h) / m * 70;
       if (tr400k === 'mvp') { const r = evoSusAcciones(p, j, h); return r ? r.v * tr400F(p).f : null; }
       if (!h.acc) return null;
+      if (tr400k === 'prod') return poPartido(h).n;
       return (tr400k === 'par' ? ['par', 'parD'] : [tr400k]).reduce((s, q) => s + (Number(h.acc[q]) || 0), 0);
     };
     const tr400 = j => { // v401: solo la flechita, al lado del nombre (las barritas distraían)
@@ -16582,7 +16623,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     cont.innerHTML = lista.map((j, i) => `
       <div class="rank-row rk383${i < 3 ? ' rk383-o' + (i + 1) : ''}${ajEsMio(j.id) ? ' mh-yo' : ''}" onclick="${esMvp ? `rkMvpVer('${j.id}')` : `abrirPerfilJugadorTemporada('${j.id}')`}" style="cursor:pointer;">
         ${fondo383(j)}<div class="rank-pos">${i+1}</div>
-        ${cara384(j, i)}<div class="rank-name">${(j.name||'').split(' ')[0]}${tr400(j)}</div>
+        ${cara384(j, i)}<div class="rank-name">${(j.name||'').split(' ')[0]}${tr400(j)}${esProd && !rkn ? `<div class="rk452-d">${poDetalle(poDe(j))}</div>` : ''}</div>
         ${esImpacto ? `<div style="font-size:10px; color:#64748b; margin-right:6px;">${j.minutos || 0}'</div>` : ''}
         <div class="rank-val${dk347 ? ' d347-rk' : ''}"${dk347 ? ` ${d347Attr(j.id, dk347)}` : ''}>${getEtiqueta(j)}</div>
       </div>${esMvp && rkMvpAbierto === String(j.id) ? rkMvpDetalle(j, mvpT[j.id]) : ''}`).join('');
@@ -16611,7 +16652,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
       if (!lista.length) cont.innerHTML = '<div class="loader">Aún no hay goles en el momento clave</div>';
     } else if (esEcha) {
       cont.innerHTML = rkNota(sinEcha.length ? `${sinEcha.length} sin dato (han faltado a menos de ${ECHA_MIN_SIN} partidos o suben de otro equipo).` : '') + (lista.length ? cont.innerHTML : '<div class="loader">Aún nadie ha faltado a suficientes partidos</div>');
-    } else if (esAcc || esTarj) {
+    } else if (esAcc || esTarj || esProd) {
       if (!lista.length) cont.innerHTML = `<div class="loader">${esTarj ? 'Nadie ha visto tarjeta todavía' : 'Aún no hay ninguna apuntada'}</div>`;
     } else if (esPuntos) {
       if (!lista.length) cont.innerHTML = '<div class="loader">Aún no hay goles</div>';
@@ -19695,7 +19736,8 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
         ].join(''); })()],
       'orden-impacto': [P(`<strong>Impacto por 70 min</strong> = impacto acumulado ÷ minutos jugados × 70, para poder comparar a quien juega más con quien juega menos.`, `Hacen falta <strong>${R.minMinutosRanking || 35} minutos</strong> acumulados para entrar en el ranking de impacto. Hasta entonces, el niño aparece en «en observación».`)],
       mvp: [mvpExplicacionHTML(R.minMinutosMVP || 10)],
-      'normalizado': [P(`<strong>Normalizado</strong> = lo que lleva ÷ sus minutos jugados × los minutos de todos los partidos de la temporada. Quien ha jugado la mitad y lleva 2 regates, sale con 4.`, `Es una proyección para comparar a todos por igual, no lo que ha hecho de verdad: eso está en «Total» y debajo de cada cifra.`, `Hace falta haber jugado al menos el <strong>${Math.round(RKN_MIN * 100)} % de los minutos</strong>. Con menos, el niño aparece en «En observación».`, `En pases, regates y acciones defensivas no cuentan los partidos cargados a mano, porque no tienen ese detalle. Si un jugador de campo hizo de portero, ese partido tampoco cuenta.`)],
+      'produccion': [P(`Cuánto ataque genera cada niño, sumando lo que acaba en gol y lo que crea peligro:`, `⚽ Gol: <strong>2</strong> · 👟 Asistencia: <strong>2</strong><br>🔑 Pase clave: <strong>1</strong> · 📯 Pase al área: <strong>1</strong> · 🎯 Tiro a puerta sin gol: <strong>1</strong>`, `Un gol también es un tiro a puerta, pero aquí no se cuenta dos veces. Los tiros fuera no suman y los regates tienen su propio ranking.`, `De los partidos cargados a mano solo se saben los goles y las asistencias.`)],
+      'normalizado': [P(`<strong>Normalizado</strong> = lo que lleva ÷ sus minutos jugados × los minutos de todos los partidos de la temporada. Quien ha jugado la mitad y lleva 2 regates, sale con 4.`, `Es una proyección para comparar a todos por igual, no lo que ha hecho de verdad: eso está en «Total» y debajo de cada cifra.`, `Hace falta haber jugado al menos el <strong>${Math.round(RKN_MIN * 100)} % de los minutos</strong>. Con menos, el niño aparece en «En observación».`, `En pases, regates, acciones defensivas y producción ofensiva no cuentan los partidos cargados a mano, porque no tienen ese detalle. Si un jugador de campo hizo de portero, ese partido tampoco cuenta.`)],
       'ranking-mvp': [P(`Suma todo lo que hace cada niño en la temporada, juegue lo que juegue: goles, asistencias, tiros, pases, regates, acciones defensivas y paradas, con los fallos restando. Sin la parte de equipo (goles a favor y en contra, tiros del rival, portería a cero).`, `Cada partido vale más cuanto mejor era el rival: <strong>jornadas 1-3</strong>, ×1; <strong>jornadas 4-8</strong>, según la clasificación antes del partido (6 % por puesto de diferencia); <strong>desde la 9</strong>, según los puntos Elo antes del partido (60 puntos = 10 %). Como mucho, de ×0,5 a ×1,5.`, `No hay mínimo de minutos: quien juega poco suma poco. ⭐ = veces MVP. Tocando a un niño se ve partido a partido.`)],
       once: [P(`El mejor once por su <strong>peso en el equipo</strong> en cada línea: cómo ha estado cada niño frente a sus compañeros del mismo partido (por 70'), así que ni las goleadas ni jugar más minutos lo inflan. A quien ha jugado poco se le acerca a la media sumándole 70' de relleno al nivel medio.`, `Se puede ver la <strong>temporada</strong> (mínimo 70' en la línea), <strong>esta vuelta</strong> o los <strong>últimos 5 partidos</strong> (mínimo 35'). Si un partido jugó en varias líneas, cuenta en cada una por los minutos que estuvo. <strong>A las puertas</strong>: los dos siguientes de cada línea.`)],
       peso: [pesoExplicacionHTML(R.minMinutosRanking || 35)],
@@ -19743,6 +19785,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     { id: 'penaltis', b: 'imp', t: 'Penaltis', kw: 'penalti penaltis provocar fallar parar' },
     { id: 'orden-impacto', b: 'imp', t: 'Cómo se ordena el Ranking de impacto', kw: 'ranking impacto x70 70 minutos observacion minimo' },
     { id: 'mvp', b: 'imp', t: '⭐ MVP del partido', kw: 'mvp mejor jugador partido' },
+    { id: 'produccion', b: 'jug', t: '⚔️ Producción ofensiva', kw: 'produccion ofensiva ataque goles asistencias pases clave area tiros' },
     { id: 'normalizado', b: 'jug', t: '📊 Ranking normalizado', kw: 'ranking normalizado total proyeccion minutos ritmo observacion' },
     { id: 'ranking-mvp', b: 'imp', t: '🏅 Ranking MVP', kw: 'ranking mvp acciones bruto rival valor elo' },
     { id: 'once', b: 'imp', t: '🏅 Once ideal', kw: 'once ideal mejor once' },
@@ -19801,7 +19844,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   };
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { const caja = document.getElementById('csCaja'); if (caja && caja.classList.contains('on')) csCerrarCaja(); } });
   // ⓘ junto al desplegable del Ranking: la explicación del ranking elegido
-  const CS_RANKING = { mvp: 'ranking-mvp', pond: 'orden-impacto', puntosGol: 'puntos', clave: 'momentos', wpa: 'pro', peso: 'peso', cuota: 'peso', masmenos: 'puntos', tirosCampo: 'pro', companeros: 'companeros', echa: 'momentos', b2b: 'b2b' };
+  const CS_RANKING = { mvp: 'ranking-mvp', produccion: 'produccion', pond: 'orden-impacto', puntosGol: 'puntos', clave: 'momentos', wpa: 'pro', peso: 'peso', cuota: 'peso', masmenos: 'puntos', tirosCampo: 'pro', companeros: 'companeros', echa: 'momentos', b2b: 'b2b' };
   window.csRankingI = () => { const v = (document.getElementById('rankingCriterioSelect') || {}).value || 'mvp'; abrirComoSeCalcula(rknActivo(v) ? 'normalizado' : CS_RANKING[v] || 'suma'); };
   // ⓘ en los títulos de las tarjetas que tienen explicación (se ponen solas cada vez que se pinta una tarjeta)
   const CS_TITULOS = [
@@ -19840,6 +19883,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   const RK383_QUE = {
     mvp: 'lo que suma con sus acciones en todos los partidos; ⭐ = veces que fue el MVP.', pond: 'su impacto en el juego por cada 70 minutos (hace falta un mínimo de minutos).',
     goles: 'goles marcados en la temporada.', asistencias: 'pases de gol.', minutos: 'minutos jugados en toda la temporada.', partidos: 'partidos en los que ha jugado.',
+    produccion: 'lo que genera en ataque. Valen 2: ⚽ gol y 👟 asistencia. Vale 1: 🔑 pase clave, 📯 pase al área y 🎯 tiro a puerta sin gol.',
     pasesClave: 'pases que dejan a un compañero en situación de tirar.', pasesArea: 'balones que mete al área.', regates: 'veces que se va de su par con el balón.',
     accionesDef: 'balones que recupera, corta o roba.', accionesDefClave: 'acciones defensivas que evitan una ocasión clara.', paradas: 'paradas del portero.', tarjetas: 'amarillas y rojas.',
     puntosGol: 'los puntos que han dado sus goles (un gol que decide vale más).', clave: 'goles y asistencias en los momentos que deciden el partido.', wpa: 'las victorias que ha sumado al equipo con sus goles.',
@@ -22028,6 +22072,14 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     return { tit: `${A[0]} ${A[1]} de ${escHtml(estNom(j))}: ${tot}`, sub: `${pj ? d347n((tot / pj).toFixed(1)) + ' por partido' : ''}`,
       html: (filas || d347Vacio('Sin partidos')) + d347Pie(mejor && mejor.n > 1 ? `Su mejor partido: ${escHtml(mejor.p.rival)} (${mejor.n} ${A[3]}).` : '') };
   }
+  function d347NinoProd(t, j) { // v452
+    const L = d347Partidos(t, j).filter(x => x.h && (Number(x.h.mins) || 0) > 0).map(x => Object.assign(x, { o: poPartido(x.h) }));
+    const max = Math.max(1, ...L.map(x => x.o.n)), tot = poDe(j);
+    const filas = L.map(x => d347Fila(x.i, j.id, `${d347Cab(x.p, x.i)}<div class="d347-col" style="flex:1; min-width:0;">${d347Barra(x.o.n, max, '#b41438')}<div class="rk452-d">${poDetalle(x.o) || '—'}${x.h.acc ? '' : ' cargado a mano'}</div></div><b class="d347-v">${x.o.n}</b>`)).join('');
+    const mejor = L.slice().sort((a, b) => b.o.n - a.o.n)[0];
+    return { tit: `⚔️ Producción ofensiva de ${escHtml(estNom(j))}: ${tot.n}`, sub: L.length ? `${d347n((tot.n / L.length).toFixed(1))} por partido` : '',
+      html: (filas || d347Vacio('Sin partidos')) + d347Pie(`${mejor && mejor.o.n > 1 ? `Su mejor partido: ${escHtml(mejor.p.rival)} (${mejor.o.n}). ` : ''}Valen 2: ⚽ gol y 👟 asistencia. Vale 1: 🔑 pase clave, 📯 pase al área y 🎯 tiro a puerta sin gol.`) };
+  }
   function d347NinoImp(t, j) {
     let tot = 0, mins = 0;
     const L = d347Partidos(t, j).filter(x => x.h && (Number(x.h.mins) || 0) > 0).map(x => { const imp = evoImpDe(x.h), m = Number(x.h.mins) || 0; tot += imp; mins += m; return Object.assign(x, { imp, m, p70: x.h.impPond !== undefined ? Number(x.h.impPond) : imp / m * 70 }); });
@@ -22083,7 +22135,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     if (ev) ev.stopPropagation();
     const t = ultimaTemporada; if (!t) return; const j = d347Jug(t, jid); if (!j) return;
     try {
-      const R = k === 'goles' ? d347NinoGoles(t, j, false) : k === 'asis' ? d347NinoGoles(t, j, true) : k === 'min' ? d347NinoMin(t, j) : k === 'peso' ? d347NinoPeso(t, j) : k === 'imp' ? d347NinoImp(t, j) : d347NinoAcc(t, j, k);
+      const R = k === 'goles' ? d347NinoGoles(t, j, false) : k === 'asis' ? d347NinoGoles(t, j, true) : k === 'min' ? d347NinoMin(t, j) : k === 'peso' ? d347NinoPeso(t, j) : k === 'imp' ? d347NinoImp(t, j) : k === 'prod' ? d347NinoProd(t, j) : d347NinoAcc(t, j, k);
       d347Abrir(R);
     } catch (e) { console.error('Desglose del niño:', e); }
   };
@@ -23602,7 +23654,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v451</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v452</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   try { ajOsPintar(); } catch (e) {} // v435

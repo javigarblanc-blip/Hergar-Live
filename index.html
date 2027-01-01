@@ -3094,6 +3094,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
+  // v455 (solo visor) · «Cómo llegar»: del enlace pegado se usa solo la dirección de Maps (antes, con texto delante, daba 404).
   // v454 (solo visor) · En enero el cartel del parón pone «Así está la liga» y «Último partido» (en diciembre, como antes).
   // v453 (solo visor) · 🎆 Año Nuevo: fuegos en el cartel del parón y «¡Feliz 2027!» hasta el 2 de enero (también en la entrada); Papá Noel (trineo y gorritos) solo en diciembre: en enero quedan luces, guirnalda y nieve hasta Reyes. Prueba: ?navidad=1 y ?fiesta=anio.
   // v452 (solo visor) · ⚔️ Producción ofensiva: gol 2, asistencia 2, pase clave 1, pase al área 1 y tiro a puerta sin gol 1 (el gol ya se apunta como tiro a puerta: no cuenta dos veces). Ranking nuevo en «Sus acciones» (Total y Normalizado), primera línea del bloque Ataque de la ficha con sus puestos, y desglose partido a partido.
@@ -11203,10 +11204,19 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
         return ctxCampoDe(liga, lp.local);
     }
     window.campoPartidoLiga = campoPartidoLiga;
+    // v455 · del texto pegado saca solo el enlace: al compartir desde Google Maps llega «Nombre del campo https://maps…», y sin https:// el móvil lo abría como página propia (404)
+    function enlaceMapsLimpio(txt) {
+        const s = String(txt || '').trim();
+        let m = /https?:\/\/[^\s<>"']+/i.exec(s);
+        if (m) return m[0];
+        m = /(?:^|\s)((?:maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/|(?:www\.|maps\.)?google\.[a-z.]{2,6}\/)[^\s<>"']*)/i.exec(s);
+        return m ? 'https://' + m[1] : '';
+    }
     function ctxMapsUrl(c) {
         if (!c) return '';
-        if (c.maps) return c.maps;
-        const q = [c.nombre, c.lugar].filter(Boolean).join(', ');
+        const enlace = enlaceMapsLimpio(c.maps);
+        if (enlace) return enlace;
+        const q = String(c.maps || '').trim() || [c.nombre, c.lugar].filter(Boolean).join(', '); // si no es un enlace (dirección, coordenadas…), se busca en Google Maps
         if (q) return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
         if (c.lat != null) return `https://www.google.com/maps/search/?api=1&query=${c.lat},${c.lon}`;
         return '';
@@ -23674,7 +23684,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v454</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v455</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   try { ajOsPintar(); } catch (e) {} // v435

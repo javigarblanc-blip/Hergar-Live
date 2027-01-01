@@ -180,7 +180,7 @@ def pelo(est,sem):
             return p
         p=pega(p,.006);fr=p[2]>.02 and p[1]>.03;g0=grad(craneo,p[None])[0]
         Lh=est['largo']*(1+.35*(rg.random()-.5))*(est.get('fr',1) if fr else est.get('lat',1) if p[1]<.05 else 1)
-        m=9;ds=Lh/(m-1);Q=[p];H=[g0];vel=None;lev=est['alza']*(.6+.8*rg.random());jit=rg.normal(0,est.get('caos',.12),3);gi=(1 if rg.random()<.5 else -1)*(.7+.6*rg.random())
+        m=9;ds=Lh/(m-1);Q=[p];H=[g0];vel=None;lev=est['alza']*(.6+.8*rg.random())*(est['lados'] if 'lados' in est and (p[1]<.07 or p[2]<-.075) else 1);jit=rg.normal(0,est.get('caos',.12),3);gi=(1 if rg.random()<.5 else -1)*(.7+.6*rg.random())
         for j in range(1,m):
             g=H[-1];f=Q[-1]-cor;f=f-(f@g)*g;f/=max(np.linalg.norm(f),1e-6)
             fl=f*est.get('radial',1)+V(*est['sesgo'])+jit;fl=fl-(fl@g)*g;fl/=max(np.linalg.norm(fl),1e-6)
@@ -225,6 +225,10 @@ EST={
 'corto':dict(coro=(0,.12,-.06),sesgo=(.15,.25,.25),largo=.055,alza=.014,ancho=.0115,caos=.25,tope=tope(.05),n=130,suelta=1,lat=.7),
 'lado':dict(coro=(-.035,.126,-.05),sesgo=(.9,.1,.15),largo=.12,alza=.018,ancho=.014,caos=.12,tope=tope(.040),n=130,suelta=1,lat=.6),
 'flequi':dict(coro=(.01,.13,-.05),sesgo=(.25,-.1,.3),largo=.15,alza=.014,ancho=.0145,caos=.12,tope=tope(.022),n=130),
+'oscar':dict(coro=(.035,.128,-.040),sesgo=(-.30,-.05,.25),largo=.132,alza=.022,ancho=.0112,caos=.20,tope=tope(.037),n=230,lat=.45,suelta=1),
+'carlos':dict(coro=(0,-.3,.10),sesgo=(0,.45,-.20),radial=.25,largo=.050,alza=.019,ancho=.0085,caos=.16,tope=tope(.060),n=340,suelta=1,lat=.45,lados=.22),
+'alex':dict(coro=(0,.130,-.040),sesgo=(0,-.10,.02),largo=.165,alza=.015,ancho=.0110,caos=.03,tope=tope(.045),n=290,lat=.32),
+'martin':dict(coro=(0,.130,-.045),sesgo=(0,-.10,.03),largo=.135,alza=.012,ancho=.0095,caos=.07,tope=tope(.046),n=300,lat=.38),
 }
 OUT={}
 b64=lambda a,t:base64.b64encode(np.ascontiguousarray(a).astype(t).tobytes()).decode()

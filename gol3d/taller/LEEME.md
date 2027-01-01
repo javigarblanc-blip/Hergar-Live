@@ -12,3 +12,9 @@ La página de cada gol (`../AAAA-MM-DD-goleador/index.html`) es la fuente: se co
 2. `track.py` y `pos.py`: detectan a los jugadores y pasan los pies a metros. `bola.py`: altura del balon con la gravedad.
 3. `datos.py`: recorridos finales (se retocan a mano para que la bota toque el balon). `pagina.py`: convierte la pagina del gol de Miguel en la nueva.
 Al tocar `cuerpo.py`, los peinados nuevos van AL FINAL de `EST` (el orden cambia el azar de los demas) y hay que subir el `?v=` de `modelo.js` en todas las paginas.
+
+## Ejemplo mas completo: `miguel-helmantico/` (jugada larga, camara baja que gira)
+1. `hom.py` alinea los fotogramas y saca el campo limpio; `rot.py` calcula camara y giro de todo el video a la vez con las lineas, los palos y el circulo central, y dibuja las lineas encima para comprobarlo.
+2. `rej.py` saca fotogramas con regla; `pos.py` y `rotz.py` pasan los pies a metros.
+3. `datos.py` y `pagina.py`, como en el de Adrian (este parte de la pagina de Adrian). Con la camara baja la distancia es imprecisa pero la direccion no: al retocar, mantener la direccion.
+Para pegar con la otra pierna, reflejar la plantilla del golpeo (ver `GOL.O` en `pagina.py`).

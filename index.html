@@ -2992,6 +2992,13 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   details.qm406[open] .qm406-chev { transform:rotate(180deg); display:inline-block; }
   .tiza404 { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1; }
   /* ── v433 · ⏪ REBOBINAR EL PARTIDO ── */
+  /* v456 · 🎮 el gol en 3D */
+  #g3Modal { position:fixed; inset:0; z-index:10061; background:#15080b; display:none; flex-direction:column; color:#fff; }
+  #g3Modal.on { display:flex; }
+  #g3Modal .vg-top { flex:none; }
+  #g3Marco { flex:1 1 0; min-height:0; position:relative; }
+  #g3Marco iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
+  #g3Aviso { position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:20px; font-size:14px; color:#e3c9cf; }
   /* v446 · 🔍 gol analizado */
   #gaModal { position:fixed; inset:0; z-index:10060; background:#14060a; display:none; overflow-y:auto; overscroll-behavior:contain; color:#fff; }
   #gaModal.on { display:block; }
@@ -3094,6 +3101,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
+  // v456 (solo visor) · 🎮 Vívelo desde dentro: el gol analizado, recreado en 3D (gol3d/), con cámaras en los ojos de los niños. El botón sale bajo el gol analizado si su entrada de goles-analizados.json lleva «tresd» con la carpeta; se carga solo al pulsarlo.
   // v455 (solo visor) · «Cómo llegar»: del enlace pegado se usa solo la dirección de Maps (antes, con texto delante, daba 404).
   // v454 (solo visor) · En enero el cartel del parón pone «Así está la liga» y «Último partido» (en diciembre, como antes).
   // v453 (solo visor) · 🎆 Año Nuevo: fuegos en el cartel del parón y «¡Feliz 2027!» hasta el 2 de enero (también en la entrada); Papá Noel (trineo y gorritos) solo en diciembre: en enero quedan luces, guirnalda y nieve hasta Reyes. Prueba: ?navidad=1 y ?fiesta=anio.
@@ -12850,9 +12858,27 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   function gaDentro(pi, mini) {
     const p = ultimaTemporada && Array.isArray(ultimaTemporada.partidos) ? ultimaTemporada.partidos[pi] : null;
     const L = gaGoles(p);
-    if (mini) return L.map(x => `<div style="display:flex; justify-content:flex-end; margin-top:6px;"><button type="button" class="btn-resumen-mini" style="background:#b41438; color:#fff; padding:6px 11px;" onclick="gaAbrir(${pi}, ${x.gi})">🔍 Gol analizado · ${escHtml(x.g.nombre || '')}</button></div>`).join('');
-    return L.map(x => `<button type="button" class="btn-rebobinar" onclick="gaAbrir(${pi}, ${x.gi})"><span class="rp">🔍</span><span><b>Gol de la jornada, analizado</b><small>${escHtml(x.g.nombre || '')}${x.g.min != null ? ' · ' + escHtml(x.g.min) + "'" : ''} · la jugada, paso a paso</small></span></button>`).join('');
+    if (mini) return L.map(x => `<div style="display:flex; justify-content:flex-end; margin-top:6px;"><button type="button" class="btn-resumen-mini" style="background:#b41438; color:#fff; padding:6px 11px;" onclick="gaAbrir(${pi}, ${x.gi})">🔍 Gol analizado · ${escHtml(x.g.nombre || '')}</button></div>${g3De(x.g) ? `<div style="display:flex; justify-content:flex-end; margin-top:6px;"><button type="button" class="btn-resumen-mini" style="background:#b41438; color:#fff; padding:6px 11px;" onclick="g3Abrir(${pi}, ${x.gi})">🎮 Vívelo desde dentro</button></div>` : ''}`).join('');
+    return L.map(x => `<button type="button" class="btn-rebobinar" onclick="gaAbrir(${pi}, ${x.gi})"><span class="rp">🔍</span><span><b>Gol de la jornada, analizado</b><small>${escHtml(x.g.nombre || '')}${x.g.min != null ? ' · ' + escHtml(x.g.min) + "'" : ''} · la jugada, paso a paso</small></span></button>${g3De(x.g) ? `<button type="button" class="btn-rebobinar" onclick="g3Abrir(${pi}, ${x.gi})"><span class="rp">🎮</span><span><b>Vívelo desde dentro</b><small>El gol en 3D, con los ojos de los niños</small></span></button>` : ''}`).join('');
   }
+  // v456 · 🎮 el gol en 3D: página propia dentro de gol3d/, que solo se abre (y se carga) al pulsar el botón
+  function g3De(g) { const a = gaDe(g), c = a && a.tresd; return typeof c === 'string' && /^[\w-]+$/.test(c) ? c : null; }
+  window.g3Abrir = (pi, gi) => {
+    const p = ultimaTemporada && Array.isArray(ultimaTemporada.partidos) ? ultimaTemporada.partidos[pi] : null, g = p && Array.isArray(p.goles) ? p.goles[gi] : null, c = g3De(g);
+    if (!c) return;
+    window.g3Cerrar();
+    document.getElementById('g3Tit').textContent = 'El gol de ' + (g.nombre || '¿?') + ', desde dentro';
+    document.getElementById('g3Sub').textContent = `vs ${p.rival || ''}${p.fecha ? ' · ' + p.fecha : ''}${g.min != null ? ' · ' + g.min + "'" : ''}`;
+    const av = document.getElementById('g3Aviso'), f = document.createElement('iframe');
+    av.textContent = navigator.onLine === false ? 'Sin conexión: hace falta internet para ver el gol en 3D.' : 'Preparando el campo…'; av.style.display = '';
+    f.title = 'El gol en 3D'; f.onload = () => { av.style.display = 'none'; }; f.src = 'gol3d/' + c + '/index.html';
+    document.getElementById('g3Marco').appendChild(f);
+    document.getElementById('g3Modal').classList.add('on'); document.body.style.overflow = 'hidden';
+  };
+  window.g3Cerrar = () => { // se quita del todo: libera la memoria del 3D
+    const m = document.getElementById('g3Modal'); if (!m.classList.contains('on')) return;
+    m.querySelectorAll('iframe').forEach(f => f.remove()); m.classList.remove('on'); document.body.style.overflow = '';
+  };
   function gaHuecoHTML(pi, mini) { return `<div data-ga="${pi}"${mini ? ' data-ga-mini="1"' : ''}>${gaDentro(pi, mini)}</div>`; }
   function gaFilaHTML(p) { const t = ultimaTemporada, pi = t && Array.isArray(t.partidos) ? t.partidos.indexOf(p) : -1; return pi >= 0 ? gaHuecoHTML(pi, true) : ''; }
   async function gaCargar() {
@@ -18257,6 +18283,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     ['resumenTV', () => window.cerrarResumen()],
     ['exModal', () => window.cerrarExportar()],
     ['rebModal', () => window.cerrarRebobinar()], // v435
+    ['g3Modal', () => window.g3Cerrar()], // v456
     ['gaModal', () => window.gaCerrar()], // v446
     ['videoGolModal', () => window.cerrarVideoGol()],
     ['pmStory', () => window.pmCerrar()],
@@ -22396,7 +22423,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   // Lo que se abre tocando: se envuelve la función para apuntarlo, sin cambiar lo que hace.
   (function () {
     const ENV = { abrirPerfilJugadorTemporada: 'ficha', abrirPerfilJugador: 'ficha', abrirFichaPartido: 'fichaPartido', verVideoPartido: 'video',
-      abrirResumenPartido: 'resumen', abrirRebobinar: 'rebobinar', gaAbrir: 'analizado', descargarActaVisor: 'acta', abrirModoTV: 'tv', pmAbrir: 'premios', semAbrir: 'semana', informeUltimoToggle: 'informe' };
+      abrirResumenPartido: 'resumen', abrirRebobinar: 'rebobinar', gaAbrir: 'analizado', g3Abrir: 'gol3d', descargarActaVisor: 'acta', abrirModoTV: 'tv', pmAbrir: 'premios', semAbrir: 'semana', informeUltimoToggle: 'informe' };
     Object.keys(ENV).forEach(k => {
       const f = window[k]; if (typeof f !== 'function') return;
       window[k] = function () { try { visMarca('s', ENV[k]); if (ENV[k] === 'ficha' && arguments[0] != null) visMarca('f', arguments[0]); } catch (e) {} return f.apply(this, arguments); }; // v268: + de qué niño
@@ -22444,7 +22471,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   function visQueSeVe(act) {
     const ve = (id) => { const e = document.getElementById(id); return !!(e && getComputedStyle(e).display !== 'none'); };
     if (typeof tvActivo !== 'undefined' && tvActivo) return 'tv';
-    const capas = [['resumenTV', 'resumen'], ['gaModal', 'analizado'], ['videoGolModal', 'video'], ['pmStory', 'premios'], ['perfilModal', 'ficha'], ['fichaPartidoModal', 'fichaPartido'], ['alinModal', 'alineacion'], ['fichaEquipoModal', 'fichaEquipo'], ['semanaModal', 'semana']];
+    const capas = [['resumenTV', 'resumen'], ['g3Modal', 'gol3d'], ['gaModal', 'analizado'], ['videoGolModal', 'video'], ['pmStory', 'premios'], ['perfilModal', 'ficha'], ['fichaPartidoModal', 'fichaPartido'], ['alinModal', 'alineacion'], ['fichaEquipoModal', 'fichaEquipo'], ['semanaModal', 'semana']];
     for (const [id, k] of capas) if (ve(id)) return k;
     if (act && act.id === 'temporada' && act.classList.contains('tmp-portada')) return null; // v402 · en la portada no hay apartado a la vista
     const sub = act ? act.querySelector('.sub-panel.active') : null;
@@ -23820,6 +23847,11 @@ window.nvdIr = (k, i) => {
     <a id="vgDrive" href="#" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; min-height:42px; padding:0 16px; margin-bottom:8px; border-radius:10px; border:1px solid rgba(93,173,226,.5); background:rgba(93,173,226,.12);">↗ Abrir el vídeo en Drive</a>
     <div class="gira">📱 Gira el móvil para verlo en grande</div>
   </div>
+</div>
+<!-- v456 · EL GOL EN 3D -->
+<div id="g3Modal" role="dialog" aria-modal="true" aria-label="El gol en 3D">
+  <div class="vg-top"><div style="min-width:0;"><b id="g3Tit"></b><div id="g3Sub" style="font-size:11px; color:#d5c3c8; margin-top:2px;"></div></div><button type="button" class="vg-cerrar" onclick="g3Cerrar()" aria-label="Cerrar">✕</button></div>
+  <div id="g3Marco"><div id="g3Aviso"></div></div>
 </div>
 <!-- v446 · GOL ANALIZADO -->
 <div id="gaModal" role="dialog" aria-modal="true" aria-label="Gol analizado"><div class="ga-caja">

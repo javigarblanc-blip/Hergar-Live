@@ -23,3 +23,11 @@ Para pegar con la otra pierna, reflejar la plantilla del golpeo (ver `GOL.O` en 
 - `rot.py` resuelve camara, zoom y giro en dos pasos (primero manda el fondo, luego las lineas). `pos.py` calcula tambien el vuelo del balon con los rayos de cada fotograma.
 - Volea: plantilla propia `GOL.R` en `pagina.py`.
 - `modelo-b.js`: peinados que solo cargan las paginas que los usan (diego, ruben, marcos, marco, mateo, jaime). `modelo.js` no cambia. Los peinados nuevos van al final de `EST`; si son para `modelo-b.js`, anadirlos tambien a la lista `B_` y subir su `?v=`.
+
+## Gráficos mejorados (1 ene 2027)
+
+- `graficos/mejora.py <pagina base> <salida>` convierte la página de un gol al dibujo nuevo: briznas de césped, luz, desenfoque de cámara, ropa, calidad que baja sola si el móvil va lento. Sirve para los cuatro campos (si la página es la de Navega, cambia además el fondo: niebla, árboles sin hojas y público).
+- `graficos/base/*.txt` son las páginas antes de mejorar. Los cambios de jugada (gestos, cámaras, posiciones) se hacen ahí y luego se vuelve a pasar `mejora.py`; después, `modelo.js?v=4` y `modelo-b.js?v=2`.
+- `graficos/cuerpo2.py` genera los cuerpos nuevos (`modelo.js`).
+- `graficos/grande.py` y `tira.py` hacen fotos de comprobación.
+- Golpeos: `gk` gira el cuerpo durante el gesto, `yk` abre la rodilla y el pie que golpea y `ya` orienta el pie de apoyo (volea de costado de Rubén).

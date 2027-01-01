@@ -217,6 +217,7 @@ def tope(fl,hue=None):
         return y
     return f
 EST={
+'alejandro':dict(coro=(.035,.124,-.045),sesgo=(-.75,.22,.15),largo=.105,alza=.011,ancho=.0092,caos=.045,tope=tope(.050),n=300,lat=.45),
 'rizos':dict(coro=(0,.13,-.05),sesgo=(0,-.25,.35),largo=.125,alza=.030,ancho=.0078,caos=.35,tope=tope(.027),n=300,rizo=.85,lat=.6,pelusa=1),
 'cubero':dict(coro=(.050,.122,-.035),sesgo=(-.55,-.08,.35),largo=.150,alza=.022,ancho=.0140,caos=.15,tope=tope(.022),n=185,lat=.5),
 'miguel':dict(coro=(0,.13,-.055),sesgo=(0,-.05,.12),largo=.155,alza=.010,ancho=.0135,caos=.07,tope=tope(.024,(-.020,.016,.070)),n=190),

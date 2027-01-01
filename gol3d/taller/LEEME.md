@@ -6,3 +6,9 @@ El visor no usa esta carpeta: son las herramientas para preparar cada gol (se ej
 - `cuerpo.py`: genera `modelo.js` (cuerpo, ropa, cabeza y peinados). Cada peinado nuevo se añade en `EST`.
 - `pose.js`: movimiento y golpeos (`GOL`); es el mismo código que va dentro de la página.
 La página de cada gol (`../AAAA-MM-DD-goleador/index.html`) es la fuente: se copia y se cambian DATOS, jugadores (`J`), golpeos, cámaras y rótulos.
+
+## Ejemplo completo: `adrian-cabrerizos/` (camara lejos y moviendose)
+1. `cam.py`: unas lineas y palos marcados en 8 fotogramas; calcula la camara y sigue su movimiento con el fondo.
+2. `track.py` y `pos.py`: detectan a los jugadores y pasan los pies a metros. `bola.py`: altura del balon con la gravedad.
+3. `datos.py`: recorridos finales (se retocan a mano para que la bota toque el balon). `pagina.py`: convierte la pagina del gol de Miguel en la nueva.
+Al tocar `cuerpo.py`, los peinados nuevos van AL FINAL de `EST` (el orden cambia el azar de los demas) y hay que subir el `?v=` de `modelo.js` en todas las paginas.

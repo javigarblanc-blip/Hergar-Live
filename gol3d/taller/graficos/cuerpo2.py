@@ -237,6 +237,7 @@ EST={
 'marco':dict(coro=(0,.13,-.05),sesgo=(0,-.1,.25),largo=.030,alza=.004,ancho=.0075,caos=.14,tope=tope(.070),n=430,lat=.8),
 'mateo':dict(coro=(.055,.118,-.020),sesgo=(-.85,.30,.10),largo=.110,alza=.020,ancho=.0108,caos=.08,tope=tope(.058),n=235,lat=.40,suelta=1),
 'jaime':dict(coro=(-.030,.128,-.045),sesgo=(.45,-.10,.25),largo=.160,alza=.021,ancho=.0112,caos=.16,tope=tope(.036),n=225,lat=.62,suelta=1),
+'mario':dict(coro=(0,.13,-.045),sesgo=(0,-.18,.30),largo=.105,alza=.022,ancho=.0105,caos=.30,tope=tope(.044),n=245,rizo=.50,lat=.55,pelusa=1),
 }
 OUT={}
 b64=lambda a,t:base64.b64encode(np.ascontiguousarray(a).astype(t).tobytes()).decode()
@@ -250,6 +251,6 @@ for k,m in(('cuerpo',cj),('cuerpoP',cp),('camiseta',cm)):
 sal('cabeza',hv,ht,hn,uv=b64(np.clip(np.stack([(hv[:,0]+.1)/.2,(hv[:,1]+.14)/.2],1),0,1)*65535,'<u2'))
 for j,(k,e) in enumerate(EST.items()):
     v,t,n,c=pelo(e,11+j);sal('pelo_'+k,v,t,n,ao=b64(np.clip(c*150,0,255),'u1'))
-B_={k:OUT.pop('pelo_'+k) for k in('diego','ruben','marcos','marco','mateo','jaime')}
+B_={k:OUT.pop('pelo_'+k) for k in('diego','ruben','marcos','marco','mateo','jaime','mario')}
 open('modelo.js','w').write('const MODELO='+json.dumps(OUT)+';');print(len(json.dumps(OUT))//1024,'KB')
 open('modelo-b.js','w').write('Object.assign(MODELO,'+json.dumps({'pelo_'+k:v for k,v in B_.items()})+');');print('b',sum(len(json.dumps(v)) for v in B_.values())//1024,'KB')

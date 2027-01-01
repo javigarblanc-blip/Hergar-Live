@@ -31,3 +31,9 @@ Para pegar con la otra pierna, reflejar la plantilla del golpeo (ver `GOL.O` en 
 - `graficos/cuerpo2.py` genera los cuerpos nuevos (`modelo.js`).
 - `graficos/grande.py` y `tira.py` hacen fotos de comprobación.
 - Golpeos: `gk` gira el cuerpo durante el gesto, `yk` abre la rodilla y el pie que golpea y `ya` orienta el pie de apoyo (volea de costado de Rubén).
+
+## `alejandro-villamayor/` (saque de córner con el área llena; parte de la página base de Diego)
+- El vídeo empieza con el balón ya en el aire: `V0=1.3` retrasa el vídeo respecto a la página.
+- Recepción de espaldas: se fuerza la orientación en `RUM.O`. Celebración con los brazos arriba: tabla `C_` en `pose`.
+- En `J`, la clave `B` es del balón: ningún jugador puede llamarse así.
+- `modelo-b.js?v=3`: añade el pelo de Mario.

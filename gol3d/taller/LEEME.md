@@ -42,3 +42,10 @@ Para pegar con la otra pierna, reflejar la plantilla del golpeo (ver `GOL.O` en 
 - Con la cámara a 1,4 m la distancia por los pies falla: `en_rayo` coloca al niño en la dirección del vídeo y a una distancia dada (sacada de su altura en píxeles).
 - El niño debe llegar a 1 m del balón unos 0,4 s antes de golpear, o la plantilla del golpeo lo arrastra de un salto (comprobar con `salt.py`).
 - Portero que se vence hacia su izquierda: bloque `if(k=='K')` de `pagina.py`. `gente.txt`: el público dibujado, para otros campos.
+
+## `oscar-villamayor/` (grabado desde detrás de otra portería, tiro lejano por alto)
+- La portería buena es la del fondo; la de delante es de F7 y solo estorba. La cámara sale de los palos, las líneas del área, la media luna y el banderín.
+- `datos.py`: `suav` quita el temblor de los pies (recta local con pesos) y el tiro es una parábola ajustada a los píxeles del balón.
+- La página empieza en `T0=2.9` del vídeo.
+- Mingo juega sin gafas aunque en la foto las lleve: en `caras.py` se cogen solo los ojos y se pintan las cejas.
+- `modelo-b.js?v=4`: añade el pelo de Mingo.

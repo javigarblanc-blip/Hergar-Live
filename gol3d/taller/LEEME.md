@@ -37,3 +37,8 @@ Para pegar con la otra pierna, reflejar la plantilla del golpeo (ver `GOL.O` en 
 - Recepción de espaldas: se fuerza la orientación en `RUM.O`. Celebración con los brazos arriba: tabla `C_` en `pose`.
 - En `J`, la clave `B` es del balón: ningún jugador puede llamarse así.
 - `modelo-b.js?v=3`: añade el pelo de Mario.
+
+## `alex-ribert/` (jugada larga, cámara baja y cerca que gira casi 90 grados)
+- Con la cámara a 1,4 m la distancia por los pies falla: `en_rayo` coloca al niño en la dirección del vídeo y a una distancia dada (sacada de su altura en píxeles).
+- El niño debe llegar a 1 m del balón unos 0,4 s antes de golpear, o la plantilla del golpeo lo arrastra de un salto (comprobar con `salt.py`).
+- Portero que se vence hacia su izquierda: bloque `if(k=='K')` de `pagina.py`. `gente.txt`: el público dibujado, para otros campos.

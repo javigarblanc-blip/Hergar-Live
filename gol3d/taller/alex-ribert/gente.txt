@@ -1,0 +1,12 @@
+// publico abrigado tras la barandilla
+{const gente=(ab,pa,pe,pi,v)=>lienzo(192,448,g=>{const o=(f,c)=>{g.beginPath();f();g.fillStyle=c;g.fill();g.strokeStyle='#4a3a42';g.lineWidth=3;g.stroke()},som=(f)=>{g.save();g.clip();g.fillStyle='rgba(40,40,80,.22)';g.beginPath();f();g.fill();g.restore()};
+  for(const x of[72,104])o(()=>g.rect(x,262,24,160),pa);o(()=>g.ellipse(80,426,20,10,0,0,7),'#3c3a40');o(()=>g.ellipse(116,426,20,10,0,0,7),'#3c3a40');
+  o(()=>{g.moveTo(66,112);g.quadraticCurveTo(44,118,42,160);g.lineTo(48,290);g.quadraticCurveTo(96,302,148,290);g.lineTo(152,160);g.quadraticCurveTo(150,118,128,112);g.closePath()},ab);som(()=>g.rect(112,100,60,210));
+  g.strokeStyle='rgba(50,40,50,.5)';g.lineWidth=2.5;g.beginPath();g.moveTo(97,118);g.lineTo(97,294);if(v%2){for(let y=150;y<290;y+=28){g.moveTo(46,y);g.quadraticCurveTo(97,y+8,150,y)}}g.stroke();
+  if(v%3==0){o(()=>{g.moveTo(44,160);g.quadraticCurveTo(40,215,80,222);g.lineTo(140,200);g.lineTo(136,180);g.lineTo(84,196);g.quadraticCurveTo(70,190,68,160)},ab);o(()=>g.ellipse(140,190,11,11,0,0,7),pi)}else for(const q of[-1,1]){o(()=>{g.moveTo(97+q*50,140);g.quadraticCurveTo(97+q*62,200,97+q*46,236);g.lineTo(97+q*32,230);g.quadraticCurveTo(97+q*42,190,97+q*32,150)},ab)}
+  o(()=>g.ellipse(97,70,33,38,0,0,7),pi);som(()=>g.rect(106,20,40,110));g.fillStyle='#2b1d22';for(const x of[84,110]){g.beginPath();g.ellipse(x,72,3.6,6,0,0,7);g.fill()}g.strokeStyle='#8a4a40';g.lineWidth=2.5;g.beginPath();g.arc(97,86,8,.3,2.8);g.stroke();
+  if(v%4==1){o(()=>{g.moveTo(62,58);g.quadraticCurveTo(62,20,97,20);g.quadraticCurveTo(132,20,132,58);g.closePath()},pe);o(()=>g.ellipse(97,18,9,9,0,0,7),pe)}else o(()=>{g.moveTo(62,76);g.quadraticCurveTo(54,26,97,26);g.quadraticCurveTo(142,26,132,78);g.quadraticCurveTo(126,50,104,48);g.quadraticCurveTo(76,48,62,76)},pe);
+  if(v%2==0)o(()=>{g.moveTo(68,104);g.quadraticCurveTo(97,122,128,104);g.lineTo(130,122);g.quadraticCurveTo(97,138,66,122);g.closePath()},['#c8203a','#e9e4da','#3c5f8a'][v%3])});
+ const G=[['#2f4a6d','#39404c','#3a2a24','#f0b995',0],['#8c2f3c','#2f333d','#c9304a','#eeb591',1],['#4d5a46','#4a4038','#8a6038','#f2c09c',2],['#d9d3c6','#39404c','#2a1f1c','#e6a87f',3],['#3b3c46','#2c3546','#b9b2a8','#efbd9a',4],['#b6813e','#3a3f4a','#4a3026','#f0b995',5]].map(a=>gente(...a));
+ sem=77;const pone=(x,z,a)=>{const h=1.62+az()*.2,m=new THREE.Mesh(new THREE.PlaneGeometry(h*.43,h),new THREE.MeshBasicMaterial({map:G[(az()*6)|0],alphaTest:.5,side:2,color:col('#dfe3e8')}));m.position.set(x,h/2,z);m.rotation.y=a+(az()-.5)*.3;S.add(m)};
+ 

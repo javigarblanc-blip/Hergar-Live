@@ -18,3 +18,8 @@ Al tocar `cuerpo.py`, los peinados nuevos van AL FINAL de `EST` (el orden cambia
 2. `rej.py` saca fotogramas con regla; `pos.py` y `rotz.py` pasan los pies a metros.
 3. `datos.py` y `pagina.py`, como en el de Adrian (este parte de la pagina de Adrian). Con la camara baja la distancia es imprecisa pero la direccion no: al retocar, mantener la direccion.
 Para pegar con la otra pierna, reflejar la plantilla del golpeo (ver `GOL.O` en `pagina.py`).
+
+## `diego-navega/` (camara alta, lineas muy claras, balon por el aire)
+- `rot.py` resuelve camara, zoom y giro en dos pasos (primero manda el fondo, luego las lineas). `pos.py` calcula tambien el vuelo del balon con los rayos de cada fotograma.
+- Volea: plantilla propia `GOL.R` en `pagina.py`.
+- `modelo-b.js`: peinados que solo cargan las paginas que los usan (diego, ruben, marcos, marco, mateo, jaime). `modelo.js` no cambia. Los peinados nuevos van al final de `EST`; si son para `modelo-b.js`, anadirlos tambien a la lista `B_` y subir su `?v=`.

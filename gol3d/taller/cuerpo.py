@@ -202,6 +202,7 @@ def pelo(est,sem):
         a=np.arange(5)/5*2*np.pi;ring=Q[:,None]+B[:,None]*(np.cos(a)[None,:,None]*w[:,None,None])+U[:,None]*(np.sin(a)[None,:,None]*w[:,None,None]*(.8 if est.get('pelusa') else .42))
         nn=B[:,None]*(np.cos(a)[None,:,None]*.45)+U[:,None]*np.sin(a)[None,:,None]+H_[:,None]*(1.6 if est.get('pelusa') else .9);nn/=np.linalg.norm(nn,axis=-1,keepdims=True)
         col=.72+.30*u+(.42*np.exp(-((u-.45)/.17)**2) if claro else 0)+rg.normal(0,.035)
+        if 'mecha' in est and p[2]>-.03 and p[1]>.055 and rg.random()<est['mecha']:col=1.60+.10*u
         tt=[]
         for r in range(6):
             for q in range(5):
@@ -229,6 +230,13 @@ EST={
 'carlos':dict(coro=(0,-.3,.10),sesgo=(0,.45,-.20),radial=.25,largo=.050,alza=.019,ancho=.0085,caos=.16,tope=tope(.060),n=340,suelta=1,lat=.45,lados=.22),
 'alex':dict(coro=(0,.130,-.040),sesgo=(0,-.10,.02),largo=.165,alza=.015,ancho=.0110,caos=.03,tope=tope(.045),n=290,lat=.32),
 'martin':dict(coro=(0,.130,-.045),sesgo=(0,-.10,.03),largo=.135,alza=.012,ancho=.0095,caos=.07,tope=tope(.046),n=300,lat=.38),
+# peinados de modelo-b.js: solo los cargan las paginas que los usan
+'diego':dict(coro=(0,.13,-.045),sesgo=(0,-.20,.35),largo=.120,alza=.021,ancho=.0098,caos=.35,tope=tope(.036),n=245,rizo=.55,lat=.6,pelusa=1),
+'ruben':dict(coro=(.018,.130,-.045),sesgo=(-.10,-.10,.10),largo=.140,alza=.014,ancho=.0105,caos=.10,tope=tope(.045),n=235,lat=.42),
+'marcos':dict(coro=(.005,.130,-.040),sesgo=(0,-.10,.20),largo=.140,alza=.023,ancho=.0110,caos=.24,tope=tope(.034),n=225,rizo=.13,lat=.7,suelta=1,mecha=.16),
+'marco':dict(coro=(0,.13,-.05),sesgo=(0,-.1,.25),largo=.030,alza=.004,ancho=.0075,caos=.14,tope=tope(.070),n=430,lat=.8),
+'mateo':dict(coro=(.055,.118,-.020),sesgo=(-.85,.30,.10),largo=.110,alza=.020,ancho=.0108,caos=.08,tope=tope(.058),n=235,lat=.40,suelta=1),
+'jaime':dict(coro=(-.030,.128,-.045),sesgo=(.45,-.10,.25),largo=.160,alza=.021,ancho=.0112,caos=.16,tope=tope(.036),n=225,lat=.62,suelta=1),
 }
 OUT={}
 b64=lambda a,t:base64.b64encode(np.ascontiguousarray(a).astype(t).tobytes()).decode()
@@ -242,4 +250,6 @@ for k,m in(('cuerpo',cj),('cuerpoP',cp),('camiseta',cm)):
 sal('cabeza',hv,ht,hn,uv=b64(np.clip(np.stack([(hv[:,0]+.1)/.2,(hv[:,1]+.14)/.2],1),0,1)*65535,'<u2'))
 for j,(k,e) in enumerate(EST.items()):
     v,t,n,c=pelo(e,11+j);sal('pelo_'+k,v,t,n,ao=b64(np.clip(c*150,0,255),'u1'))
+B_={k:OUT.pop('pelo_'+k) for k in('diego','ruben','marcos','marco','mateo','jaime')}
 open('modelo.js','w').write('const MODELO='+json.dumps(OUT)+';');print(len(json.dumps(OUT))//1024,'KB')
+open('modelo-b.js','w').write('Object.assign(MODELO,'+json.dumps({'pelo_'+k:v for k,v in B_.items()})+');');print('b',sum(len(json.dumps(v)) for v in B_.values())//1024,'KB')

@@ -3094,6 +3094,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
+  // v454 (solo visor) · En enero el cartel del parón pone «Así está la liga» y «Último partido» (en diciembre, como antes).
   // v453 (solo visor) · 🎆 Año Nuevo: fuegos en el cartel del parón y «¡Feliz 2027!» hasta el 2 de enero (también en la entrada); Papá Noel (trineo y gorritos) solo en diciembre: en enero quedan luces, guirnalda y nieve hasta Reyes. Prueba: ?navidad=1 y ?fiesta=anio.
   // v452 (solo visor) · ⚔️ Producción ofensiva: gol 2, asistencia 2, pase clave 1, pase al área 1 y tiro a puerta sin gol 1 (el gol ya se apunta como tiro a puerta: no cuenta dos veces). Ranking nuevo en «Sus acciones» (Total y Normalizado), primera línea del bloque Ataque de la ficha con sus puestos, y desglose partido a partido.
   // v451 (solo visor) · 📊 Ranking: pestañas «Total» y «Normalizado» (a su ritmo, si hubiera jugado todos los minutos de la temporada; mínimo 25 % de los minutos) en goles, asistencias, pases clave, pases al área, regates, acciones defensivas, defensivas clave y puntos de sus goles.
@@ -22514,7 +22515,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
       const filas = ligaClasifViewer(liga).filter(f => f.pj || f.pts), nom = (id) => { const e = (liga.equipos || []).find(x => x.id === id); return e ? e.nombre : ''; };
       if (filas.length) {
         let ver = filas.slice(0, 4); const fh = filas.find(f => f.id === hergar.id); if (fh && fh.pos > 4) ver = ver.slice(0, 3).concat([fh]);
-        tab = `<div class="par-tab"><div class="t">📋 ASÍ SE QUEDA LA LIGA${nv ? ' HASTA ENERO' : ''}</div>${ver.map(f => `<div class="f${f.id === hergar.id ? ' h' : ''}"><span>${f.pos}</span><span>${escHtml(nom(f.id))}</span><b>${f.pts}</b></div>`).join('')}</div>`;
+        tab = `<div class="par-tab"><div class="t">📋 ${nv && hoyA.getMonth() === 0 ? 'ASÍ ESTÁ LA LIGA' : 'ASÍ SE QUEDA LA LIGA' + (nv ? ' HASTA ENERO' : '')}</div>${ver.map(f => `<div class="f${f.id === hergar.id ? ' h' : ''}"><span>${f.pos}</span><span>${escHtml(nom(f.id))}</span><b>${f.pts}</b></div>`).join('')}</div>`;
       }
     } catch (e) {}
     // último partido jugado
@@ -22522,7 +22523,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     try {
       const ps = (ultimaTemporada && ultimaTemporada.partidos) || [], u = ps[ps.length - 1];
       if (u) { const a = Number(u.golesLocal) || 0, b = Number(u.golesRival) || 0, r = a > b ? ['V', '#2ed573'] : a < b ? ['D', '#ff5c7a'] : ['E', '#94a3b8'];
-        ult = `<div class="par-ult"><i style="background:${r[1]};">${r[0]}</i><div style="min-width:0;"><small>${nv ? 'ÚLTIMO PARTIDO DEL AÑO' : 'ÚLTIMO PARTIDO'}</small><b>Hergar ${a} – ${b} ${escHtml(nombreCortoCabecera(u.rival || ''))}</b></div></div>`; }
+        ult = `<div class="par-ult"><i style="background:${r[1]};">${r[0]}</i><div style="min-width:0;"><small>${nv && hoyA.getMonth() === 11 ? 'ÚLTIMO PARTIDO DEL AÑO' : 'ÚLTIMO PARTIDO'}</small><b>Hergar ${a} – ${b} ${escHtml(nombreCortoCabecera(u.rival || ''))}</b></div></div>`; }
     } catch (e) {}
     let deco = '';
     if (nv) {
@@ -23673,7 +23674,7 @@ function ajPintar() {
   x += `<div class="aj-g" id="tqAjWrap" style="display:none;"><div class="aj-gt">🧠 Trivial del parón</div><div class="aj-box" id="tqAjustes" style="padding:10px 12px;"></div></div>`; // v420
   // ✨ efectos
   x += `<div class="aj-g"><div class="aj-gt">✨ Efectos</div><div class="aj-box">${ajSeg([['todos', '✨', 'Todos'], ['ahorro', '🔋', 'Ahorro']], ajAhorro() ? 'ahorro' : 'todos', 'ajEfectos')}<div class="aj-sub">${ajAhorro() ? 'Sin lluvia, nieve, luces ni animaciones, y el campo plano: va más fluido y gasta menos batería.' : 'El tiempo del partido, la Navidad, las transiciones y el campo en 3D.'}</div></div></div>`;
-  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v453</div>`;
+  x += `<button type="button" class="vh-cerrar" onclick="vsCerrarHoja()">Cerrar</button><div class="aj-ver">Visor v454</div>`;
   let inn = h.querySelector('.vh-in.aj'); const sc = inn ? inn.scrollTop : 0;
   h.innerHTML = `<div class="vh-in aj">${x}</div>`;
   try { ajOsPintar(); } catch (e) {} // v435

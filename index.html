@@ -1632,7 +1632,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   body.mhc tr.mh-yo { outline:none; }
   body.mhc tr.mh-yo > :first-child { color:var(--mhc) !important; box-shadow:inset 3px 0 0 var(--mhc); }
   /* 🔋 modo ahorro: sin efectos que se mueven (tiempo, nieve, luces, confeti) y todo lo demás sin animar */
-  body.ahorro .c264, body.ahorro .nv-nieve, body.ahorro .nv-tmp, body.ahorro #nvLuces, body.ahorro .ft-capa, body.ahorro .par360 .par-trineo, body.ahorro .par360 .ny-f { display:none !important; }
+  body.ahorro .c264, body.ahorro .nc457, body.ahorro .nv-nieve, body.ahorro .nv-tmp, body.ahorro #nvLuces, body.ahorro .ft-capa, body.ahorro .par360 .par-trineo, body.ahorro .par360 .ny-f { display:none !important; }
   body.ahorro *, body.ahorro *::before, body.ahorro *::after { animation-duration:.01ms !important; animation-delay:0s !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; transition-delay:0s !important; }
   #vsElegir { position:fixed; inset:0; z-index:1990; overflow-y:auto; background:radial-gradient(ellipse at 20% -5%, rgba(255,255,230,.22), transparent 40%), radial-gradient(ellipse at 80% -5%, rgba(255,255,230,.22), transparent 40%), linear-gradient(180deg,#0b1a2e 0%,#0a0e14 55%,#0d2e17 100%); display:flex; justify-content:center; }
   #vsElegir .ve-in { width:100%; max-width:440px; padding:34px 18px 28px; display:flex; flex-direction:column; min-height:100%; box-sizing:border-box; }
@@ -2580,6 +2580,21 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
   @keyframes nb346Pasa { from { transform:translateX(-14%); } to { transform:translateX(14%); } }
   @keyframes nb346Resp { from { opacity:.65; } to { opacity:1; } }
   @media (prefers-reduced-motion: reduce) { .cartel .nb346::before, .cartel .nb346 i { animation:none; } }
+  /* v457 · 🌙 el tiempo en el cartel del parón: de noche, por detrás del texto y solo en la parte de arriba (no llega a la clasificación) */
+  .par360 > .nc457 { position:absolute; left:0; right:0; top:0; height:345px; overflow:hidden; pointer-events:none; z-index:0; -webkit-mask-image:linear-gradient(#000 72%,transparent); mask-image:linear-gradient(#000 72%,transparent); }
+  .nc457 canvas { position:absolute; inset:0; width:100%; height:100%; opacity:.42; }
+  .nc457 .st { position:absolute; width:2px; height:2px; border-radius:50%; background:#fff; animation:nc457St 4s ease-in-out infinite; }
+  .nc457 .luna { position:absolute; right:30px; top:58px; width:44px; height:44px; border-radius:50%; background:radial-gradient(circle at 38% 35%,#fffbe9,#e9dfbd 70%,#cfc39b); box-shadow:0 0 34px 10px rgba(255,244,200,.22); }
+  .nc457 .br { position:absolute; left:-40%; width:180%; height:70px; border-radius:50%; background:radial-gradient(ellipse,rgba(165,192,224,.46),rgba(165,192,224,.17) 50%,transparent 72%); filter:blur(12px); animation:nc457Br 24s ease-in-out infinite alternate; }
+  .nc457 .nu { position:absolute; left:0; height:34px; border-radius:30px; background:linear-gradient(#54698a,#2b3b57); opacity:.62; filter:blur(4px); animation:nc457Nu 46s linear infinite; }
+  .nc457 .nu::before { content:''; position:absolute; left:18%; top:-60%; width:48%; height:130%; border-radius:50%; background:#54698a; }
+  .nc457 .k-helada { position:absolute; width:150px; height:116px; background-repeat:no-repeat; background-size:100% 100%; opacity:.5; top:0; } .nc457 .k-helada.a { left:0; } .nc457 .k-helada.b { right:0; transform:scaleX(-1); }
+  .par360.llueve457 .par-deco .nv-c { display:none; } /* con lluvia no nieva a la vez */
+  .par360 > .c264-chip { position:relative; left:auto; bottom:auto; transform:none; margin-top:4px; font-size:12px; padding:4px 12px; }
+  @keyframes nc457St { 50% { opacity:.2; } }
+  @keyframes nc457Br { from { transform:translateX(-9%); } to { transform:translateX(9%); } }
+  @keyframes nc457Nu { from { transform:translateX(-240px); } to { transform:translateX(620px); } }
+  @media (prefers-reduced-motion: reduce) { .nc457 * { animation:none !important; } }
   .cartel.frio264 .ca-top { text-shadow:0 1px 4px rgba(10,30,70,.9); }
   .cartel.frio264 .ca-nom, .cartel.frio264 .ca-pos { position:relative; z-index:3; }
   .cartel.frio264 .ca-eq { position:relative; }
@@ -3101,6 +3116,7 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
 <script type="module">
   // v434 (visor, sin cambios en la app) · 🖼️ ADN del equipo con ilustraciones: en cada estilo, su figura entera a la derecha (img/estilos) y en «Nuestro ADN» las de los estilos que dominan.
   // v433 (visor; app v321) · ⏪ Rebobinar el partido (pantalla completa, desde Último partido y Temporada → Partidos): se arrastra el minuto y cambian el marcador, la probabilidad de ganar (con lo que se sabía de la Liga antes de ese partido), el once con los cambios y las acciones de cada niño; córners y tiros del rival desde la app v321 (y en los partidos con apuntes del delegado o revisados). · 🧭 Mapa de la plantilla en ADN del equipo: cada niño según lo que ataca y lo que defiende por 70' frente a sus compañeros, con filtro por línea.
+  // v457 (solo visor) · 🌙 El tiempo en el cartel del parón: de noche, por detrás del texto y solo en la parte de arriba; etiqueta bajo la fecha. Con los fuegos de Año Nuevo, solo la etiqueta. El cartel normal y el de Día de partido, igual que antes.
   // v456 (solo visor) · 🎮 Vívelo desde dentro: el gol analizado, recreado en 3D (gol3d/), con cámaras en los ojos de los niños. El botón sale bajo el gol analizado si su entrada de goles-analizados.json lleva «tresd» con la carpeta; se carga solo al pulsarlo.
   // v455 (solo visor) · «Cómo llegar»: del enlace pegado se usa solo la dirección de Maps (antes, con texto delante, daba 404).
   // v454 (solo visor) · En enero el cartel del parón pone «Así está la liga» y «Último partido» (en diciembre, como antes).
@@ -12165,10 +12181,41 @@ window.addEventListener('unhandledrejection',function(e){try{var r=e&&e.reason;v
     S.S.forEach(s => { s.t++; c.strokeStyle = `rgba(210,228,255,${.75 - s.t / 16})`; c.lineWidth = 1.3 * k; c.beginPath(); c.ellipse(s.x, s.y, s.t * 1.5 * k, s.t * .45 * k, 0, 0, 7); c.stroke(); });
     S.S = S.S.filter(s => s.t < 12);
   }
+  // v457 · 🌙 Cartel del parón: su fondo es el cielo de noche, así que el tiempo se dibuja en versión nocturna (sol = luna y estrellas), por detrás del
+  //   texto, y la etiqueta va bajo la fecha. Con los fuegos de Año Nuevo no se dibuja (solo etiqueta); en modo ahorro, tampoco.
+  function nc457Capa(k) {
+    let sem = 7, h = ''; const rn = () => (sem = (sem * 9301 + 49297) % 233280) / 233280;
+    const llueve = k === 'lluvia' || k === 'tormenta', nubes = llueve || k === 'nublado' || k === 'claros', luna = ['soleado', 'calor', 'atardecer', 'claros', 'nublado'].includes(k) || !k;
+    if (!llueve && k !== 'nublado') for (let i = 0, n = luna ? 34 : 16; i < n; i++) h += `<i class="st" style="left:${(rn() * 100).toFixed(1)}%; top:${(36 + rn() * 190).toFixed(0)}px; opacity:${(.35 + rn() * .5).toFixed(2)}; animation-delay:${(-rn() * 4).toFixed(1)}s;"></i>`;
+    if (luna) h += '<i class="luna"></i>';
+    if (k === 'niebla') h += [[170, 0], [225, -9], [272, -16]].map(([y, d]) => `<i class="br" style="top:${y}px; animation-delay:${d}s;"></i>`).join('');
+    if (nubes) h += [[66, 190, -8], [104, 150, -26], [52, 170, -38], [150, 210, -17]].slice(0, k === 'claros' ? 2 : 4).map(([y, w, d]) => `<i class="nu" style="top:${y}px; width:${w}px; animation-delay:${d}s;"></i>`).join('');
+    if (k === 'frio') h += C329_HELADA;
+    const cv = llueve || k === 'viento' || (k === 'nieve' && !window.__NAV); // en Navidad el cartel ya lleva su nieve
+    return h + (cv ? '<canvas></canvas>' : '');
+  }
+  function nc457Cartel(ca, d, T) {
+    const k = T && T.k, dibuja = !!T && window.__FIESTA !== 'anio' && !document.body.classList.contains('ahorro'), clave = dibuja ? String(k) : '';
+    const old = ca.querySelector(':scope > .nc457');
+    if (!old || old.dataset.k !== clave) {
+      if (old) old.remove();
+      if (dibuja) {
+        const L = document.createElement('div'); L.className = 'nc457'; L.dataset.k = clave; L.setAttribute('aria-hidden', 'true'); L.innerHTML = nc457Capa(k);
+        ca.insertBefore(L, ca.firstChild);
+        const cv = L.querySelector('canvas'); if (cv) c264Registrar(cv, k, true);
+      }
+    }
+    ca.classList.toggle('llueve457', dibuja && (k === 'lluvia' || k === 'tormenta'));
+    const ch = ca.querySelector('.c264-chip'); if (ch) ch.remove();
+    if (!T || !d) return;
+    const [ico, txt] = k ? C264_TXT[k] : ['🌙', 'despejado'], f = ca.querySelector('.par-f');
+    if (f) f.insertAdjacentHTML('afterend', `<div class="c264-chip">${ico} ${d.t} °C · ${txt} en el partido</div>`);
+  }
   // Cartel del próximo partido (se llama cuando llega la previsión) y cabecera del directo
   function c264Cartel(d, campo, fechaISO, hora) {
     const ca = document.querySelector('#proximoPartidoCard .cartel'); if (!ca || ca.classList.contains('ds349')) return; // v349: el de descanso lleva el tiempo de ahora
     const T = c264Tipo(d, campo, fechaISO, hora);
+    if (ca.classList.contains('par360')) { nc457Cartel(ca, d, T); return; } // v457
     c264Poner(ca, T, false);
     ca.classList.toggle('frio264', !!(T && T.k === 'frio')); // v328: escudos congelados
     const nb = !!(T && T.k === 'niebla'); ca.classList.toggle('niebla346', nb); // v346: niebla también por encima de escudos y VS
